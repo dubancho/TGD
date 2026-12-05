@@ -158,6 +158,68 @@ describe('packageCheck con OSV', () => {
   });
 });
 
+describe('modo mixto ante fallas', () => {
+  const NOW = Date.parse('2026-12-09T00:00:00Z');
+  const okRegistry: PackageRegistry = {
+    lookup: async (ecosystem, name) => ({
+      ecosystem,
+      name,
+      exists: true,
+      latest: '1.0.0',
+      versions: {
+        '1.0.0': {
+          version: '1.0.0',
+          publishedAt: '2020-01-01T00:00:00Z',
+          hasInstallScripts: false,
+        },
+      },
+    }),
+  };
+  const parser: InstallParser = { parse: (cmd) => [{ ecosystem: 'npm', name: cmd }] };
+  const shell = (command: string): HookEvent => ({
+    ide: 'copilot',
+    kind: 'pre-shell',
+    cwd: root,
+    command,
+    raw: {},
+  });
+  const ctx = (): Context => ({
+    config: { ...DEFAULT_CONFIG, timeoutMs: 100 },
+    cache: new FileCache(root),
+  });
+
+  it('registro caído = deny (falla cerrada)', async () => {
+    const down: PackageRegistry = {
+      lookup: async () => Promise.reject(new Error('registro npm respondió 503')),
+    };
+    const d = await new Engine([
+      packageCheck({ registry: down, parsers: [parser], now: () => NOW }),
+    ]).evaluate(shell('axios'), ctx());
+    expect(d.action).toBe('deny');
+    expect(d.findings[0]?.ruleId).toBe('engine/unverified');
+  });
+
+  it('OSV caído = allow con advertencia (falla abierta)', async () => {
+    const advisories = new OsvClient({
+      fetch: async () => Promise.reject(new Error('ECONNREFUSED')),
+    });
+    const d = await new Engine([
+      packageCheck({ registry: okRegistry, advisories, parsers: [parser], now: () => NOW }),
+    ]).evaluate(shell('axios'), ctx());
+    expect(d.action).toBe('allow');
+    expect(d.findings[0]).toMatchObject({ ruleId: 'pkg/osv-unavailable', severity: 'medium' });
+  });
+
+  it('OSV lento = allow con advertencia antes de que venza el evento', async () => {
+    const advisories = new OsvClient({ fetch: () => new Promise(() => {}) });
+    const d = await new Engine([
+      packageCheck({ registry: okRegistry, advisories, parsers: [parser], now: () => NOW }),
+    ]).evaluate(shell('axios'), ctx());
+    expect(d.action).toBe('allow');
+    expect(d.findings[0]?.message).toContain('sin respuesta en 60 ms');
+  });
+});
+
 describe('FileCache', () => {
   it('persiste entre instancias y respeta el TTL', async () => {
     let now = 0;
