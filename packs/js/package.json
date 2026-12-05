@@ -10,7 +10,8 @@
     }
   },
   "dependencies": {
-    "@vigia/contracts": "workspace:*"
+    "@vigia/contracts": "workspace:*",
+    "oxc-parser": "^0.161.0"
   },
   "scripts": {
     "build": "tsc -b"
