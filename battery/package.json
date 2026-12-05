@@ -3,6 +3,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "echo \"Pendiente: runner de la batería (F13, F22)\""
+    "build": "tsc -b",
+    "start": "echo \"Pendiente: runner de la batería (F13, F22)\"",
+    "verify-demo": "tsc -b && node dist/verify-demo-cli.js"
+  },
+  "dependencies": {
+    "@vigia/contracts": "workspace:*",
+    "@vigia/core": "workspace:*"
   }
 }

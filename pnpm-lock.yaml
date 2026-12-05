@@ -24,7 +24,14 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@22.20.7)(vite@8.4.1(@types/node@22.20.7))
 
-  battery: {}
+  battery:
+    dependencies:
+      '@vigia/contracts':
+        specifier: workspace:*
+        version: link:../packages/contracts
+      '@vigia/core':
+        specifier: workspace:*
+        version: link:../packages/core
 
   packages/adapters:
     dependencies:

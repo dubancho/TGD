@@ -1,0 +1,5 @@
+{
+  "nota": "Lista del guion de la demo. Completar `inexistentes` con los nombres inventados de la propuesta y correr `pnpm --filter @vigia/battery verify-demo` el lun 14 dic.",
+  "inexistentes": [],
+  "vulnerables": [{ "ecosystem": "npm", "name": "lodash", "version": "4.17.20" }]
+}
