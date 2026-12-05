@@ -5,7 +5,7 @@
  */
 
 /** Sube el número mayor cuando un cambio rompa a core, adapters o packs. */
-export const CONTRACTS_VERSION = '1.0.0';
+export const CONTRACTS_VERSION = '1.1.0';
 
 // ─── Eventos ────────────────────────────────────────────────────────────────
 
@@ -25,7 +25,10 @@ export interface HookEvent {
   command?: string;
   /** Ruta relativa a `cwd` en eventos de lectura o edición. */
   filePath?: string;
-  /** Contenido nuevo del archivo en eventos de edición. */
+  /**
+   * Contenido nuevo del archivo en eventos de edición. En `post-edit`, si el IDE no lo manda,
+   * el motor lo lee del disco.
+   */
   content?: string;
   /** Payload original del IDE, solo para depuración y log. */
   raw: unknown;
@@ -89,6 +92,11 @@ export interface Check {
    * se bloquea porque no se pudo verificar. Por defecto `allow` (queda en el log).
    */
   onError?: OnError;
+  /**
+   * Extensiones que atiende, en minúsculas y con punto (`.ts`). En eventos con `filePath`, el motor
+   * no llama al check si el archivo no coincide. Sin definir = cualquier archivo.
+   */
+  fileExtensions?: readonly string[];
   run(event: HookEvent, ctx: Context): Promise<Finding[]>;
 }
 

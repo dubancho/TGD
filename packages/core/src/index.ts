@@ -9,7 +9,7 @@ export {
 export { DEFAULT_CONFIG } from './config.js';
 export { POPULAR_NPM } from './data/popular-npm.js';
 export { decide } from './decide.js';
-export { Engine, type EngineOptions } from './engine.js';
+export { Engine, type EngineOptions, MAX_EDITED_FILE_BYTES } from './engine.js';
 export { CACHE_DIR, FileCache } from './file-cache.js';
 export { JsonlLog, LOG_DIR, redactTarget, toLogEntry } from './log.js';
 export {
