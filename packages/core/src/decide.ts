@@ -4,6 +4,7 @@ import {
   type Finding,
   type SuppressedFinding,
 } from '@vigia/contracts';
+import { formatAgentMessage } from './message.js';
 
 const BLOCKING = new Set(BLOCKING_SEVERITIES);
 
@@ -14,11 +15,13 @@ export function decide(
   suppressed: SuppressedFinding[] = [],
 ): Decision {
   const blocking = findings.filter((f) => BLOCKING.has(f.severity));
+  // `low` queda solo en el log: son fallas internas o ruido que el agente no puede corregir.
+  const warnings = findings.filter((f) => f.severity === 'medium');
   return {
     action: blocking.length > 0 ? 'deny' : 'allow',
     findings,
     suppressed,
-    agentMessage: blocking.map((f) => (f.fix ? `${f.message} ${f.fix}` : f.message)).join('\n'),
+    agentMessage: formatAgentMessage(blocking, warnings),
     latencyMs,
   };
 }

@@ -12,6 +12,12 @@ export { decide } from './decide.js';
 export { Engine, type EngineOptions } from './engine.js';
 export { CACHE_DIR, FileCache } from './file-cache.js';
 export { JsonlLog, LOG_DIR, redactTarget, toLogEntry } from './log.js';
+export {
+  formatAgentMessage,
+  formatFinding,
+  MAX_AGENT_MESSAGE,
+  MAX_FINDING_MESSAGE,
+} from './message.js';
 export { compareVersions, OsvClient, toAdvisory } from './osv.js';
 export { type Fetch, NpmRegistry, toPackageInfo } from './registry.js';
 export { latestMatureVersion, resolveVersion } from './resolve-version.js';
