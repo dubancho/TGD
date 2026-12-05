@@ -1,7 +1,6 @@
-import type { Decision, Finding } from '@vigia/contracts';
+import { BLOCKING_SEVERITIES, type Decision, type Finding } from '@vigia/contracts';
 
-/** Severidades que bloquean la acción del agente. */
-const BLOCKING = new Set<Finding['severity']>(['high', 'critical']);
+const BLOCKING = new Set(BLOCKING_SEVERITIES);
 
 /**
  * Decide a partir de los hallazgos. Implementación mínima de F01;
@@ -12,6 +11,7 @@ export function decide(findings: Finding[], latencyMs = 0): Decision {
   return {
     action: blocking.length > 0 ? 'deny' : 'allow',
     findings,
+    suppressed: [],
     agentMessage: blocking.map((f) => (f.fix ? `${f.message} ${f.fix}` : f.message)).join('\n'),
     latencyMs,
   };
