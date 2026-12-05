@@ -1,8 +1,9 @@
 import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import { type Fetch, NpmRegistry, OsvClient } from '@vigia/core';
 import { type DemoManifest, formatReport, verifyDemo } from './verify-demo.js';
 
-const path = process.argv[2] ?? new URL('../demo-names.json', import.meta.url).pathname;
+const path = process.argv[2] ?? fileURLToPath(new URL('../demo-names.json', import.meta.url));
 const manifest = JSON.parse(await readFile(path, 'utf8')) as DemoManifest;
 
 if (manifest.inexistentes.length === 0) {
