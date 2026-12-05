@@ -111,6 +111,34 @@ describe('Engine', () => {
     ]);
   });
 
+  it('con onError deny, una falla o un timeout bloquea (falla cerrada)', async () => {
+    const strict: Check = {
+      id: 'pkg',
+      appliesTo: ['pre-shell'],
+      onError: 'deny',
+      run: () => new Promise(() => {}),
+    };
+    const d = await new Engine([strict]).evaluate(shell('npm i x'), ctx({ timeoutMs: 20 }));
+    expect(d.action).toBe('deny');
+    expect(d.findings[0]).toMatchObject({ ruleId: 'engine/unverified', severity: 'high' });
+    expect(d.findings[0]?.message).toContain('pkg superó 20 ms');
+  });
+
+  it('la configuración sobrescribe onError por id de check', async () => {
+    const strict: Check = {
+      id: 'pkg',
+      appliesTo: ['pre-shell'],
+      onError: 'deny',
+      run: async () => Promise.reject(new Error('offline')),
+    };
+    const d = await new Engine([strict]).evaluate(
+      shell('npm i x'),
+      ctx({ onError: { pkg: 'allow' } }),
+    );
+    expect(d.action).toBe('allow');
+    expect(d.findings[0]?.ruleId).toBe('engine/check-error');
+  });
+
   it('rechaza ids duplicados', () => {
     expect(() => new Engine([check('a', []), check('a', [])])).toThrow(/duplicado/);
   });

@@ -84,8 +84,15 @@ export interface Check {
   /** Prefijo del `ruleId` de sus hallazgos, p. ej. `pkg` o `js`. */
   id: string;
   appliesTo: readonly EventKind[];
+  /**
+   * Qué hacer si el check falla o se pasa del presupuesto. `deny` = falla cerrada:
+   * se bloquea porque no se pudo verificar. Por defecto `allow` (queda en el log).
+   */
+  onError?: OnError;
   run(event: HookEvent, ctx: Context): Promise<Finding[]>;
 }
+
+export type OnError = 'allow' | 'deny';
 
 export type Ecosystem = 'npm' | 'pypi';
 
@@ -176,6 +183,8 @@ export interface VigiaConfig {
   rules: { disabled: string[] };
   protectedPaths: string[];
   sources: { osv: boolean };
-  /** Presupuesto total por evento. Si un check se pasa, su resultado se descarta y se registra. */
+  /** Presupuesto total por evento. Si un check se pasa, se aplica su `onError`. */
   timeoutMs: number;
+  /** Sobrescribe `Check.onError` por id de check, p. ej. `{ pkg: 'allow' }` en una red sin acceso al registro. */
+  onError?: Record<string, OnError>;
 }
