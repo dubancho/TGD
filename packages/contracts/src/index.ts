@@ -48,6 +48,8 @@ export interface Finding {
   fix?: string;
   cwe?: `CWE-${number}`;
   location?: { file: string; line: number };
+  /** Paquete o recurso afectado, p. ej. `lodash`. Las excepciones de la configuración se aplican sobre este campo. */
+  subject?: string;
 }
 
 /** Hallazgo que se dejó pasar por una excepción explícita de la configuración. */
