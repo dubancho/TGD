@@ -1,6 +1,13 @@
 export { MemoryCache } from './cache.js';
 export { type PackageCheckOptions, packageCheck } from './checks/packages.js';
+export {
+  osaDistance,
+  TyposquatIndex,
+  type TyposquatOptions,
+  typosquatCheck,
+} from './checks/typosquat.js';
 export { DEFAULT_CONFIG } from './config.js';
+export { POPULAR_NPM } from './data/popular-npm.js';
 export { decide } from './decide.js';
 export { Engine, type EngineOptions } from './engine.js';
 export { JsonlLog, LOG_DIR, redactTarget, toLogEntry } from './log.js';
