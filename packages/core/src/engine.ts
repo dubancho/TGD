@@ -56,8 +56,9 @@ export class Engine {
 }
 
 /**
- * Un check que falla o se pasa del presupuesto no bloquea: deja un hallazgo `low`
- * para que quede en el log y se pueda investigar.
+ * Un check que falla o se pasa del presupuesto aplica su `onError`:
+ * - `allow` (por defecto): no bloquea; deja un hallazgo `low` para el log.
+ * - `deny` (falla cerrada): bloquea con `engine/unverified`, porque no se pudo verificar.
  */
 async function runWithBudget(
   check: Check,
@@ -72,19 +73,26 @@ async function runWithBudget(
   try {
     const result = await Promise.race([check.run(event, ctx), timeout]);
     if (result === TIMED_OUT) {
-      return [engineFinding('engine/timeout', `${check.id} superó ${timeoutMs} ms`)];
+      return [failure(check, ctx.config, 'engine/timeout', `superó ${timeoutMs} ms`)];
     }
     return result;
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
-    return [engineFinding('engine/check-error', `${check.id} falló: ${reason}`)];
+    return [failure(check, ctx.config, 'engine/check-error', `falló: ${reason}`)];
   } finally {
     clearTimeout(timer);
   }
 }
 
-function engineFinding(ruleId: string, message: string): Finding {
-  return { ruleId, severity: 'low', message };
+function failure(check: Check, config: VigiaConfig, ruleId: string, reason: string): Finding {
+  const mode = config.onError?.[check.id] ?? check.onError ?? 'allow';
+  if (mode === 'allow') return { ruleId, severity: 'low', message: `${check.id} ${reason}` };
+  return {
+    ruleId: 'engine/unverified',
+    severity: 'high',
+    message: `Vigía no pudo verificar esta acción (${check.id} ${reason}) y la política es bloquear ante la duda.`,
+    fix: 'Reintenta en unos segundos. Si persiste, revisa la conexión al registro y no busques otra vía para instalar.',
+  };
 }
 
 /** Acepta el id exacto o un prefijo con comodín: `js/*` desactiva todas las reglas del pack js. */
