@@ -57,14 +57,41 @@ export function packageCheck(options: PackageCheckOptions): Check {
     const key = `osv:${ref.ecosystem}:${ref.name}@${version}`;
     const cached = await ctx.cache.get<Advisory[]>(key);
     if (cached) return cached;
-    const found = await options.advisories.query(ref.ecosystem, ref.name, version);
+    // Margen propio menor al presupuesto del evento: si OSV tarda, el check no vence entero
+    // (lo que bloquearía por la falla cerrada del registro) sino que avisa y sigue.
+    const deadline = Math.floor(ctx.config.timeoutMs * 0.6);
+    const found = await withDeadline(
+      options.advisories.query(ref.ecosystem, ref.name, version),
+      deadline,
+    );
     await ctx.cache.set(key, found, 24 * 3600);
     return found;
+  }
+
+  /** OSV en falla abierta: si no responde, se instala con advertencia. */
+  async function vulnStep(ref: PackageRef, version: string, ctx: Context): Promise<Finding[]> {
+    try {
+      return vulnFindings(ref, version, await advisoriesFor(ref, version, ctx));
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error);
+      return [
+        {
+          ruleId: 'pkg/osv-unavailable',
+          severity: 'medium',
+          subject: ref.name,
+          message: `No se pudo verificar CVE de ${ref.name}@${version} (${reason}).`,
+          fix: `Cuando haya conexión, corre \`vigia check\` o revisa ${ref.name}@${version} en osv.dev.`,
+        },
+      ];
+    }
   }
 
   return {
     id: 'pkg',
     appliesTo: ['pre-shell'],
+    // Decisión del equipo (modo mixto): si no se puede confirmar que el paquete existe, se bloquea.
+    // OSV va en falla abierta dentro de vulnStep.
+    onError: 'deny',
     async run(event, ctx) {
       if (!event.command) return [];
       const refs = dedupe(options.parsers.flatMap((p) => p.parse(event.command ?? '') ?? []));
@@ -74,14 +101,7 @@ export function packageCheck(options: PackageCheckOptions): Check {
           const info = await lookup(ref, ctx);
           const findings = evaluate(ref, info, ctx, now());
           const resolved = info.exists ? resolveVersion(info, ref.version) : undefined;
-          if (resolved)
-            findings.push(
-              ...vulnFindings(
-                ref,
-                resolved.version,
-                await advisoriesFor(ref, resolved.version, ctx),
-              ),
-            );
+          if (resolved) findings.push(...(await vulnStep(ref, resolved.version, ctx)));
           return findings;
         }),
       );
@@ -170,6 +190,14 @@ function vulnFindings(ref: PackageRef, version: string, advisories: Advisory[]):
         : 'No hay versión corregida para todas; evalúa una alternativa.',
     },
   ];
+}
+
+function withDeadline<T>(promise: Promise<T>, ms: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`sin respuesta en ${ms} ms`)), ms);
+  });
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
 }
 
 function dedupe(refs: PackageRef[]): PackageRef[] {
