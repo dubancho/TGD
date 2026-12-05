@@ -14,5 +14,11 @@ export default defineConfig({
       '@vigia/pack-python': src('./packs/python'),
     },
   },
-  test: { include: ['packages/*/test/**/*.test.ts', 'packs/*/test/**/*.test.ts'] },
+  test: {
+    include: [
+      'packages/*/test/**/*.test.ts',
+      'packs/*/test/**/*.test.ts',
+      'battery/test/**/*.test.ts',
+    ],
+  },
 });
