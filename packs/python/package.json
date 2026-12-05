@@ -1,0 +1,10 @@
+{
+  "name": "@vigia/pack-python",
+  "version": "0.0.0",
+  "type": "module",
+  "license": "MIT",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "peerDependencies": { "@vigia/contracts": "workspace:*" },
+  "scripts": { "build": "tsc -b" }
+}

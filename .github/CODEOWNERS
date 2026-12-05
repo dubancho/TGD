@@ -1,0 +1,8 @@
+# Completa con los usuarios de GitHub del equipo antes del primer PR.
+# packages/contracts/   <senior-a> <senior-b> <senior-c>
+# packages/core/        <senior-a>
+# packages/cli/         <senior-a>
+# packages/adapters/    <senior-b>
+# packages/templates/   <senior-b>
+# packs/                <senior-c>
+# action/               <senior-c>

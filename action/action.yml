@@ -1,0 +1,7 @@
+name: Vigía
+description: Revisa el diff del PR con las reglas de Vigía y anota los hallazgos.
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: npx --yes vigia check --ci

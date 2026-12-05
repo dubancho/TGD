@@ -1,0 +1,10 @@
+node_modules/
+dist/
+coverage/
+.vigia/log/
+.vigia/cache/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+.DS_Store

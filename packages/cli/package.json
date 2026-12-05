@@ -1,0 +1,10 @@
+{
+  "name": "vigia",
+  "version": "0.0.0",
+  "type": "module",
+  "license": "MIT",
+  "main": "dist/index.js",
+  "bin": { "vigia": "dist/bin.js" },
+  "types": "dist/index.d.ts",
+  "scripts": { "build": "tsc -b" }
+}
