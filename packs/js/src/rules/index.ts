@@ -106,6 +106,7 @@ export function scanCode(code: string, file: string, rules: readonly Rule[] = JS
 export const codeCheck: Check = {
   id: 'js',
   appliesTo: ['pre-edit', 'post-edit'],
+  fileExtensions: Object.keys(LANG).map((ext) => `.${ext}`),
   async run(event: HookEvent): Promise<Finding[]> {
     if (!event.content || !event.filePath) return [];
     return scanCode(event.content, event.filePath);
