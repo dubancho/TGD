@@ -1,23 +1,12 @@
 {
   "files": [],
   "references": [
-    {
-      "path": "packages/contracts"
-    },
-    {
-      "path": "packages/core"
-    },
-    {
-      "path": "packages/cli"
-    },
-    {
-      "path": "packages/adapters"
-    },
-    {
-      "path": "packs/js"
-    },
-    {
-      "path": "packs/python"
-    }
+    { "path": "packages/contracts" },
+    { "path": "packages/core" },
+    { "path": "packages/adapters" },
+    { "path": "packages/templates" },
+    { "path": "packs/js" },
+    { "path": "packs/python" },
+    { "path": "packages/cli" }
   ]
 }

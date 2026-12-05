@@ -1,1 +1,8 @@
-{ "name": "@vigia/battery", "private": true, "type": "module", "scripts": { "start": "echo \"Pendiente: runner de la batería (F13, F22)\"" } }
+{
+  "name": "@vigia/battery",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "echo \"Pendiente: runner de la batería (F13, F22)\""
+  }
+}
