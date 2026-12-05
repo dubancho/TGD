@@ -1,4 +1,5 @@
 import type { InstallParser, PackageRef } from '@vigia/contracts';
+import { splitSegments, stripPrefixes, tokenize } from './shell.js';
 
 /**
  * Parser de comandos que instalan o ejecutan paquetes npm:
@@ -158,48 +159,4 @@ function pushSpec(refs: PackageRef[], spec: string | undefined): void {
   const version = at === -1 ? '' : spec.slice(at + 1);
   if (!/^(?:@[a-z0-9][\w.-]*\/)?[a-z0-9][\w.-]*$/.test(name)) return;
   refs.push(version ? { ecosystem: 'npm', name, version } : { ecosystem: 'npm', name });
-}
-
-/** Quita `sudo`, `env`, `time` y asignaciones `VAR=valor` antes del binario. */
-function stripPrefixes(tokens: string[]): string[] {
-  let i = 0;
-  while (i < tokens.length) {
-    const t = tokens[i] ?? '';
-    if (t === 'sudo' || t === 'env' || t === 'time' || t === 'command' || /^[A-Za-z_]\w*=/.test(t))
-      i++;
-    else break;
-  }
-  return tokens.slice(i);
-}
-
-/** Separa por `&&`, `||`, `;`, `|` y saltos de línea, respetando comillas. */
-function splitSegments(command: string): string[] {
-  const segments: string[] = [];
-  let current = '';
-  let quote: string | null = null;
-  for (let i = 0; i < command.length; i++) {
-    const c = command[i] ?? '';
-    if (quote) {
-      if (c === quote) quote = null;
-      current += c;
-    } else if (c === '"' || c === "'") {
-      quote = c;
-      current += c;
-    } else if (c === ';' || c === '\n' || c === '|' || (c === '&' && command[i + 1] === '&')) {
-      if (c === '&' || (c === '|' && command[i + 1] === '|')) i++;
-      segments.push(current);
-      current = '';
-    } else {
-      current += c;
-    }
-  }
-  segments.push(current);
-  return segments.map((s) => s.trim()).filter(Boolean);
-}
-
-function tokenize(segment: string): string[] {
-  const tokens: string[] = [];
-  for (const m of segment.matchAll(/"([^"]*)"|'([^']*)'|(\S+)/g))
-    tokens.push(m[1] ?? m[2] ?? m[3] ?? '');
-  return tokens;
 }
