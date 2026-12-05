@@ -1,8 +1,9 @@
 import type { Ecosystem, PackageInfo, PackageRegistry, PublishedVersion } from '@vigia/contracts';
 
-type Fetch = (
+/** Subconjunto de `fetch` que usan los clientes; se inyecta en pruebas. */
+export type Fetch = (
   url: string,
-  init?: { headers?: Record<string, string>; signal?: AbortSignal },
+  init?: { method?: string; headers?: Record<string, string>; body?: string; signal?: AbortSignal },
 ) => Promise<{
   status: number;
   ok: boolean;
