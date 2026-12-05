@@ -1,0 +1,28 @@
+{
+  "vulns": [
+    {
+      "id": "GHSA-35jh-r3h4-6jhm",
+      "summary": "Command Injection in lodash",
+      "aliases": ["CVE-2021-23337"],
+      "database_specific": { "severity": "HIGH", "cwe_ids": ["CWE-77", "CWE-94"] },
+      "affected": [
+        {
+          "package": { "ecosystem": "npm", "name": "lodash" },
+          "ranges": [{ "type": "SEMVER", "events": [{ "introduced": "0" }, { "fixed": "4.17.21" }] }]
+        }
+      ]
+    },
+    {
+      "id": "GHSA-29mw-wpgm-hmr9",
+      "summary": "Regular Expression Denial of Service (ReDoS) in lodash",
+      "aliases": ["CVE-2020-28500"],
+      "database_specific": { "severity": "MODERATE" },
+      "affected": [
+        {
+          "package": { "ecosystem": "npm", "name": "lodash" },
+          "ranges": [{ "type": "SEMVER", "events": [{ "introduced": "4.0.0" }, { "fixed": "4.17.21" }] }]
+        }
+      ]
+    }
+  ]
+}
