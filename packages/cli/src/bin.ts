@@ -1,10 +1,26 @@
 #!/usr/bin/env node
-const [command] = process.argv.slice(2);
+import { parseReportArgs, report } from './commands/report.js';
+
+const [command, ...args] = process.argv.slice(2);
 const commands = ['init', 'hook', 'check', 'report', 'override'];
 
-if (!command || !commands.includes(command)) {
-  console.error(`Uso: vigia <${commands.join(' | ')}>`);
-  process.exit(command ? 1 : 0);
+async function main(): Promise<number> {
+  if (!command || !commands.includes(command)) {
+    console.error(`Uso: vigia <${commands.join(' | ')}>`);
+    return command ? 1 : 0;
+  }
+  if (command === 'report') {
+    process.stdout.write(await report(parseReportArgs(args, process.cwd())));
+    return 0;
+  }
+  console.error(`vigia ${command}: pendiente de implementar (ver backlog).`);
+  return 1;
 }
-console.error(`vigia ${command}: pendiente de implementar (ver backlog).`);
-process.exit(1);
+
+main().then(
+  (code) => process.exit(code),
+  (error: unknown) => {
+    console.error(`vigia: ${error instanceof Error ? error.message : String(error)}`);
+    process.exit(1);
+  },
+);
