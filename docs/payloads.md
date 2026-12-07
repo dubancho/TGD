@@ -6,10 +6,10 @@ modelo.
 | IDE | Estado | ¿El motivo del `deny` llega al modelo? |
 | --- | --- | --- |
 | Claude Code 2.1.337 | **Verificado** el 7 dic 2026 (Windows 11, modo `-p`) | **Sí**, con JSON y con código 2. Reintentó con `lodash` en ambos casos |
-| Copilot (VS Code 1.147) | **Sin verificar**: según documentación | Pendiente de captura |
-| Cursor | **Sin verificar**: según documentación | Pendiente de captura |
+| Copilot en VS Code 1.147 | **Verificado** el 7 dic 2026 (Windows 11, modo agente) | **Sí**: recibe `Denied by preToolUse hook: <motivo>` |
+| Cursor 3.33.23 | **Verificado** el 7 dic 2026 (Windows 11) | **Sí**, en comandos y también en `beforeReadFile` |
 
-Para capturar lo que falta: [`spikes/F14/`](spikes/F14/).
+Las capturas se hicieron con [`spikes/F14/`](spikes/F14/) y con `vigia hook` respondiendo.
 
 ## Interfaz del adaptador
 
@@ -70,47 +70,57 @@ documentación indica `{ "decision": "block", "reason": "…" }`, que no se prob
 `cwd` sigue al agente si cambia de carpeta. La raíz del proyecto es la variable
 `CLAUDE_PROJECT_DIR`.
 
-## Copilot en VS Code (sin verificar)
+## Copilot en VS Code (verificado)
 
 Documentación (7 dic 2026, hooks en Preview):
 <https://code.visualstudio.com/docs/copilot/customization/hooks> y
 <https://docs.github.com/en/copilot/reference/hooks-reference>.
 
 Configuración en `.github/hooks/*.json` con `"version": 1`. Con el evento en minúscula
-(`preToolUse`) el payload usa camelCase; con `PreToolUse`, snake_case.
+(`preToolUse`) el payload usa camelCase. `toolArgs` llega como **objeto**:
 
 ```json
-{ "sessionId": "…", "timestamp": 1796662685427, "cwd": "…", "toolName": "bash", "toolArgs": "{\"command\":\"npm i lodahs\"}" }
+{ "sessionId": "…", "timestamp": 1796665517762, "cwd": "C:\\proyecto", "toolCallId": "toolu_…", "toolName": "powershell", "toolArgs": { "command": "npm i lodahs", "description": "Run requested npm install" } }
 ```
 
-- Nombres de herramienta documentados: `bash`, `powershell`, `view`, `create`, `edit`.
-- **Los campos de `toolArgs` no están documentados.** El adaptador acepta varios alias.
-- Bloqueo: `{ "permissionDecision": "deny", "permissionDecisionReason": "…" }`. El código 2 también
-  bloquea. Cualquier otro código distinto de 0 en `preToolUse` bloquea; un timeout deja pasar.
-- `postToolUse` admite `additionalContext`.
+| Herramienta observada | Campos de `toolArgs` |
+| --- | --- |
+| `view` | `path` |
+| `create` | `path`, `file_text` |
+| `edit` | `path`, `old_str`, `new_str` |
+| `powershell` | `command`, `description` |
+| `rename_chat` | herramienta interna; Vigía no la revisa |
 
-## Cursor (sin verificar)
+- `postToolUse` agrega `toolResult: { resultType, textResultForLlm }`.
+- Bloqueo probado: `{ "permissionDecision": "deny", "permissionDecisionReason": "…" }`.
+- Según la documentación, el código 2 también bloquea, cualquier otro código distinto de 0 en
+  `preToolUse` bloquea y un timeout deja pasar. No se probó.
+- Sin probar: el formato snake_case (`PreToolUse`) y `additionalContext`.
+
+## Cursor (verificado)
 
 `cursor.com/docs/hooks` redirige a <https://docs.grok.com/build/agents-window/hooks> (7 dic 2026).
 Configuración en `.cursor/hooks.json` con `"version": 1`.
 
-Campos comunes: `conversation_id`, `generation_id`, `model`, `hook_event_name`, `cursor_version`,
-`workspace_roots`, `user_email`, `transcript_path`.
+Campos comunes: `conversation_id`, `session_id`, `generation_id`, `model`, `hook_event_name`,
+`cursor_version`, `workspace_roots`, `user_email`, `transcript_path`. En Windows
+`workspace_roots` llega como `/C:/proyecto`.
 
-| Evento | Campos propios | Respuesta |
+| Evento | Campos propios observados | Respuesta |
 | --- | --- | --- |
-| `beforeShellExecution` | `command`, `cwd`, `sandbox` | `permission`, `user_message`, `agent_message` |
+| `beforeShellExecution` | `command`, `cwd` (llegó vacío), `sandbox` | `permission`, `user_message`, `agent_message` |
 | `beforeReadFile` | `file_path`, `content`, `attachments` | `permission`, `user_message` |
-| `preToolUse` | `tool_name`, `tool_input`, `cwd` | `permission`, `user_message`, `agent_message` |
-| `postToolUse` | `tool_name`, `tool_input`, `tool_output` | `additional_context` |
-| `afterFileEdit` | `file_path`, `edits[]` | ninguna documentada |
+| `preToolUse` (`Write`) | `tool_name`, `tool_input: { file_path, content }` | `permission`, `user_message`, `agent_message` |
+| `postToolUse` (`Write`) | `tool_name`, `tool_input`, `tool_output`, `duration` | `additional_context` |
+| `afterFileEdit` | `file_path`, `edits: [{ old_string, new_string }]` | ninguna documentada |
 
-- `afterFileEdit` no puede devolver nada al agente. Para eso la plantilla usa `postToolUse` con
-  `matcher: "Write"`, y `preToolUse` para bloquear la edición antes de que ocurra.
-- Los campos de `tool_input` para `Write` no están documentados.
-- Una respuesta que no es JSON válido bloquea en los hooks de permiso: al permitir hay que
-  responder `{ "permission": "allow" }`.
-- En Windows el comando corre en PowerShell.
+- Crear y modificar un archivo llegan igual: `Write` con el contenido completo.
+- `afterFileEdit` no puede devolver nada al agente. Para eso la plantilla usa `postToolUse`, y
+  `preToolUse` para bloquear la edición antes de que ocurra.
+- El JSON llegó sin BOM y las tildes del motivo se vieron bien en el modelo.
+- Según la documentación, una respuesta que no es JSON válido bloquea en los hooks de permiso: al
+  permitir se responde `{ "permission": "allow" }`.
+- Sin probar: que `additional_context` de `postToolUse` llegue al modelo.
 
 ## Un mismo proyecto con varios IDE
 
