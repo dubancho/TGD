@@ -1,0 +1,33 @@
+rules:
+  - id: js-sql-concat
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: SQL armado con concatenación o template string
+    metadata: { cwe: 'CWE-89' }
+    patterns:
+      - pattern-either:
+          - pattern: $DB.$M(<... "..." + $X ...>, ...)
+          - pattern: $DB.$M(<... $X + "..." ...>, ...)
+          - pattern: $DB.$M(`...${$X}...`, ...)
+      - metavariable-regex:
+          metavariable: $M
+          regex: ^(query|execute)$
+      - metavariable-pattern:
+          metavariable: $X
+          patterns:
+            - pattern-not: '"..."'
+  - id: py-sql-concat
+    languages: [python]
+    severity: ERROR
+    message: SQL armado con concatenación, f-string, % o format
+    metadata: { cwe: 'CWE-89' }
+    patterns:
+      - pattern-either:
+          - pattern: $C.$M("..." + $X, ...)
+          - pattern: $C.$M($X + "...", ...)
+          - pattern: $C.$M(f"...", ...)
+          - pattern: $C.$M("..." % $X, ...)
+          - pattern: $C.$M("...".format(...), ...)
+      - metavariable-regex:
+          metavariable: $M
+          regex: ^(execute|executemany|raw)$

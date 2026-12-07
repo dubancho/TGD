@@ -1,6 +1,14 @@
 export { MemoryCache } from './cache.js';
 export { type PackageCheckOptions, packageCheck } from './checks/packages.js';
 export {
+  EDIT_PROTECTED,
+  globToRegExp,
+  matchesAny,
+  normalizePath,
+  pathsCheck,
+  READ_ALLOWED,
+} from './checks/paths.js';
+export {
   osaDistance,
   TyposquatIndex,
   type TyposquatOptions,
@@ -9,7 +17,7 @@ export {
 export { DEFAULT_CONFIG } from './config.js';
 export { POPULAR_NPM } from './data/popular-npm.js';
 export { decide } from './decide.js';
-export { Engine, type EngineOptions } from './engine.js';
+export { Engine, type EngineOptions, MAX_EDITED_FILE_BYTES } from './engine.js';
 export { CACHE_DIR, FileCache } from './file-cache.js';
 export { JsonlLog, LOG_DIR, redactTarget, toLogEntry } from './log.js';
 export {
@@ -19,5 +27,6 @@ export {
   MAX_FINDING_MESSAGE,
 } from './message.js';
 export { compareVersions, OsvClient, toAdvisory } from './osv.js';
+export { PyPiRegistry, RegistryByEcosystem, toPypiPackageInfo } from './pypi.js';
 export { type Fetch, NpmRegistry, toPackageInfo } from './registry.js';
 export { latestMatureVersion, resolveVersion } from './resolve-version.js';

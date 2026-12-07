@@ -25,7 +25,7 @@ flowchart LR
     M -- allow / deny + motivo --> A
     A -- respuesta --> IDE
     M --> P["Packs por lenguaje<br/>JS/TS · Python"]
-    M --> S["Fuentes<br/>registro npm/PyPI · OSV.dev · Opengrep · Gitleaks"]
+    M --> S["Fuentes<br/>registro npm/PyPI · OSV.dev · Gitleaks"]
     G["pre-commit y CI"] --> M
 ```
 
@@ -186,7 +186,7 @@ pnpm battery        # corre la batería de prompts contra el motor
 
 Para agregar un lenguaje, crea un pack en `packs/<lenguaje>` que implemente `Pack` de `@vigia/contracts`: un detector, sus reglas y un parser de comandos de instalación. Cada regla necesita al menos 3 fixtures vulnerables y 3 limpios.
 
-Las reglas son propias. Opengrep (LGPL-2.1) se usa como motor, pero no empaquetamos reglas del registro de Semgrep, porque su licencia no lo permite en productos de este tipo.
+Las reglas son propias y corren sobre el AST de cada lenguaje: `oxc-parser` para JS/TS y `web-tree-sitter` para Python (ver [ADR 0001](docs/adr/0001-opengrep-o-ast.md)). No copiamos reglas del registro de Semgrep, porque su licencia no lo permite en productos de este tipo.
 
 ## Roadmap
 
