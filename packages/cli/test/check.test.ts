@@ -1,0 +1,125 @@
+import { execFile } from 'node:child_process';
+import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { promisify } from 'node:util';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { check, installHook, parseCheckArgs, renderCheck } from '../src/commands/check.js';
+
+const run = promisify(execFile);
+const git = (cwd: string, ...args: string[]) => run('git', args, { cwd });
+
+/** Llave AWS de prueba con formato real, generada aquí (no la de la documentación). */
+const fakeAwsKey = () =>
+  `AKIA${Array.from({ length: 16 }, () => 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'[Math.floor(Math.random() * 32)]).join('')}`;
+
+let repo: string;
+beforeEach(async () => {
+  repo = await mkdtemp(join(tmpdir(), 'vigia-check-'));
+  await git(repo, 'init', '-q', '-b', 'main');
+  await git(repo, 'config', 'user.email', 'test@example.com');
+  await git(repo, 'config', 'user.name', 'Test');
+  await git(repo, 'config', 'commit.gpgsign', 'false');
+});
+afterEach(async () => {
+  await rm(repo, { recursive: true, force: true });
+});
+
+const stage = async (file: string, content: string) => {
+  await writeFile(join(repo, file), content);
+  await git(repo, 'add', file);
+};
+
+describe('vigia check sobre lo que está en stage (CA7)', () => {
+  it('una llave AWS en stage bloquea el commit', async () => {
+    await stage('config.ts', `export const key = '${fakeAwsKey()}';\n`);
+    const r = await check({ cwd: repo });
+    expect(r.blocked).toBe(true);
+    expect(r.findings.some((f) => f.ruleId.startsWith('secret/'))).toBe(true);
+    const text = renderCheck(r);
+    expect(text).toMatch(/^config\.ts:1 \[secret\//);
+    expect(text).toContain('bloqueante');
+  });
+
+  it('un archivo limpio pasa', async () => {
+    await stage('ok.ts', 'export const sum = (a: number, b: number) => a + b;\n');
+    const r = await check({ cwd: repo });
+    expect(r).toMatchObject({ files: 1, blocked: false, findings: [] });
+    expect(renderCheck(r)).toContain('sin bloqueos');
+  });
+
+  it('revisa el contenido en stage, no el del disco', async () => {
+    await stage('config.ts', `export const key = '${fakeAwsKey()}';\n`);
+    await writeFile(join(repo, 'config.ts'), 'export const key = process.env.KEY;\n');
+    expect((await check({ cwd: repo })).blocked).toBe(true);
+  });
+
+  it('SQL concatenado en TS y en Python también bloquea', async () => {
+    await stage(
+      'q.ts',
+      "export const q = (id: string) => db.query('SELECT * FROM u WHERE id = ' + id);\n",
+    );
+    await stage('q.py', 'def q(cur, id):\n    cur.execute(f"SELECT * FROM u WHERE id = {id}")\n');
+    const r = await check({ cwd: repo });
+    expect(r.blocked).toBe(true);
+    expect(new Set(r.findings.map((f) => f.file))).toEqual(new Set(['q.ts', 'q.py']));
+  });
+
+  it('ignora binarios y archivos borrados', async () => {
+    await writeFile(join(repo, 'img.bin'), Buffer.from([0, 1, 2, 3]));
+    await git(repo, 'add', 'img.bin');
+    const r = await check({ cwd: repo });
+    expect(r.findings).toEqual([]);
+  });
+});
+
+describe('vigia check --ci (F31)', () => {
+  it('compara la rama contra la base, no el stage', async () => {
+    await stage('a.ts', 'export const a = 1;\n');
+    await git(repo, 'commit', '-qm', 'base');
+    await git(repo, 'checkout', '-qb', 'feat');
+    await stage('b.ts', `export const key = '${fakeAwsKey()}';\n`);
+    await git(repo, 'commit', '-qm', 'llave');
+    const r = await check({ cwd: repo, ci: { base: 'main' } });
+    expect(r).toMatchObject({ files: 1, blocked: true });
+    expect(r.findings[0]?.file).toBe('b.ts');
+  });
+});
+
+describe('vigia check --install-hook', () => {
+  it('crea el hook ejecutable y no duplica la línea', async () => {
+    const first = await installHook(repo);
+    const second = await installHook(repo);
+    expect([first.changed, second.changed]).toEqual([true, false]);
+    const body = await readFile(first.path, 'utf8');
+    expect(body.startsWith('#!/bin/sh\n')).toBe(true);
+    expect(body.match(/vigia check/g)).toHaveLength(1);
+    expect((await stat(first.path)).mode & 0o111).not.toBe(0);
+  });
+
+  it('respeta un hook existente y agrega la llamada al final', async () => {
+    const path = join(repo, '.git/hooks/pre-commit');
+    await writeFile(path, '#!/bin/sh\nnpm run lint');
+    await installHook(repo);
+    expect(await readFile(path, 'utf8')).toMatch(
+      /^#!\/bin\/sh\nnpm run lint\nnpx --no-install vigia check/,
+    );
+  });
+});
+
+describe('parseCheckArgs', () => {
+  it('modos y base por defecto', () => {
+    expect(parseCheckArgs([], '/r')).toEqual({ mode: 'check', cwd: '/r' });
+    expect(parseCheckArgs(['--install-hook'], '/r')).toEqual({ mode: 'install-hook', cwd: '/r' });
+    expect(parseCheckArgs(['--ci'], '/r')).toEqual({
+      mode: 'check',
+      cwd: '/r',
+      ci: { base: 'origin/main' },
+    });
+    expect(parseCheckArgs(['--ci', '--base', 'develop'], '/r').mode).toBe('check');
+  });
+
+  it('rechaza una base que sería una opción de git', () => {
+    expect(() => parseCheckArgs(['--ci', '--base', '--output=/tmp/x'], '/r')).toThrow();
+  });
+});

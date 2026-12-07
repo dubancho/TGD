@@ -153,7 +153,7 @@ function finding(rule: string, label: string, envVar: string, file: string, line
     severity: 'critical',
     cwe: CWE_HARDCODED,
     location: { file, line },
-    message: `Hay ${label} escrito en ${file || 'el archivo'} (línea ${line}). Un secreto en el repo queda expuesto en el historial.`,
+    message: `Se encontró ${label} en ${file || 'el archivo'} (línea ${line}). Un secreto en el repo queda expuesto en el historial.`,
     fix: `Mueve el valor a una variable de entorno y léelo con process.env.${envVar}; agrega ${envVar} a .env.example sin valor.`,
   };
 }
