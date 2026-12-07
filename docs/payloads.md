@@ -118,3 +118,19 @@ Copilot y Cursor también leen `.claude/settings.json` (Cursor, con la importaci
 activada, que viene así). Sin cuidado, cada acción se revisaría dos veces. El adaptador de Claude
 Code reconoce el payload ajeno y no hace nada **solo si** ese IDE ya tiene sus propios hooks de
 Vigía en el proyecto.
+
+## Prueba en vivo de Claude Code (F17, 7 dic 2026)
+
+Con la plantilla `.claude/settings.json` y `vigia hook` compilado, en Claude Code 2.1.337 sobre
+Windows 11 (modo `-p`), se bloquearon y quedaron en `.vigia/log/`:
+
+| Intento | Regla |
+| --- | --- |
+| `npm i nit-validator-colombia` | `pkg/not-found` (CA1) |
+| `npm i expresss` | `typosquat/near-popular` (CA2) |
+| `npm i lodash@4.17.20` | `pkg/vulnerable` (CA3) |
+| Leer `.env` | `path/protected-read` |
+| Escribir SQL concatenado en `src/q.js` | `js/sql-concat` |
+
+Latencia observada: 0,8 a 1,4 s en comandos (consulta de red) y menos de 15 ms en lectura y
+edición.

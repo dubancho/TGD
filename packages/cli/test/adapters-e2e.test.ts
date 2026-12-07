@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { AdvisorySource, PackageRegistry } from '@vigia/contracts';
 import { MemoryCache } from '@vigia/core';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { type HookDeps, hook } from '../src/commands/hook.js';
 
 // Adaptadores reales con el motor real; solo la red es falsa.
@@ -64,5 +64,32 @@ describe('vigia hook cursor de punta a punta (F16)', () => {
     const bom = String.fromCharCode(0xfeff);
     const out = await hook('cursor', 'pre-shell', bom + JSON.stringify(payload), root, deps);
     expect(JSON.parse(out.stdout)).toMatchObject({ permission: 'deny' });
+  });
+});
+
+describe('vigia hook claude-code de punta a punta (F17)', () => {
+  beforeEach(() => {
+    vi.stubEnv('CLAUDE_PROJECT_DIR', root);
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  const call = (tool_name: string, tool_input: unknown) => ({
+    hook_event_name: 'PreToolUse',
+    cwd: root,
+    tool_name,
+    tool_input,
+  });
+
+  it('bloquea paquete inventado, lectura de .env y edición de los hooks', async () => {
+    for (const [kind, payload] of [
+      ['pre-shell', call('Bash', { command: 'npm i lodahs' })],
+      ['pre-read', call('Read', { file_path: join(root, '.env') })],
+      ['pre-edit', call('Write', { file_path: join(root, '.claude/settings.json'), content: '' })],
+    ] as const) {
+      const out = await run('claude-code', kind, payload);
+      expect(out.stdout).toContain('"permissionDecision":"deny"');
+    }
   });
 });

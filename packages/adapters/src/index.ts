@@ -1,7 +1,9 @@
 import type { Adapter, Ide } from '@vigia/contracts';
+import { claudeCodeAdapter } from './claude-code/index.js';
 import { copilotAdapter } from './copilot/index.js';
 import { cursorAdapter } from './cursor/index.js';
 
+export { claudeCodeAdapter } from './claude-code/index.js';
 export { copilotAdapter } from './copilot/index.js';
 export { cursorAdapter } from './cursor/index.js';
 
@@ -15,4 +17,5 @@ export const SUPPORTED_IDES: readonly Ide[] = ['copilot', 'cursor', 'claude-code
 export const ADAPTERS: Partial<Record<Ide, Adapter>> = {
   copilot: copilotAdapter,
   cursor: cursorAdapter,
+  'claude-code': claudeCodeAdapter,
 };
