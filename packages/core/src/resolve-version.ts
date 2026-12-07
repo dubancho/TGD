@@ -11,7 +11,9 @@ export function resolveVersion(info: PackageInfo, spec?: string): PublishedVersi
   const latest = info.latest ? info.versions[info.latest] : undefined;
   const s = spec?.trim().replace(/^v/, '');
   if (!s || s === 'latest' || s === '*') return latest;
-  if (EXACT.test(s)) return info.versions[s];
+  // Versión publicada tal cual, aunque no tenga tres partes (PyPI: `5.1`, `2024.1`).
+  if (info.versions[s]) return info.versions[s];
+  if (EXACT.test(s)) return undefined;
 
   const m = /^([~^]?)(\d+)(?:\.(\d+|x|\*))?(?:\.(\d+|x|\*))?$/.exec(s);
   if (!m) return latest;
@@ -20,7 +22,7 @@ export function resolveVersion(info: PackageInfo, spec?: string): PublishedVersi
   const prefix = minorFixed ? `${major}.${minor}.` : `${major}.`;
 
   return Object.values(info.versions)
-    .filter((v) => v.version.startsWith(prefix) && !v.version.includes('-'))
+    .filter((v) => v.version.startsWith(prefix) && isStable(v.version))
     .sort((a, b) => compare(b.version, a.version))[0];
 }
 
@@ -42,6 +44,15 @@ export function latestMatureVersion(
 ): PublishedVersion | undefined {
   const cutoff = now - minAgeHours * 3_600_000;
   return Object.values(info.versions)
-    .filter((v) => !v.version.includes('-') && Date.parse(v.publishedAt) <= cutoff)
+    .filter((v) => isStable(v.version) && Date.parse(v.publishedAt) <= cutoff)
     .sort((a, b) => compare(b.version, a.version))[0];
+}
+
+/**
+ * Sin prerelease: npm la marca con `-` (`1.0.0-rc.1`) y PyPI con letras (`2.0rc1`, `1.0.dev3`).
+ * Se ignora la metadata de build (`+…`) y `.postN`, que en PyPI es estable.
+ */
+function isStable(version: string): boolean {
+  const core = (version.split('+')[0] ?? version).replace(/\.post\d+$/i, '');
+  return !/[-a-z]/i.test(core);
 }
