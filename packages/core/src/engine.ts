@@ -1,3 +1,5 @@
+import { readFile, stat } from 'node:fs/promises';
+import { isAbsolute, relative, resolve } from 'node:path';
 import type {
   Check,
   Context,
@@ -12,7 +14,14 @@ import { decide } from './decide.js';
 export interface EngineOptions {
   /** Reloj inyectable para medir latencia en pruebas. */
   now?: () => number;
+  /** Lee el archivo editado en `post-edit` cuando el IDE no manda el contenido. */
+  readFile?: (absolutePath: string) => Promise<string>;
+  /** Tope del lector por defecto: un archivo más grande se evalúa sin contenido. */
+  maxFileBytes?: number;
 }
+
+/** 1 MB: más que cualquier archivo de código que escriba un agente, y lejos del presupuesto. */
+export const MAX_EDITED_FILE_BYTES = 1_000_000;
 
 const TIMED_OUT = Symbol('timeout');
 
@@ -23,9 +32,19 @@ const TIMED_OUT = Symbol('timeout');
 export class Engine {
   readonly #checks = new Map<string, Check>();
   readonly #now: () => number;
+  readonly #readFile: (absolutePath: string) => Promise<string>;
+  readonly #maxFileBytes: number;
 
   constructor(checks: readonly Check[] = [], options: EngineOptions = {}) {
     this.#now = options.now ?? (() => performance.now());
+    this.#maxFileBytes = options.maxFileBytes ?? MAX_EDITED_FILE_BYTES;
+    this.#readFile =
+      options.readFile ??
+      (async (path) => {
+        if ((await stat(path)).size > this.#maxFileBytes)
+          throw new Error('archivo demasiado grande');
+        return readFile(path, 'utf8');
+      });
     for (const check of checks) this.register(check);
   }
 
@@ -42,17 +61,44 @@ export class Engine {
   async evaluate(event: HookEvent, ctx: Context): Promise<Decision> {
     const start = this.#now();
     const applicable = [...this.#checks.values()].filter(
-      (c) => c.appliesTo.includes(event.kind) && !isDisabled(c.id, ctx.config),
+      (c) =>
+        c.appliesTo.includes(event.kind) &&
+        !isDisabled(c.id, ctx.config) &&
+        matchesExtension(c, event.filePath),
     );
 
+    const input = applicable.length > 0 ? await this.#withContent(event) : event;
     const results = await Promise.all(
-      applicable.map((c) => runWithBudget(c, event, ctx, ctx.config.timeoutMs)),
+      applicable.map((c) => runWithBudget(c, input, ctx, ctx.config.timeoutMs)),
     );
 
     const enabled = results.flat().filter((f) => !isDisabled(f.ruleId, ctx.config));
     const { kept, suppressed } = applyExceptions(enabled, ctx.config);
     return decide(kept, Math.round(this.#now() - start), suppressed);
   }
+
+  /**
+   * En `post-edit` el archivo ya está guardado: si el IDE solo manda la ruta (o el diff), se lee
+   * del disco. Solo dentro de `cwd`; si no se puede leer, los checks reciben el evento tal cual.
+   */
+  async #withContent(event: HookEvent): Promise<HookEvent> {
+    if (event.kind !== 'post-edit' || event.content !== undefined || !event.filePath) return event;
+    const path = resolve(event.cwd, event.filePath);
+    const rel = relative(event.cwd, path);
+    if (rel.startsWith('..') || isAbsolute(rel)) return event;
+    try {
+      return { ...event, content: await this.#readFile(path) };
+    } catch {
+      return event;
+    }
+  }
+}
+
+/** Sin `fileExtensions` o sin archivo en el evento, el check aplica. */
+function matchesExtension(check: Check, filePath: string | undefined): boolean {
+  if (!check.fileExtensions || !filePath) return true;
+  const file = filePath.toLowerCase();
+  return check.fileExtensions.some((ext) => file.endsWith(ext));
 }
 
 /**
