@@ -1,6 +1,14 @@
 export { MemoryCache } from './cache.js';
 export { type PackageCheckOptions, packageCheck } from './checks/packages.js';
 export {
+  EDIT_PROTECTED,
+  globToRegExp,
+  matchesAny,
+  normalizePath,
+  pathsCheck,
+  READ_ALLOWED,
+} from './checks/paths.js';
+export {
   osaDistance,
   TyposquatIndex,
   type TyposquatOptions,
@@ -19,5 +27,6 @@ export {
   MAX_FINDING_MESSAGE,
 } from './message.js';
 export { compareVersions, OsvClient, toAdvisory } from './osv.js';
+export { PyPiRegistry, RegistryByEcosystem, toPypiPackageInfo } from './pypi.js';
 export { type Fetch, NpmRegistry, toPackageInfo } from './registry.js';
 export { latestMatureVersion, resolveVersion } from './resolve-version.js';
