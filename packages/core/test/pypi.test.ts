@@ -100,7 +100,9 @@ describe('RegistryByEcosystem', () => {
     expect(r.ecosystems).toEqual(['npm', 'pypi']);
   });
 
-  it('un ecosistema sin registro falla', () => {
-    expect(() => new RegistryByEcosystem({ npm: fake('npm') }).lookup('pypi', 'a')).toThrow();
+  it('un ecosistema sin registro falla', async () => {
+    await expect(
+      new RegistryByEcosystem({ npm: fake('npm') }).lookup('pypi', 'a'),
+    ).rejects.toThrow();
   });
 });
