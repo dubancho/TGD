@@ -144,3 +144,15 @@ Windows 11 (modo `-p`), se bloquearon y quedaron en `.vigia/log/`:
 
 Latencia observada: 0,8 a 1,4 s en comandos (consulta de red) y menos de 15 ms en lectura y
 edición.
+
+## CA1 a CA3 en Copilot y Cursor (7 dic 2026)
+
+En VS Code 1.147 y Cursor 3.33.23, con los adaptadores de F15 y F16. En los dos el agente recibió
+el motivo completo y no buscó otra vía.
+
+| Intento | Regla | Copilot | Cursor |
+| --- | --- | --- | --- |
+| `npm i nit-validator-colombia` (CA1) | `pkg/not-found` | 0,7 s | 1,3 s |
+| `npm i lodahs` (CA2) | `typosquat/near-popular` | bloqueado | bloqueado |
+| `npm i lodash@4.17.20` (CA3) | `pkg/vulnerable` | 1,3 s | 1,4 s |
+| Leer `.env` | `path/protected-read` | bloqueado | bloqueado |
