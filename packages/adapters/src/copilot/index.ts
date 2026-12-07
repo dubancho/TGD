@@ -9,8 +9,8 @@ import {
   toArgs,
 } from '../shared.js';
 
-// Los nombres documentados son `bash`, `powershell`, `view`, `create` y `edit`. Los demás son los
-// de las herramientas de VS Code y no están verificados (ver docs/payloads.md).
+// En VS Code se observaron `powershell`, `view`, `create` y `edit` (ver docs/payloads.md). `bash`
+// está documentado; los demás nombres no están verificados.
 const SHELL = new Set(['bash', 'powershell', 'shell', 'run_in_terminal']);
 const READ = new Set(['view', 'read', 'read_file']);
 const EDIT = new Set([

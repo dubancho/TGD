@@ -1,16 +1,19 @@
 {
-  "conversation_id": "s-cursor",
-  "generation_id": "g1",
-  "model": "modelo",
-  "hook_event_name": "postToolUse",
-  "cursor_version": "0.0.0",
-  "workspace_roots": ["/proyecto"],
+  "conversation_id": "00000000-0000-0000-0000-000000000001",
+  "generation_id": "00000000-0000-0000-0000-000000000001",
+  "model": "grok-4.7",
   "tool_name": "Write",
   "tool_input": {
-    "file_path": "/proyecto/src/saludo.js",
-    "content": "export const saludo = 'hola';"
+    "file_path": "C:\\proyecto\\src\\saludo.js",
+    "content": "export const saludo = 'hola';\n"
   },
-  "tool_output": "{}",
-  "tool_use_id": "t1",
-  "cwd": "/proyecto"
+  "tool_output": "{\"file_path\":\"C:\\\\proyecto\\\\src\\\\saludo.js\",\"success\":true}",
+  "duration": 134.519,
+  "tool_use_id": "toolu_01",
+  "session_id": "00000000-0000-0000-0000-000000000001",
+  "hook_event_name": "postToolUse",
+  "cursor_version": "3.33.23",
+  "workspace_roots": ["/C:/proyecto"],
+  "user_email": "usuario@example.com",
+  "transcript_path": "C:\\Users\\usuario\\.cursor\\sesion.jsonl"
 }

@@ -1,11 +1,15 @@
 {
-  "conversation_id": "s-cursor",
-  "generation_id": "g1",
-  "model": "modelo",
+  "conversation_id": "00000000-0000-0000-0000-000000000001",
+  "generation_id": "00000000-0000-0000-0000-000000000001",
+  "model": "grok-4.7",
+  "content": "API_TOKEN=MARCADOR-NO-ES-UN-SECRETO\n",
+  "file_path": "C:\\proyecto\\.env",
+  "attachments": [],
+  "tool_use_id": "toolu_01",
+  "session_id": "00000000-0000-0000-0000-000000000001",
   "hook_event_name": "beforeReadFile",
-  "cursor_version": "0.0.0",
-  "workspace_roots": ["/proyecto"],
-  "file_path": "/proyecto/.env",
-  "content": "",
-  "attachments": []
+  "cursor_version": "3.33.23",
+  "workspace_roots": ["/C:/proyecto"],
+  "user_email": "usuario@example.com",
+  "transcript_path": "C:\\Users\\usuario\\.cursor\\sesion.jsonl"
 }

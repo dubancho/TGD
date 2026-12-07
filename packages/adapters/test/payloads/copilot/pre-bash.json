@@ -1,7 +1,11 @@
 {
-  "sessionId": "s-copilot",
-  "timestamp": 1796662685427,
-  "cwd": "/proyecto",
-  "toolName": "bash",
-  "toolArgs": "{\"command\":\"npm i lodahs\"}"
+  "sessionId": "00000000-0000-0000-0000-000000000001",
+  "timestamp": 1796665517762,
+  "cwd": "C:\\proyecto",
+  "toolCallId": "toolu_01",
+  "toolName": "powershell",
+  "toolArgs": {
+    "command": "npm i lodahs",
+    "description": "Run requested npm install"
+  }
 }
