@@ -1,0 +1,8 @@
+{
+  "hook_event_name": "PreToolUse",
+  "session_id": "s-copilot",
+  "timestamp": "2026-12-07T16:00:00.000Z",
+  "cwd": "/proyecto",
+  "tool_name": "Bash",
+  "tool_input": { "command": "npm i lodahs" }
+}

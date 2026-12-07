@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "hooks": {
+    "beforeShellExecution": [
+      {
+        "command": "npx --no-install vigia hook cursor pre-shell",
+        "timeout": 15
+      }
+    ],
+    "beforeReadFile": [
+      {
+        "command": "npx --no-install vigia hook cursor pre-read",
+        "timeout": 15
+      }
+    ],
+    "preToolUse": [
+      {
+        "command": "npx --no-install vigia hook cursor pre-edit",
+        "timeout": 15,
+        "matcher": "Write"
+      }
+    ],
+    "postToolUse": [
+      {
+        "command": "npx --no-install vigia hook cursor post-edit",
+        "timeout": 15,
+        "matcher": "Write"
+      }
+    ]
+  }
+}
