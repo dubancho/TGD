@@ -78,6 +78,10 @@ export const copilotAdapter: Adapter = {
       if (post) return { ...base, kind: 'post-edit', filePath };
       return { ...base, kind: 'pre-edit', filePath, ...(content === undefined ? {} : { content }) };
     }
+    // Búsquedas y listados (`grep_search`, `file_search`, `list_dir`) con una ruta o un patrón de
+    // archivos: se revisan como lectura, para que no muestren un `.env`.
+    const target = text(args, 'includePattern', 'path', 'filePath', 'file_path', 'dirPath');
+    if (!post && target) return { ...base, kind: 'pre-read', filePath: projectPath(target, root) };
     // Herramienta que Vigía no revisa: sin comando ni archivo, ningún check tiene qué mirar.
     return { ...base, kind };
   },

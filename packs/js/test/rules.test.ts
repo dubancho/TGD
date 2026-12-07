@@ -91,6 +91,7 @@ describe('js/sql-concat con la consulta en una variable', () => {
 
   it.each([
     `const sql = "SELECT * FROM users WHERE id = '" + id + "'"; db.query(sql);`,
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: el código de ejemplo lleva una plantilla literal
     'const sql = `SELECT * FROM users WHERE id = ${id}`; db.query(sql);',
     "let sql = 'SELECT * FROM users WHERE id = '; sql += id; db.query(sql);",
     "const base = 'SELECT * FROM users WHERE id = '; db.query(base + id);",

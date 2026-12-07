@@ -84,3 +84,18 @@ describe('adaptador de Copilot (F15)', () => {
     expect(JSON.parse(out.stdout)).toMatchObject({ additionalContext: DENY.agentMessage });
   });
 });
+
+describe('adaptador de Copilot: búsquedas', () => {
+  it('grep_search con includePattern se revisa como lectura', () => {
+    const e = copilot.parse(
+      'pre-shell',
+      {
+        toolName: 'grep_search',
+        toolArgs: { query: 'TOKEN', includePattern: '.env' },
+        cwd: '/repo',
+      },
+      '/repo',
+    );
+    expect(e).toMatchObject({ kind: 'pre-read', filePath: '.env' });
+  });
+});

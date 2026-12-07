@@ -83,6 +83,7 @@ export function scanShellWrite(command: string): Finding[] {
     .split('\\n')
     .join('\n')
     // Una referencia a variable no es el secreto.
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: es el texto literal que reemplaza la variable
     .replace(/\$(?:env:)?\{?[A-Za-z_]\w*\}?/g, '${VAR}');
   // `echo CLAVE=valor >> .env`: cada asignación en su propia línea.
   const assigned = text.match(/\b[A-Za-z_]\w*=[^\s"'<>|;&]+/g) ?? [];
