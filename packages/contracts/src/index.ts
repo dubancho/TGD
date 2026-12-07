@@ -5,7 +5,7 @@
  */
 
 /** Sube el número mayor cuando un cambio rompa a core, adapters o packs. */
-export const CONTRACTS_VERSION = '1.2.0';
+export const CONTRACTS_VERSION = '1.3.0';
 
 // ─── Eventos ────────────────────────────────────────────────────────────────
 
@@ -220,6 +220,8 @@ export interface VigiaConfig {
   };
   rules: { disabled: string[] };
   protectedPaths: string[];
+  /** Compuerta de fase: carpetas que no se editan sin `specs/<feature>/plan.md`. */
+  phase?: { protectedDirs: string[] };
   sources: { osv: boolean };
   /** Presupuesto total por evento. Si un check se pasa, se aplica su `onError`. */
   timeoutMs: number;
