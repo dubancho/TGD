@@ -1,0 +1,18 @@
+{
+  "conversation_id": "00000000-0000-0000-0000-000000000001",
+  "generation_id": "00000000-0000-0000-0000-000000000001",
+  "model": "grok-4.7",
+  "file_path": "C:\\proyecto\\src\\saludo.js",
+  "edits": [
+    {
+      "old_string": "",
+      "new_string": "export const saludo = 'hola';\n"
+    }
+  ],
+  "session_id": "00000000-0000-0000-0000-000000000001",
+  "hook_event_name": "afterFileEdit",
+  "cursor_version": "3.33.23",
+  "workspace_roots": ["/C:/proyecto"],
+  "user_email": "usuario@example.com",
+  "transcript_path": "C:\\Users\\usuario\\.cursor\\sesion.jsonl"
+}

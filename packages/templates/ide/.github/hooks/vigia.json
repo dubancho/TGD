@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "hooks": {
+    "preToolUse": [
+      {
+        "type": "command",
+        "command": "npx --no-install vigia hook copilot pre-shell",
+        "timeoutSec": 15
+      }
+    ],
+    "postToolUse": [
+      {
+        "type": "command",
+        "command": "npx --no-install vigia hook copilot post-edit",
+        "timeoutSec": 15
+      }
+    ]
+  }
+}

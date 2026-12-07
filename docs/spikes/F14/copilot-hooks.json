@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "hooks": {
+    "preToolUse": [{ "type": "command", "command": "node capture.mjs preToolUse json" }],
+    "postToolUse": [{ "type": "command", "command": "node capture.mjs postToolUse log" }]
+  }
+}
