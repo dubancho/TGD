@@ -1,0 +1,12 @@
+{
+  "sessionId": "00000000-0000-0000-0000-000000000001",
+  "timestamp": 1796665517762,
+  "cwd": "C:\\proyecto",
+  "toolCallId": "toolu_01",
+  "toolName": "edit",
+  "toolArgs": {
+    "path": "C:\\proyecto\\src\\saludo.js",
+    "old_str": "hola",
+    "new_str": "buenas"
+  }
+}

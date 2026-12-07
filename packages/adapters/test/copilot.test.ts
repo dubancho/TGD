@@ -10,8 +10,8 @@ describe('adaptador de Copilot (F15)', () => {
     expect(parse('pre-bash')).toMatchObject({
       ide: 'copilot',
       kind: 'pre-shell',
-      cwd: '/proyecto',
-      sessionId: 's-copilot',
+      cwd: 'C:\\proyecto',
+      sessionId: '00000000-0000-0000-0000-000000000001',
       command: 'npm i lodahs',
     });
     expect(parse('pre-bash-snake')).toMatchObject({ kind: 'pre-shell', command: 'npm i lodahs' });
@@ -23,6 +23,14 @@ describe('adaptador de Copilot (F15)', () => {
       kind: 'pre-edit',
       filePath: 'src/saludo.js',
       content: "export const saludo = 'hola';\n",
+    });
+  });
+
+  it('una edición lleva el fragmento nuevo', () => {
+    expect(parse('pre-edit')).toMatchObject({
+      kind: 'pre-edit',
+      filePath: 'src/saludo.js',
+      content: 'buenas',
     });
   });
 
