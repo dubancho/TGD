@@ -58,19 +58,73 @@ function isBuiltString(node: Node | null): boolean {
   return false;
 }
 
+/** `static`: texto SQL fijo. `built`: SQL armado con valores. */
+type Sql = 'static' | 'built' | undefined;
+
+function classify(node: Node | null, vars: Map<string, Sql>): Sql {
+  if (!node) return undefined;
+  if (node.type === 'parenthesized_expression')
+    return classify(node.namedChildren[0] ?? null, vars);
+  if (node.type === 'identifier') return vars.get(node.text);
+  const isSql = SQL.test(stringText(node));
+  if (isSql && isBuiltString(node)) return 'built';
+  if (node.type === 'binary_operator') {
+    const left = node.childForFieldName('left');
+    const right = node.childForFieldName('right');
+    const kinds = [classify(left, vars), classify(right, vars)];
+    if (kinds.includes('built')) return 'built';
+    if (kinds[0] === 'static') return isPlainString(right) || kinds[1] ? 'static' : 'built';
+    if (kinds[1] === 'static') return isPlainString(left) ? 'static' : 'built';
+  }
+  if (node.type === 'call') {
+    const fn = node.childForFieldName('function');
+    const object = fn?.type === 'attribute' ? fn.childForFieldName('object') : null;
+    if (fn?.childForFieldName('attribute')?.text === 'format' && classify(object, vars))
+      return 'built';
+  }
+  return isSql && isPlainString(node) ? 'static' : undefined;
+}
+
+function set(vars: Map<string, Sql>, name: string, kind: Sql): void {
+  if (kind) vars.set(name, kind);
+  else vars.delete(name);
+}
+
+/** Sigue las variables en orden de lectura; cada función parte de una copia de las de fuera. */
+function visit(node: Node, vars: Map<string, Sql>, lines: number[]): void {
+  const scope = node.type === 'function_definition' ? new Map(vars) : vars;
+  if (node.type === 'function_definition')
+    for (const p of node.childForFieldName('parameters')?.namedChildren ?? [])
+      if (p) scope.delete(p.text);
+
+  if (node.type === 'call') check(node, scope, lines);
+  for (const child of node.namedChildren) if (child) visit(child, scope, lines);
+
+  const left = node.childForFieldName('left');
+  if (left?.type !== 'identifier') return;
+  const right = node.childForFieldName('right');
+  if (node.type === 'assignment') set(scope, left.text, classify(right, scope));
+  if (node.type === 'augmented_assignment') {
+    const kind = classify(right, scope);
+    const grows = scope.get(left.text) === 'static' && !isPlainString(right) && !kind;
+    if (kind === 'built' || grows) scope.set(left.text, 'built');
+  }
+}
+
+function check(call: Node, vars: Map<string, Sql>, lines: number[]): void {
+  const fn = call.childForFieldName('function');
+  const method = fn?.type === 'attribute' ? fn.childForFieldName('attribute')?.text : undefined;
+  if (!method || !METHODS.has(method)) return;
+  // Primer argumento real: un comentario dentro de los paréntesis también es un hijo con nombre.
+  const first =
+    call.childForFieldName('arguments')?.namedChildren.find((c) => c?.type !== 'comment') ?? null;
+  if (first?.type === 'keyword_argument') return;
+  if (classify(first, vars) === 'built') lines.push(call.startPosition.row + 1);
+}
+
 /** `cursor.execute(<sql armado>)` y equivalentes. Devuelve la línea (1-based) de cada llamada. */
 export function findSqlConcat(root: Node): number[] {
   const lines: number[] = [];
-  for (const call of root.descendantsOfType('call')) {
-    if (!call) continue;
-    const fn = call.childForFieldName('function');
-    const method = fn?.type === 'attribute' ? fn.childForFieldName('attribute')?.text : undefined;
-    if (!method || !METHODS.has(method)) continue;
-    // Primer argumento real: un comentario dentro de los paréntesis también es un hijo con nombre.
-    const first =
-      call.childForFieldName('arguments')?.namedChildren.find((c) => c?.type !== 'comment') ?? null;
-    if (first?.type === 'keyword_argument') continue;
-    if (isBuiltString(first) && SQL.test(stringText(first))) lines.push(call.startPosition.row + 1);
-  }
+  visit(root, new Map(), lines);
   return [...new Set(lines)];
 }

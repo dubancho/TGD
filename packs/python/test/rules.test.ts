@@ -66,3 +66,25 @@ describe('pythonCodeCheck', () => {
     expect(pack.checks).toContain(pythonCodeCheck);
   });
 });
+
+describe('py/sql-concat con la consulta en una variable', () => {
+  const hits = async (code: string) => (await scanPython(code, 'q.py')).length;
+
+  it.each([
+    'q = f"SELECT * FROM users WHERE id = {uid}"\ncur.execute(q)',
+    'def f(cur, uid):\n    q = "SELECT * FROM users WHERE id = " + uid\n    cur.execute(q)',
+    'q = "SELECT * FROM users WHERE id = "\nq += uid\ncur.execute(q)',
+    'q = "SELECT * FROM users WHERE id = %s"\ncur.execute(q % uid)',
+    'q = "SELECT * FROM users WHERE id = {}"\ncur.execute(q.format(uid))',
+  ])('bloquea %j', async (code) => {
+    expect(await hits(code)).toBe(1);
+  });
+
+  it.each([
+    'q = "SELECT * FROM users WHERE id = %s"\ncur.execute(q, (uid,))',
+    'q = "SELECT * FROM users"\nq += " WHERE id = ?"\ncur.execute(q, (uid,))',
+    'q = "SELECT * FROM t WHERE id = " + uid\ndef f(cur, q):\n    cur.execute(q)',
+  ])('deja pasar %j', async (code) => {
+    expect(await hits(code)).toBe(0);
+  });
+});

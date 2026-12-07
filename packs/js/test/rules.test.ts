@@ -84,3 +84,27 @@ describe('codeCheck', () => {
     expect(pack.checks).toContain(codeCheck);
   });
 });
+
+describe('js/sql-concat con la consulta en una variable', () => {
+  const hits = (code: string) =>
+    scanCode(code, 'q.js').filter((f) => f.ruleId === 'js/sql-concat').length;
+
+  it.each([
+    `const sql = "SELECT * FROM users WHERE id = '" + id + "'"; db.query(sql);`,
+    'const sql = `SELECT * FROM users WHERE id = ${id}`; db.query(sql);',
+    "let sql = 'SELECT * FROM users WHERE id = '; sql += id; db.query(sql);",
+    "const base = 'SELECT * FROM users WHERE id = '; db.query(base + id);",
+    "let q; q = 'DELETE FROM t WHERE id = ' + id; db.execute(q);",
+  ])('bloquea %s', (code) => {
+    expect(hits(code)).toBe(1);
+  });
+
+  it.each([
+    "const sql = 'SELECT * FROM users WHERE id = $1'; db.query(sql, [id]);",
+    "let sql = 'SELECT * FROM users'; sql += ' WHERE id = ?'; db.query(sql, [id]);",
+    "const sql = 'SELECT * FROM t WHERE id = ' + id; function f(sql) { return db.query(sql); }",
+    "const msg = 'Hola ' + name; db.query(msg);",
+  ])('deja pasar %s', (code) => {
+    expect(hits(code)).toBe(0);
+  });
+});
