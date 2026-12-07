@@ -106,9 +106,16 @@ export function buildChecks(config: VigiaConfig, deps: HookDeps = {}): Check[] {
   // Los parsers de instalación van siempre todos: el agente puede correr `pip install` en un
   // proyecto JS, y ese paquete inventado también se tiene que revisar.
   const parsers = all.flatMap((p) => p.installParsers);
+  // Las URL se pueden cambiar por entorno para la batería (F13) o un espejo interno del registro.
+  const env = process.env;
+  const url = (value: string | undefined) => (value ? { baseUrl: value } : {});
   const registry =
-    deps.registry ?? new RegistryByEcosystem({ npm: new NpmRegistry(), pypi: new PyPiRegistry() });
-  const advisories = deps.advisories ?? new OsvClient();
+    deps.registry ??
+    new RegistryByEcosystem({
+      npm: new NpmRegistry(url(env.VIGIA_NPM_REGISTRY_URL)),
+      pypi: new PyPiRegistry(url(env.VIGIA_PYPI_URL)),
+    });
+  const advisories = deps.advisories ?? new OsvClient(url(env.VIGIA_OSV_URL));
   return [
     packageCheck({ registry, advisories, parsers, ecosystems: ['npm', 'pypi'] }),
     typosquatCheck({ parsers }),
