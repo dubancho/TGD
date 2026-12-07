@@ -59,12 +59,42 @@ const DOCS_FILE = /(?:\.md|\.mdx|\.example|\.sample|\.template)$/i;
  */
 export const secretsCheck: Check = {
   id: 'secret',
-  appliesTo: ['pre-edit', 'post-edit'],
+  appliesTo: ['pre-edit', 'post-edit', 'pre-shell'],
   async run(event: HookEvent): Promise<Finding[]> {
+    if (event.kind === 'pre-shell') return scanShellWrite(event.command ?? '');
     if (!event.content) return [];
     return scanSecrets(event.content, event.filePath ?? '');
   },
 };
+
+/** El comando deja algo en un archivo: redirección, `tee`, cmdlets o código que escribe. */
+const WRITES_FILE = [
+  /(?:^|[^<>=&-])\d?>>?\|?\s*(?!&|\/dev\/null|nul\b|\$null\b)["']?[^\s>&|=]/i,
+  /(?:^|[|;&(]\s*)(?:sudo\s+)?(?:tee|set-content|add-content|out-file)\b/i,
+  /\bsed\s[^|;]*-i\b/,
+  /writeFile|appendFile|createWriteStream|write_text|write_bytes|WriteAll|AppendAll|open\([^)]*,\s*["'][wax]b?\+?["']/,
+];
+
+/** Escribir un secreto con `echo` o un heredoc es lo mismo que escribirlo con la herramienta. */
+export function scanShellWrite(command: string): Finding[] {
+  if (!WRITES_FILE.some((re) => re.test(command))) return [];
+  const text = command
+    .replace(/\\(["'`])/g, '$1')
+    .split('\\n')
+    .join('\n')
+    // Una referencia a variable no es el secreto.
+    .replace(/\$(?:env:)?\{?[A-Za-z_]\w*\}?/g, '${VAR}');
+  // `echo CLAVE=valor >> .env`: cada asignación en su propia línea.
+  const assigned = text.match(/\b[A-Za-z_]\w*=[^\s"'<>|;&]+/g) ?? [];
+
+  const found = new Map<string, Finding>();
+  for (const { location: _, ...f } of scanSecrets([text, ...assigned].join('\n'), ''))
+    found.set(f.ruleId, {
+      ...f,
+      message: 'El comando escribe un secreto en un archivo. Quedaría expuesto en el repo.',
+    });
+  return [...found.values()];
+}
 
 export function scanSecrets(content: string, file: string): Finding[] {
   const docs = DOCS_FILE.test(file);
