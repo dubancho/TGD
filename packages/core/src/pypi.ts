@@ -63,7 +63,8 @@ export class RegistryByEcosystem implements PackageRegistry {
     return Object.keys(this.#registries) as Ecosystem[];
   }
 
-  lookup(ecosystem: Ecosystem, name: string): Promise<PackageInfo> {
+  /** `async` para que un ecosistema sin registro llegue como promesa rechazada, no como throw. */
+  async lookup(ecosystem: Ecosystem, name: string): Promise<PackageInfo> {
     const registry = this.#registries[ecosystem];
     if (!registry) throw new Error(`Sin registro para ${ecosystem}`);
     return registry.lookup(ecosystem, name);
