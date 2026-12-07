@@ -1,5 +1,5 @@
-import { readFile, stat } from 'node:fs/promises';
-import { isAbsolute, relative, resolve } from 'node:path';
+import { readFile, realpath, stat } from 'node:fs/promises';
+import { isAbsolute, relative, resolve, sep } from 'node:path';
 import type {
   Check,
   Context,
@@ -15,7 +15,7 @@ export interface EngineOptions {
   /** Reloj inyectable para medir latencia en pruebas. */
   now?: () => number;
   /** Lee el archivo editado en `post-edit` cuando el IDE no manda el contenido. */
-  readFile?: (absolutePath: string) => Promise<string>;
+  readFile?: (absolutePath: string, cwd: string) => Promise<string>;
   /** Tope del lector por defecto: un archivo más grande se evalúa sin contenido. */
   maxFileBytes?: number;
 }
@@ -32,7 +32,7 @@ const TIMED_OUT = Symbol('timeout');
 export class Engine {
   readonly #checks = new Map<string, Check>();
   readonly #now: () => number;
-  readonly #readFile: (absolutePath: string) => Promise<string>;
+  readonly #readFile: (absolutePath: string, cwd: string) => Promise<string>;
   readonly #maxFileBytes: number;
 
   constructor(checks: readonly Check[] = [], options: EngineOptions = {}) {
@@ -40,10 +40,14 @@ export class Engine {
     this.#maxFileBytes = options.maxFileBytes ?? MAX_EDITED_FILE_BYTES;
     this.#readFile =
       options.readFile ??
-      (async (path) => {
-        if ((await stat(path)).size > this.#maxFileBytes)
+      (async (path, cwd) => {
+        // Un enlace simbólico dentro del proyecto puede apuntar fuera (~/.ssh, /etc): se compara
+        // la ruta real, no la escrita.
+        const [root, real] = await Promise.all([realpath(cwd), realpath(path)]);
+        if (isOutside(root, real)) throw new Error('el archivo apunta fuera del proyecto');
+        if ((await stat(real)).size > this.#maxFileBytes)
           throw new Error('archivo demasiado grande');
-        return readFile(path, 'utf8');
+        return readFile(real, 'utf8');
       });
     for (const check of checks) this.register(check);
   }
@@ -84,14 +88,18 @@ export class Engine {
   async #withContent(event: HookEvent): Promise<HookEvent> {
     if (event.kind !== 'post-edit' || event.content !== undefined || !event.filePath) return event;
     const path = resolve(event.cwd, event.filePath);
-    const rel = relative(event.cwd, path);
-    if (rel.startsWith('..') || isAbsolute(rel)) return event;
+    if (isOutside(event.cwd, path)) return event;
     try {
-      return { ...event, content: await this.#readFile(path) };
+      return { ...event, content: await this.#readFile(path, event.cwd) };
     } catch {
       return event;
     }
   }
+}
+
+function isOutside(root: string, path: string): boolean {
+  const rel = relative(root, path);
+  return rel === '..' || rel.startsWith(`..${sep}`) || rel.startsWith('../') || isAbsolute(rel);
 }
 
 /** Sin `fileExtensions` o sin archivo en el evento, el check aplica. */
