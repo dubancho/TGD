@@ -96,11 +96,16 @@ export async function hook(
   return warning ? { ...out, stderr: `vigia: ${warning}\n${out.stderr}` } : out;
 }
 
-/** Checks del motor: paquetes (npm y PyPI), typosquat, rutas protegidas, fase y los de los packs activos. */
+/**
+ * Checks del motor: paquetes (npm y PyPI), typosquat, rutas protegidas, fase y los de los packs
+ * activos (`config.packs`; vacío = todos).
+ */
 export function buildChecks(config: VigiaConfig, deps: HookDeps = {}): Check[] {
   const all = deps.packs ?? PACKS;
   const packs = config.packs.length > 0 ? all.filter((p) => config.packs.includes(p.id)) : all;
-  const parsers = packs.flatMap((p) => p.installParsers);
+  // Los parsers de instalación van siempre todos: el agente puede correr `pip install` en un
+  // proyecto JS, y ese paquete inventado también se tiene que revisar.
+  const parsers = all.flatMap((p) => p.installParsers);
   const registry =
     deps.registry ?? new RegistryByEcosystem({ npm: new NpmRegistry(), pypi: new PyPiRegistry() });
   const advisories = deps.advisories ?? new OsvClient();

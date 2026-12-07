@@ -9,6 +9,13 @@ export {
 } from './commands/check.js';
 export { buildChecks, type HookDeps, hook, PACKS } from './commands/hook.js';
 export {
+  detectIdes,
+  type InitResult,
+  init,
+  parseInitArgs,
+  renderInit,
+} from './commands/init.js';
+export {
   buildReport,
   type Report,
   renderReport,
