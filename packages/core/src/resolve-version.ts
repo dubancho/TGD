@@ -1,6 +1,6 @@
 import type { PackageInfo, PublishedVersion } from '@vigia/contracts';
 
-const EXACT = /^\d+\.\d+\.\d+(?:[-+].*)?$/;
+export const EXACT_VERSION = /^\d+\.\d+\.\d+(?:[-+].*)?$/;
 
 /**
  * Resuelve la versión que instalaría el gestor. Cubre los casos que escriben los agentes:
@@ -13,7 +13,7 @@ export function resolveVersion(info: PackageInfo, spec?: string): PublishedVersi
   if (!s || s === 'latest' || s === '*') return latest;
   // Versión publicada tal cual, aunque no tenga tres partes (PyPI: `5.1`, `2024.1`).
   if (info.versions[s]) return info.versions[s];
-  if (EXACT.test(s)) return undefined;
+  if (EXACT_VERSION.test(s)) return undefined;
 
   const m = /^([~^]?)(\d+)(?:\.(\d+|x|\*))?(?:\.(\d+|x|\*))?$/.exec(s);
   if (!m) return latest;

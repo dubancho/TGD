@@ -1,7 +1,14 @@
 import { readdir, readFile } from 'node:fs/promises';
 import type { HookEvent } from '@vigia/contracts';
 import { describe, expect, it } from 'vitest';
-import { entropy, pack, scanSecrets, secretsCheck, toEnvVar } from '../src/index.js';
+import {
+  entropy,
+  pack,
+  scanSecrets,
+  scanShellWrite,
+  secretsCheck,
+  toEnvVar,
+} from '../src/index.js';
 
 const fixtures = new URL('../fixtures/', import.meta.url);
 const load = async (dir: string) => {
@@ -90,5 +97,32 @@ describe('utilidades', () => {
   it('entropía: relleno bajo, aleatorio alto', () => {
     expect(entropy('aaaaaaaa')).toBe(0);
     expect(entropy('Tz8mQ2vN7rK4pW9sXc3B')).toBeGreaterThan(4);
+  });
+});
+
+describe('secretos escritos desde la terminal', () => {
+  // Armados en partes para que el propio repo no tenga nada con forma de secreto.
+  const aws = ['AKIA', 'Q3EGWNPLTF7XKZ2M'].join('');
+  const password = ['Zq8#vLp2', 'xR9!mTf4'].join('');
+  const rules = (command: string) => scanShellWrite(command).map((f) => f.ruleId);
+
+  it.each([
+    [`echo "export const k = '${aws}';" > src/aws.js`, 'secret/aws-access-key'],
+    [`echo DB_PASSWORD=${password.replace('#', 'K')} >> .env`, 'secret/generic'],
+    [`cat <<EOF > src/db.js\nconst dbPassword = "${password}";\nEOF`, 'secret/generic'],
+    [`Set-Content src/aws.js "const k = '${aws}'"`, 'secret/aws-access-key'],
+    [`printf '%s' '${aws}' | tee config.txt`, 'secret/aws-access-key'],
+    [`node -e "require('fs').writeFileSync('a.js', '${aws}')"`, 'secret/aws-access-key'],
+  ])('bloquea %#', (command, rule) => {
+    expect(rules(command)).toContain(rule);
+  });
+
+  it.each([
+    'echo "DB_PASSWORD=$DB_PASSWORD" >> .env',
+    'echo API_TOKEN= > .env.example',
+    `curl -H "x-key: ${aws}" https://example.test 2>/dev/null`,
+    'npm test > salida.txt 2>&1',
+  ])('deja pasar %#', (command) => {
+    expect(rules(command)).toEqual([]);
   });
 });
