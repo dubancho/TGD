@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "hooks": {
+    "beforeShellExecution": [{ "command": "node capture.mjs beforeShellExecution json" }],
+    "beforeReadFile": [{ "command": "node capture.mjs beforeReadFile log" }],
+    "preToolUse": [{ "command": "node capture.mjs preToolUse log", "matcher": "Write" }],
+    "postToolUse": [{ "command": "node capture.mjs postToolUse log", "matcher": "Write" }],
+    "afterFileEdit": [{ "command": "node capture.mjs afterFileEdit log" }]
+  }
+}

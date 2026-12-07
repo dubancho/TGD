@@ -69,7 +69,8 @@ export async function hook(
 
   let raw: unknown;
   try {
-    raw = JSON.parse(stdin);
+    // PowerShell puede anteponer un BOM, que JSON.parse rechaza y dejaría la acción sin revisar.
+    raw = JSON.parse(stdin.replace(/^\uFEFF/, ''));
   } catch {
     return allow('vigia hook: el IDE no mandó un JSON válido; la acción pasa sin revisar.\n');
   }

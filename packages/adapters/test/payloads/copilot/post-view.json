@@ -1,0 +1,14 @@
+{
+  "sessionId": "00000000-0000-0000-0000-000000000001",
+  "timestamp": 1796665505806,
+  "cwd": "C:\\proyecto",
+  "toolCallId": "toolu_01",
+  "toolName": "view",
+  "toolArgs": {
+    "path": "C:\\proyecto\\nota.txt"
+  },
+  "toolResult": {
+    "resultType": "success",
+    "textResultForLlm": "hola\n"
+  }
+}
