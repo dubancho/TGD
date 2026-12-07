@@ -13,7 +13,7 @@
     "format": "biome format --write .",
     "typecheck": "tsc -b",
     "deps:check": "depcruise packages packs --config .dependency-cruiser.cjs",
-    "battery": "pnpm --filter @vigia/battery start"
+    "battery": "tsc -b && node battery/dist/clean-cli.js"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.10",
