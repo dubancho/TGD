@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { check, installHook, parseCheckArgs, renderCheck } from './commands/check.js';
 import { parseReportArgs, report } from './commands/report.js';
 
 const [command, ...args] = process.argv.slice(2);
@@ -12,6 +13,19 @@ async function main(): Promise<number> {
   if (command === 'report') {
     process.stdout.write(await report(parseReportArgs(args, process.cwd())));
     return 0;
+  }
+  if (command === 'check') {
+    const parsed = parseCheckArgs(args, process.cwd());
+    if (parsed.mode === 'install-hook') {
+      const { path, changed } = await installHook(parsed.cwd);
+      console.log(
+        changed ? `Hook pre-commit listo en ${path}` : `El hook ya llama a vigia: ${path}`,
+      );
+      return 0;
+    }
+    const result = await check(parsed);
+    process.stdout.write(renderCheck(result));
+    return result.blocked ? 1 : 0;
   }
   console.error(`vigia ${command}: pendiente de implementar (ver backlog).`);
   return 1;
