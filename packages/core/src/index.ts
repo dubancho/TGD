@@ -8,6 +8,7 @@ export {
   pathsCheck,
   READ_ALLOWED,
 } from './checks/paths.js';
+export { phaseCheck } from './checks/phase.js';
 export {
   osaDistance,
   TyposquatIndex,

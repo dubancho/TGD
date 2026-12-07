@@ -118,6 +118,8 @@ packages:
   allow: []                 # excepciones versionadas, con motivo
 rules:
   disabled: []              # ids de reglas que no aplican al proyecto
+phase:
+  protectedDirs: [src/]    # no se editan sin specs/<feature>/plan.md
 protectedPaths:
   - .vigia/**
   - .github/hooks/**
