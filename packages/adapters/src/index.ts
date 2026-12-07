@@ -1,4 +1,10 @@
-import type { Ide } from '@vigia/contracts';
+import type { Adapter, Ide } from '@vigia/contracts';
 
 /** IDE con adaptador previsto en el MVP. Cada uno se implementa en su carpeta (F15, F16, F17). */
 export const SUPPORTED_IDES: readonly Ide[] = ['copilot', 'cursor', 'claude-code'];
+
+/**
+ * Adaptadores disponibles para `vigia hook`. Cada feature registra el suyo aquí:
+ * `copilot` (F15), `cursor` (F16), `claude-code` (F17).
+ */
+export const ADAPTERS: Partial<Record<Ide, Adapter>> = {};

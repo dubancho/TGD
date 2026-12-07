@@ -9,9 +9,10 @@ import {
   type HookEvent,
   type VigiaConfig,
 } from '@vigia/contracts';
-import { DEFAULT_CONFIG, Engine, formatFinding, MemoryCache } from '@vigia/core';
+import { Engine, formatFinding, MemoryCache } from '@vigia/core';
 import { pack as jsPack } from '@vigia/pack-js';
 import { pack as pythonPack } from '@vigia/pack-python';
+import { loadConfig } from '../config.js';
 
 const run = promisify(execFile);
 
@@ -50,7 +51,7 @@ export const DEFAULT_CHECKS: readonly Check[] = [...jsPack.checks, ...pythonPack
  */
 export async function check(options: CheckOptions): Promise<CheckResult> {
   const { cwd } = options;
-  const config = options.config ?? DEFAULT_CONFIG;
+  const config = options.config ?? (await loadConfig(cwd)).config;
   const engine = new Engine(options.checks ?? DEFAULT_CHECKS, {
     // Sin lectura de disco: el contenido siempre viene de git.
     readFile: async () => {

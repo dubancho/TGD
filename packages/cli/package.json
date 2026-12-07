@@ -13,12 +13,13 @@
     }
   },
   "dependencies": {
+    "@vigia/adapters": "workspace:*",
     "@vigia/contracts": "workspace:*",
     "@vigia/core": "workspace:*",
-    "@vigia/adapters": "workspace:*",
-    "@vigia/templates": "workspace:*",
     "@vigia/pack-js": "workspace:*",
-    "@vigia/pack-python": "workspace:*"
+    "@vigia/pack-python": "workspace:*",
+    "@vigia/templates": "workspace:*",
+    "yaml": "^2.9.1"
   },
   "scripts": {
     "build": "tsc -b"

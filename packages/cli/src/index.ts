@@ -7,6 +7,7 @@ export {
   parseCheckArgs,
   renderCheck,
 } from './commands/check.js';
+export { buildChecks, type HookDeps, hook, PACKS } from './commands/hook.js';
 export {
   buildReport,
   type Report,
@@ -14,3 +15,4 @@ export {
   report,
   type SessionReport,
 } from './commands/report.js';
+export { CONFIG_FILE, loadConfig, mergeConfig } from './config.js';
