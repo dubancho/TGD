@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { check, installHook, parseCheckArgs, renderCheck } from './commands/check.js';
 import { hook, readStdin } from './commands/hook.js';
+import { init, parseInitArgs, renderInit } from './commands/init.js';
 import { parseReportArgs, report } from './commands/report.js';
 
 const [command, ...args] = process.argv.slice(2);
@@ -10,6 +11,10 @@ async function main(): Promise<number> {
   if (!command || !commands.includes(command)) {
     console.error(`Uso: vigia <${commands.join(' | ')}>`);
     return command ? 1 : 0;
+  }
+  if (command === 'init') {
+    process.stdout.write(renderInit(await init(parseInitArgs(args, process.cwd()))));
+    return 0;
   }
   if (command === 'hook') {
     const [ide = '', kind = ''] = args;
