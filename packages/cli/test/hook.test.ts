@@ -144,7 +144,7 @@ describe('loadConfig', () => {
     await mkdir(join(root, '.vigia'), { recursive: true });
     await writeFile(join(root, '.vigia/config.yaml'), 'packages: [\n');
     const { config, warning } = await loadConfig(root);
-    expect(config.timeoutMs).toBe(2000);
+    expect(config.timeoutMs).toBe(5000);
     expect(warning).toContain('no es YAML válido');
   });
 });

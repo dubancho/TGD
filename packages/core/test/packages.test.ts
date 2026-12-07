@@ -223,3 +223,38 @@ describe('NpmRegistry', () => {
     await expect(new NpmRegistry({ fetch }).lookup('npm', 'x')).rejects.toThrow(/503/);
   });
 });
+
+describe('presupuesto del hook', () => {
+  it('con versión exacta consulta OSV sin esperar al registro', async () => {
+    let asked: () => void = () => {};
+    const osvAsked = new Promise<void>((resolve) => {
+      asked = resolve;
+    });
+    const check = packageCheck({
+      parsers: [{ parse: () => [{ ecosystem: 'npm', name: 'lodash', version: '4.17.20' }] }],
+      // El registro solo responde cuando OSV ya fue consultado: en serie no terminaría.
+      registry: {
+        async lookup(ecosystem, name) {
+          await osvAsked;
+          const v = {
+            version: '4.17.20',
+            publishedAt: '2020-01-01T00:00:00Z',
+            hasInstallScripts: false,
+          };
+          return { ecosystem, name, exists: true, latest: '4.17.20', versions: { '4.17.20': v } };
+        },
+      },
+      advisories: {
+        async query() {
+          asked();
+          return [{ id: 'GHSA-x', aliases: [], summary: 'x', severity: 'high' }];
+        },
+      },
+    });
+    const findings = await check.run(
+      { ide: 'copilot', kind: 'pre-shell', cwd: '/p', command: 'npm i lodash@4.17.20', raw: {} },
+      { config: DEFAULT_CONFIG, cache: new MemoryCache() },
+    );
+    expect(findings.map((f) => f.ruleId)).toEqual(['pkg/vulnerable']);
+  });
+});

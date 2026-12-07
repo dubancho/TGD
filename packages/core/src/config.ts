@@ -7,5 +7,7 @@ export const DEFAULT_CONFIG: VigiaConfig = {
   rules: { disabled: [] },
   protectedPaths: ['.env', '.env.*', '**/*.pem', '**/id_rsa*', '.vigia/**'],
   sources: { osv: true },
-  timeoutMs: 2000,
+  // Corte máximo, no la meta (2 s): con la red lenta o un paquete de 30 MB en el registro, 2 s
+  // bloqueaban con `engine/unverified` y el agente no sabía qué versión instalar.
+  timeoutMs: 5000,
 };

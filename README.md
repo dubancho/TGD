@@ -31,7 +31,7 @@ flowchart LR
 
 1. El agente intenta ejecutar un comando, editar un archivo o leer otro.
 2. El hook del IDE le pasa el evento a Vigía.
-3. El motor corre los checks que aplican y decide `allow` o `deny` en menos de 2 segundos (meta del MVP).
+3. El motor corre los checks que aplican y decide `allow` o `deny`: la meta del MVP es menos de 2 segundos y el corte máximo, 5.
 4. Si bloquea, le devuelve al modelo un mensaje con el motivo y una alternativa concreta.
 5. El pre-commit y la GitHub Action repiten todo sobre el diff, por si algo pasó sin hook (por ejemplo, sesiones en la nube).
 

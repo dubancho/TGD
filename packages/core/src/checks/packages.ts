@@ -11,7 +11,7 @@ import type {
   PackageRegistry,
 } from '@vigia/contracts';
 import { compareVersions } from '../osv.js';
-import { latestMatureVersion, resolveVersion } from '../resolve-version.js';
+import { EXACT_VERSION, latestMatureVersion, resolveVersion } from '../resolve-version.js';
 
 export interface PackageCheckOptions {
   registry: PackageRegistry;
@@ -98,10 +98,17 @@ export function packageCheck(options: PackageCheckOptions): Check {
       const targets = refs.filter((r) => ecosystems.has(r.ecosystem));
       const results = await Promise.all(
         targets.map(async (ref) => {
+          // Con versión exacta, OSV no necesita esperar al registro: en serie los dos tiempos se
+          // suman y agotan el presupuesto. `vulnStep` nunca rechaza.
+          const exact = ref.version && EXACT_VERSION.test(ref.version) ? ref.version : undefined;
+          const early = exact ? vulnStep(ref, exact, ctx) : undefined;
           const info = await lookup(ref, ctx);
           const findings = evaluate(ref, info, ctx, now());
           const resolved = info.exists ? resolveVersion(info, ref.version) : undefined;
-          if (resolved) findings.push(...(await vulnStep(ref, resolved.version, ctx)));
+          if (resolved) {
+            const pending = early && resolved.version === exact ? early : undefined;
+            findings.push(...(await (pending ?? vulnStep(ref, resolved.version, ctx))));
+          }
           return findings;
         }),
       );
