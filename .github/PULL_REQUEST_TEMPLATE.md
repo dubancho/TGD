@@ -1,17 +1,17 @@
-## Qué cambia
+## What changes
 
-<!-- Una o dos frases. Id del backlog: F## -->
+<!-- One or two sentences. Backlog id, if any: F## -->
 
-## Criterio de aceptación
+## Acceptance criteria
 
 - [ ] CA:
 
-## Cómo se probó
+## How it was tested
 
-- [ ] Pruebas unitarias
-- [ ] Fixtures vulnerables y limpios (si es una regla)
-- [ ] Probado en el IDE (cuál):
+- [ ] Unit tests
+- [ ] Vulnerable and clean fixtures (for a rule)
+- [ ] Tested in the IDE (which one):
 
-## Riesgos
+## Risks
 
-<!-- Falsos positivos posibles, latencia, cambios en contracts -->
+<!-- Possible false positives, latency, changes to contracts -->

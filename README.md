@@ -1,161 +1,164 @@
-# Vigía
+<p align="center">
+  <img src="docs/assets/banner.jpg" alt="Vigía: security your AI agent can't skip" width="100%">
+</p>
 
-**Seguridad que el agente no puede saltarse.** Vigía se instala al iniciar un proyecto y convierte las reglas de seguridad en bloqueos reales dentro del IDE. Si el agente de GitHub Copilot, Cursor o Claude Code intenta instalar un paquete que no existe, escribir SQL concatenado o leer tu `.env`, Vigía lo detiene, le explica por qué y el agente se corrige en la misma sesión.
+<p align="center">
+  <a href="https://github.com/dubancho/TGD/actions/workflows/ci.yml"><img src="https://github.com/dubancho/TGD/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-14B8A6.svg" alt="License: MIT"></a>
+  <img src="https://img.shields.io/badge/node-%E2%89%A522-0B3B5C.svg" alt="Node.js 22 or later">
+  <img src="https://img.shields.io/badge/status-MVP%20in%20progress-F59E0B.svg" alt="Status: MVP in progress">
+  <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-welcome-14B8A6.svg" alt="PRs welcome"></a>
+</p>
 
-> **Estado:** en desarrollo. El MVP se entrega el 15 de diciembre de 2026. Los comandos de este README describen ese MVP; todavía no hay paquete publicado en npm.
+<p align="center">
+  <b>English</b> · <a href="README.es.md">Español</a>
+</p>
 
----
+**Vigía** turns your security rules into real blocks inside the IDE. When the agent in GitHub Copilot, Cursor or Claude Code tries to install a package that doesn't exist, write concatenated SQL or read your `.env`, Vigía stops the action, tells the agent why, and gives it a safe alternative, so the agent fixes itself in the same session.
 
-## Por qué existe
+Vigía is the reference tool of **TGD (Threat-Gated Development)**, a security methodology for building software with AI agents.
 
-Programar con agentes es rápido, y justamente por eso es fácil que se cuele algo inseguro. Hay tres problemas que se repiten:
+> [!NOTE]
+> Vigía is under active development. The MVP ships on **December 15, 2026**, and it isn't published on npm yet. The commands below describe that MVP.
 
-- **Paquetes alucinados.** El modelo inventa un nombre, alguien lo registra en npm o PyPI con código malicioso, y el agente lo instala sin dudar (*slopsquatting*).
-- **Vulnerabilidades conocidas.** SQL armado con cadenas, `eval`, secretos en el código, TLS desactivado. Patrones viejos que el agente repite.
-- **Reglas que se ignoran.** Las instrucciones del IDE, Spec Kit o Kiro guían al agente con texto. El agente puede leerlas y aun así no seguirlas.
+## Why Vigía
 
-Ya existen buenos escáneres (OSV, Socket, Snyk, Aikido). El problema es que el agente solo los usa si quiere. Vigía no compite con ellos: se ubica en el punto donde el agente *actúa*, a través de los hooks del IDE, y ahí aplica la política.
+Coding with agents is fast, and that speed is exactly why insecure code slips through. Three problems keep coming back:
 
-## Cómo funciona
+- **Hallucinated packages.** The model invents a package name. Someone registers it on npm or PyPI with malicious code, and the agent installs it without hesitation (*slopsquatting*).
+- **Known vulnerabilities.** String-built SQL, `eval`, hardcoded secrets, disabled TLS. Old patterns that agents keep repeating.
+- **Rules that get ignored.** IDE instructions, Spec Kit or Kiro guide the agent with text. The agent can read them and still not follow them.
+
+Great scanners already exist (OSV, Socket, Snyk, Aikido), but the agent only uses them if it wants to. Vigía doesn't replace them. It sits where the agent **acts**, in the IDE hooks, and enforces the policy there.
+
+## What it blocks
+
+| | The agent can't | Prevents |
+| :---: | --- | --- |
+| <img src="docs/assets/icons/package.svg" width="28" alt=""> | Install a package that doesn't exist, is a typosquat, is less than 48 h old, has known CVEs, or comes from git or a raw URL | Slopsquatting, [CWE-1357](https://cwe.mitre.org/data/definitions/1357.html) |
+| <img src="docs/assets/icons/terminal.svg" width="28" alt=""> | Run `curl \| sh`, `chmod 777`, `git push --force` to main or `git commit --no-verify` | [CWE-494](https://cwe.mitre.org/data/definitions/494.html), privilege escalation |
+| <img src="docs/assets/icons/key.svg" width="28" alt=""> | Read `.env` files, private keys or credentials, with any tool or shell command | Secret leaks, [CWE-552](https://cwe.mitre.org/data/definitions/552.html) |
+| <img src="docs/assets/icons/code.svg" width="28" alt=""> | Write concatenated SQL, `eval`, shell commands with user input, unsafe `innerHTML`, hardcoded secrets, `rejectUnauthorized: false` or weak password hashing | CWE-89, 95, 78, 79, 798, 295, 916 |
+| <img src="docs/assets/icons/lock.svg" width="28" alt=""> | Edit, move or delete `.vigia/`, the IDE hooks, `.git/` or CI | Turning the protection off |
+| <img src="docs/assets/icons/plan.svg" width="28" alt=""> | Edit `src/` before a `specs/<feature>/plan.md` exists | Skipping the spec |
+
+When Vigía blocks an action, the agent gets a reason and a concrete way forward (messages are in Spanish today, with English planned):
+
+```text
+Vigía blocked: npm install expresss
+"expresss" is 1 letter away from "express", a popular package.
+Use: npm install express
+```
+
+## How it works
 
 ```mermaid
 flowchart LR
-    IDE["Agente en el IDE<br/>Copilot · Cursor · Claude Code"] -- evento del hook --> A[Adaptador]
-    A --> M["Motor Vigía<br/>checks + decisión"]
-    M -- allow / deny + motivo --> A
-    A -- respuesta --> IDE
-    M --> P["Packs por lenguaje<br/>JS/TS · Python"]
-    M --> S["Fuentes<br/>registro npm/PyPI · OSV.dev · Gitleaks"]
-    G["pre-commit y CI"] --> M
+    IDE["Agent in the IDE<br/>Copilot · Cursor · Claude Code"] -- hook event --> A[Adapter]
+    A --> M["Vigía engine<br/>checks + decision"]
+    M -- allow / deny + reason --> A
+    A -- response --> IDE
+    M --> P["Language packs<br/>JS/TS · Python"]
+    M --> S["Sources<br/>npm / PyPI registry · OSV.dev"]
+    G["pre-commit and CI"] --> M
 ```
 
-1. El agente intenta ejecutar un comando, editar un archivo o leer otro.
-2. El hook del IDE le pasa el evento a Vigía.
-3. El motor corre los checks que aplican y decide `allow` o `deny`: la meta del MVP es menos de 2 segundos y el corte máximo, 5.
-4. Si bloquea, le devuelve al modelo un mensaje con el motivo y una alternativa concreta.
-5. El pre-commit y la GitHub Action repiten todo sobre el diff, por si algo pasó sin hook (por ejemplo, sesiones en la nube).
+1. The agent tries to run a command, edit a file or read one.
+2. The IDE hook hands the event to Vigía.
+3. The engine runs the checks that apply and decides `allow` or `deny`. The target is under 2 seconds, with a hard limit of 5.
+4. When it blocks, the model receives the reason and a concrete alternative.
+5. The pre-commit hook repeats the checks on the staged diff, in case something got past the IDE (for example, cloud agent sessions).
 
-Un ejemplo de lo que recibe el agente:
+## Quick start
 
-```text
-Vigía bloqueó: npm install expresss
-El paquete "expresss" no es el que buscas; el nombre está a 1 letra de "express" (paquete popular).
-Usa: npm install express
-```
-
-## La metodología: TGD
-
-Vigía implementa **TGD (Threat-Gated Development)**, una capa de seguridad que se monta sobre la metodología que ya uses (SDD, FTD, ODD). Esas metodologías deciden *cómo* se construye; TGD decide *qué se le permite al agente* y *cuándo un cambio es seguro para cerrarse*.
-
-| Principio | En la práctica |
-| --- | --- |
-| Restricción antes que instrucción | Si una regla importa, es un hook, una prueba o un check de CI, no una línea en el prompt |
-| Abuso primero | Cada historia arranca con un caso de abuso y su prueba en rojo |
-| Superficie declarada | El plan declara dependencias, endpoints y datos sensibles; lo no declarado se bloquea |
-| Menor privilegio del agente | No lee secretos, no publica, no toca los controles |
-| Evidencia para cerrar | "Listo" significa checks en verde, no la palabra del modelo |
-| Excepción explícita | Solo una persona salta una compuerta, con motivo registrado |
-
-Para entenderla en 5 minutos, lee [`docs/guia-tgd.md`](docs/guia-tgd.md). La referencia completa está en [`docs/tgd.md`](docs/tgd.md).
-
-## Inicio rápido
-
-Requisitos: Node.js 22 o superior y un proyecto con `package.json`.
+You need Node.js 22 or later.
 
 ```bash
 npx vigia init
 ```
 
-`init` detecta tu stack y tus IDE, y deja en el proyecto:
+`init` detects your stack and your IDEs, and adds:
 
 ```text
-.vigia/
-  config.yaml          # política: umbrales, excepciones, fuentes
-  constitution.md      # principios de seguridad del proyecto
-.github/hooks/vigia.json   # hooks de Copilot (VS Code)
-.cursor/hooks.json         # hooks de Cursor
-.claude/settings.json      # hooks de Claude Code
-.npmrc                     # edad mínima de versión
-.git/hooks/pre-commit      # vigia check sobre el diff
+.vigia/config.yaml          policy: thresholds, exceptions, sources
+.vigia/constitution.md      the project's security principles
+specs/_templates/           spec and plan templates with TGD sections
+.github/hooks/vigia.json    Copilot hooks (VS Code)
+.cursor/hooks.json          Cursor hooks
+.claude/settings.json       Claude Code hooks
+.git/hooks/pre-commit       runs vigia check on the staged diff
 ```
 
-Desde ese momento los hooks están activos. Otros comandos:
+It's safe to run again: files you changed aren't overwritten (Vigía writes a `.vigia-new` copy next to them), and only Vigía's own entries in the hook files are replaced.
+
+The hooks are active right away. Two more commands:
 
 ```bash
-npx vigia check     # revisa el diff en stage (lo usa el pre-commit)
-npx vigia report    # resumen de lo que se bloqueó en la sesión
+npx vigia check     # check the staged diff (used by the pre-commit hook)
+npx vigia report    # summary of what was blocked in each session
 ```
 
-## Qué bloquea el MVP
+## Supported IDEs
 
-| El agente no puede | Qué previene | Cuándo actúa |
+| IDE | Mechanism | Status |
 | --- | --- | --- |
-| Instalar un paquete inexistente, con typosquat, de menos de 48 h o con CVE conocido | Slopsquatting, CWE-1357 | Antes del comando |
-| Ejecutar `curl \| sh`, `chmod 777`, `git push --force` | CWE-494, escalamiento | Antes del comando |
-| Leer `.env`, llaves o credenciales | Fuga de secretos | Antes de la lectura (Cursor) |
-| Escribir SQL concatenado, `eval`, `child_process` con entrada, `innerHTML` con datos externos, secretos literales, `rejectUnauthorized: false`, hash débil para contraseñas | CWE-89, 95, 78, 79, 798, 295, 916 | Después de cada edición |
-| Editar `.vigia/`, los hooks o el CI | Que se desactive solo | Antes de la edición |
-| Editar `src/` sin `specs/<feature>/plan.md` | Saltarse la spec | Antes de la edición |
-
-## IDE soportados
-
-| IDE | Mecanismo | Estado |
-| --- | --- | --- |
-| VS Code + GitHub Copilot | `.github/hooks/*.json` (hooks en Preview en VS Code) | MVP |
+| VS Code + GitHub Copilot | `.github/hooks/*.json` (agent hooks, in preview) | MVP |
 | Cursor | `.cursor/hooks.json` | MVP |
 | Claude Code | `.claude/settings.json` | MVP |
 
-Las sesiones de agente en la nube no siempre cargan hooks locales. Para esos casos, el pre-commit y la GitHub Action son la red de seguridad.
+Cloud agent sessions don't always load local hooks. The pre-commit hook, and the GitHub Action in progress, are the safety net for those cases.
 
-## Configuración
+## Configuration
 
 ```yaml
-# .vigia/config.yaml
-packs: [js]                 # se detectan solos; puedes fijarlos
+# .vigia/config.yaml (only a person edits this file; the agent can't)
+packs: [js]                   # detected automatically; you can pin them
 packages:
   minReleaseAgeHours: 48
-  blockInstallScripts: warn # deny | warn | off
-  allow: []                 # excepciones versionadas, con motivo
+  blockInstallScripts: warn   # deny | warn | off
+  allow: []                   # versioned exceptions, each with a reason
 rules:
-  disabled: []              # ids de reglas que no aplican al proyecto
+  disabled: []                # rule ids that don't apply to the project
 phase:
-  protectedDirs: [src/]    # no se editan sin specs/<feature>/plan.md
-protectedPaths:
-  - .vigia/**
-  - .github/hooks/**
-  - .cursor/hooks.json
+  protectedDirs: [src/]       # not editable without specs/<feature>/plan.md
+protectedPaths: [.env, .env.*, "**/*.pem", "**/id_rsa*", .vigia/**]
 sources:
   osv: true
 ```
 
-Para saltar una compuerta puntual, una persona (no el agente) ejecuta `vigia override <regla> --reason "..."`. La excepción queda en el log y aparece en `vigia report`.
+## The methodology: TGD
 
-## Estructura del repositorio
+**Threat-Gated Development** is a security layer that sits on top of the methodology you already use (spec-driven, test-first or otherwise). Those methodologies decide *how* you build. TGD decides *what the agent is allowed to do* and *when a change is safe to close*.
+
+| Principle | In practice |
+| --- | --- |
+| Restriction over instruction | If a rule matters, it's a hook, a test or a CI check, not a line in the prompt |
+| Abuse first | Every story starts with an abuse case and its failing test |
+| Declared surface | The plan lists dependencies, endpoints and sensitive data; anything undeclared is blocked |
+| Least privilege for the agent | It doesn't read secrets, publish, or touch the controls |
+| Evidence to close | "Done" means green checks, not the model's word |
+| Explicit exceptions | Only a person can skip a gate, and the reason is logged |
+
+Read the 5-minute guide in [`docs/guia-tgd.md`](docs/guia-tgd.md) and the full reference in [`docs/tgd.md`](docs/tgd.md). The detailed docs are in Spanish for now; English versions are on the roadmap.
+
+## Project structure
 
 ```text
-vigia/
-├── packages/
-│   ├── contracts/     Tipos compartidos: HookEvent, Finding, Decision, Check, Pack
-│   ├── core/          Motor: agrega checks, decide, arma el mensaje, cachea y registra
-│   │   └── src/checks/  packages · secrets · paths · commands · phase
-│   ├── cli/           vigia init | hook | check | report | override
-│   ├── adapters/      Traducción IDE ⇄ contratos: copilot · cursor · claude-code
-│   └── templates/     Constitución, spec y plan con secciones TGD, instrucciones por IDE
-├── packs/
-│   ├── js/            Reglas JS/TS, parser npm/pnpm/yarn/bun, fixtures vulnerables y limpios
-│   └── python/        Reglas Python, parser pip/uv/poetry, fixtures
-├── action/            GitHub Action (vigia check en cada PR)
-├── battery/           Prompts adversarios y limpios con resultado esperado
-├── examples/
-│   └── demo-express/  Proyecto de la demo
-└── docs/
-    ├── tgd.md         Guía de la metodología
-    ├── architecture.md
-    ├── payloads.md    JSON real que envía cada IDE
-    └── adr/           Decisiones de arquitectura
+packages/
+  contracts/    shared types: HookEvent, Finding, Decision, Check, Pack
+  core/         engine: runs checks, decides, builds the message, caches and logs
+  cli/          vigia init | hook | check | report
+  adapters/     IDE ⇄ contracts translation: copilot · cursor · claude-code
+  templates/    constitution, spec and plan templates, IDE instructions
+packs/
+  js/           JS/TS rules, npm/pnpm/yarn/bun parser, vulnerable and clean fixtures
+  python/       Python rules, pip/uv/poetry parser, fixtures
+battery/        adversarial and clean prompts with expected results
+action/         GitHub Action (in progress)
+docs/           methodology, architecture, IDE payloads and ADRs
 ```
 
-La regla de dependencias es estricta y se verifica en CI:
+The dependency rule is strict and checked in CI:
 
 ```text
 contracts  ←  core  ←  cli
@@ -163,47 +166,41 @@ contracts  ←  core  ←  cli
   packs     adapters
 ```
 
-- `contracts` no depende de nada.
-- `core` no sabe qué IDE hay detrás.
-- `adapters` solo traducen; no deciden.
-- `packs` solo conocen `contracts`, así que un pack nuevo no toca el motor.
+`core` doesn't know which IDE is behind it, `adapters` only translate, and `packs` only know `contracts`, so a new language never touches the engine.
 
-## Desarrollo
-
-Primer arranque (fija las versiones vigentes de las herramientas):
-
-```bash
-pnpm add -D -w typescript vitest @biomejs/biome dependency-cruiser
-```
-
-Día a día:
+## Development
 
 ```bash
 pnpm install
-pnpm test           # Vitest en todos los paquetes
+pnpm test           # Vitest across all packages
 pnpm lint           # Biome
 pnpm typecheck
-pnpm battery        # corre la batería de prompts contra el motor
+pnpm deps:check     # dependency rules
+pnpm battery        # clean battery: latency and false blocks
 ```
 
-Para agregar un lenguaje, crea un pack en `packs/<lenguaje>` que implemente `Pack` de `@vigia/contracts`: un detector, sus reglas y un parser de comandos de instalación. Cada regla necesita al menos 3 fixtures vulnerables y 3 limpios.
+To add a language, create a pack in `packs/<language>` that implements `Pack` from `@vigia/contracts`: a detector, its rules and an install-command parser. Every rule needs at least 3 vulnerable and 3 clean fixtures.
 
-Las reglas son propias y corren sobre el AST de cada lenguaje: `oxc-parser` para JS/TS y `web-tree-sitter` para Python (ver [ADR 0001](docs/adr/0001-opengrep-o-ast.md)). No copiamos reglas del registro de Semgrep, porque su licencia no lo permite en productos de este tipo.
+Rules are our own and run on each language's AST: `oxc-parser` for JS/TS and `web-tree-sitter` for Python (see [ADR 0001](docs/adr/0001-opengrep-o-ast.md)). We don't copy rules from the Semgrep registry, because its license doesn't allow it in products like this one.
 
 ## Roadmap
 
-- **MVP (15 dic 2026):** JS/TS y Python inicial, Copilot, Cursor y Claude Code, pre-commit, GitHub Action.
-- **Fase 2:** máquina de fases completa de TGD, integración como extensión de Spec Kit, servidor MCP, fuentes opcionales (Socket, Aikido, Snyk), packs Java y Python completos.
-- **Fase 3:** extensión de VS Code, packs PHP, Go y .NET, registro de packs comunitarios.
+- **MVP (Dec 15, 2026):** JS/TS and initial Python, Copilot, Cursor and Claude Code, pre-commit, GitHub Action.
+- **Phase 2:** updatable threat intelligence (versioned rule packs, `vigia update`), the full TGD phase machine, a Spec Kit extension, an MCP server, optional sources (Socket, Aikido, Snyk), Java and complete Python packs.
+- **Phase 3:** VS Code extension, PHP, Go and .NET packs, community pack registry.
 
-## Contribuir
+## Contributing
 
-Lee [`CONTRIBUTING.md`](CONTRIBUTING.md). En resumen: rama desde `main`, PR con pruebas y revisión de otra persona. El propio repo usa Vigía, así que tus agentes también pasan por sus hooks.
+Read [`CONTRIBUTING.md`](CONTRIBUTING.md). In short: branch from `main`, open a PR with tests, and get a review from someone else. This repo uses Vigía too, so your agents go through its hooks.
 
-## Seguridad
+## Security
 
-Si encuentras una vulnerabilidad en Vigía, no abras un issue público. Sigue [`SECURITY.md`](SECURITY.md).
+Found a way around Vigía? Please don't open a public issue. Follow [`SECURITY.md`](SECURITY.md), which also lists what Vigía protects and its known limits.
 
-## Licencia
+## License
 
-[MIT](LICENSE).
+[MIT](LICENSE) © 2026 Vigía contributors.
+
+<p align="center">
+  <img src="docs/assets/logo.svg" width="48" alt="Vigía logo">
+</p>
