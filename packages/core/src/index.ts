@@ -27,5 +27,6 @@ export {
   MAX_FINDING_MESSAGE,
 } from './message.js';
 export { compareVersions, OsvClient, toAdvisory } from './osv.js';
+export { PyPiRegistry, RegistryByEcosystem, toPypiPackageInfo } from './pypi.js';
 export { type Fetch, NpmRegistry, toPackageInfo } from './registry.js';
 export { latestMatureVersion, resolveVersion } from './resolve-version.js';
