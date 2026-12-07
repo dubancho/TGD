@@ -1,4 +1,4 @@
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Check, Context, HookEvent } from '@vigia/contracts';
@@ -113,5 +113,19 @@ describe('Engine en eventos de edición', () => {
     const { check } = spyCheck(['.py']);
     await new Engine([check], { readFile }).evaluate(edit('app.ts'), ctx());
     expect(readFile).not.toHaveBeenCalled();
+  });
+
+  it('no sigue un enlace simbólico que apunta fuera del proyecto', async () => {
+    const outside = await mkdtemp(join(tmpdir(), 'vigia-fuera-'));
+    try {
+      await writeFile(join(outside, 'secreto.ts'), 'MALO');
+      await symlink(join(outside, 'secreto.ts'), join(root, 'enlace.ts'));
+      const { check, seen } = spyCheck();
+      const d = await new Engine([check]).evaluate(edit('enlace.ts'), ctx());
+      expect(d.action).toBe('allow');
+      expect(seen[0]?.content).toBeUndefined();
+    } finally {
+      await rm(outside, { recursive: true, force: true });
+    }
   });
 });
