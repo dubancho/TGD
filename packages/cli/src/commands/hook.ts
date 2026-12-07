@@ -22,6 +22,7 @@ import {
   PyPiRegistry,
   packageCheck,
   pathsCheck,
+  phaseCheck,
   RegistryByEcosystem,
   toLogEntry,
   typosquatCheck,
@@ -69,7 +70,8 @@ export async function hook(
 
   let raw: unknown;
   try {
-    raw = JSON.parse(stdin);
+    // PowerShell puede anteponer un BOM, que JSON.parse rechaza y dejaría la acción sin revisar.
+    raw = JSON.parse(stdin.replace(/^\uFEFF/, ''));
   } catch {
     return allow('vigia hook: el IDE no mandó un JSON válido; la acción pasa sin revisar.\n');
   }
@@ -94,7 +96,7 @@ export async function hook(
   return warning ? { ...out, stderr: `vigia: ${warning}\n${out.stderr}` } : out;
 }
 
-/** Checks del motor: paquetes (npm y PyPI), typosquat, rutas protegidas y los de los packs activos. */
+/** Checks del motor: paquetes (npm y PyPI), typosquat, rutas protegidas, fase y los de los packs activos. */
 export function buildChecks(config: VigiaConfig, deps: HookDeps = {}): Check[] {
   const all = deps.packs ?? PACKS;
   const packs = config.packs.length > 0 ? all.filter((p) => config.packs.includes(p.id)) : all;
@@ -106,6 +108,7 @@ export function buildChecks(config: VigiaConfig, deps: HookDeps = {}): Check[] {
     packageCheck({ registry, advisories, parsers, ecosystems: ['npm', 'pypi'] }),
     typosquatCheck({ parsers }),
     pathsCheck,
+    phaseCheck,
     ...packs.flatMap((p) => p.checks),
   ];
 }

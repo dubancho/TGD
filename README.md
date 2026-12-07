@@ -56,7 +56,7 @@ Vigía implementa **TGD (Threat-Gated Development)**, una capa de seguridad que 
 | Evidencia para cerrar | "Listo" significa checks en verde, no la palabra del modelo |
 | Excepción explícita | Solo una persona salta una compuerta, con motivo registrado |
 
-La guía completa está en [`docs/tgd.md`](docs/tgd.md).
+Para entenderla en 5 minutos, lee [`docs/guia-tgd.md`](docs/guia-tgd.md). La referencia completa está en [`docs/tgd.md`](docs/tgd.md).
 
 ## Inicio rápido
 
@@ -118,6 +118,8 @@ packages:
   allow: []                 # excepciones versionadas, con motivo
 rules:
   disabled: []              # ids de reglas que no aplican al proyecto
+phase:
+  protectedDirs: [src/]    # no se editan sin specs/<feature>/plan.md
 protectedPaths:
   - .vigia/**
   - .github/hooks/**

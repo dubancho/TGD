@@ -1,0 +1,17 @@
+{
+  "session_id": "00000000-0000-0000-0000-000000000001",
+  "transcript_path": "C:\\Users\\usuario\\.claude\\projects\\proyecto\\sesion.jsonl",
+  "cwd": "C:\\proyecto",
+  "prompt_id": "00000000-0000-0000-0000-000000000002",
+  "permission_mode": "default",
+  "effort": {
+    "level": "medium"
+  },
+  "hook_event_name": "PreToolUse",
+  "tool_name": "Write",
+  "tool_input": {
+    "file_path": "C:\\proyecto\\src\\saludo.js",
+    "content": "export const saludo = 'hola';\n"
+  },
+  "tool_use_id": "toolu_02"
+}

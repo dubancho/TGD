@@ -6,6 +6,7 @@ export const DEFAULT_CONFIG: VigiaConfig = {
   packages: { minReleaseAgeHours: 48, blockInstallScripts: 'warn', allow: [] },
   rules: { disabled: [] },
   protectedPaths: ['.env', '.env.*', '**/*.pem', '**/id_rsa*', '.vigia/**'],
+  phase: { protectedDirs: ['src/'] },
   sources: { osv: true },
   timeoutMs: 2000,
 };
