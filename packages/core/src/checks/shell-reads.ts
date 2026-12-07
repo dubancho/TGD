@@ -52,6 +52,25 @@ const GIT_READS = new Set(['show', 'diff', 'cat-file', 'blame']);
 const NESTED_SHELLS = new Set(['sh', 'bash', 'zsh', 'cmd', 'powershell', 'pwsh']);
 const PREFIXES = new Set(['sudo', 'env', 'time', 'command', 'nohup', 'xargs']);
 
+const INTERPRETERS = new Set([
+  'python',
+  'python3',
+  'py',
+  'node',
+  'deno',
+  'bun',
+  'ruby',
+  'perl',
+  'php',
+]);
+const INLINE_CODE = /^(?:-c|-e|-p|-r|-pe|-ne|--eval|--print|eval)$/;
+const DOTNET_READ = /::(?:ReadAll\w+|ReadLines|OpenText|OpenRead)\(\s*["']([^"']+)["']/gi;
+
+/** Textos entre comillas de un código en línea: ahí van las rutas que abre. */
+function literals(command: string): string[] {
+  return command.split(/\\?["'`]/).filter((piece) => piece !== '' && !/\s/.test(piece));
+}
+
 const unquote = (token: string) => token.replace(/^["']+|["']+$/g, '');
 
 /** Palabras de un tramo, respetando comillas. */
@@ -90,6 +109,8 @@ export function readTargets(command: string, depth = 0): string[] {
     for (const m of command.matchAll(/\$\(([^()]*)\)|`([^`]*)`/g))
       targets.push(...readTargets(m[1] ?? m[2] ?? '', depth + 1));
 
+  for (const m of command.matchAll(DOTNET_READ)) targets.push(m[1] ?? '');
+
   for (const segment of segments(command)) {
     // `< archivo` alimenta a cualquier programa; `<<` es un texto en línea, no un archivo.
     for (const m of segment.matchAll(/(?<!<)<(?![<(=])\s*(["']?)([^\s"'<>]+)\1/g))
@@ -121,6 +142,10 @@ export function readTargets(command: string, depth = 0): string[] {
       const flag = args.findIndex((a) => /^(?:-c|-lc|\/c|-command)$/i.test(a));
       if (flag !== -1) targets.push(...readTargets(args.slice(flag + 1).join(' '), depth + 1));
     }
+
+    // `python -c "…"`, `node -e "…"` o un heredoc: el archivo se abre desde el código.
+    if (INTERPRETERS.has(bin) && (args.some((a) => INLINE_CODE.test(a)) || segment.includes('<<')))
+      targets.push(...literals(command));
 
     // `-Path:x` y `--file=x` llevan la ruta pegada a la opción.
     const positional = args

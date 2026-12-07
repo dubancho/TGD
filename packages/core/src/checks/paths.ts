@@ -17,8 +17,16 @@ export const EDIT_PROTECTED: readonly string[] = [
   '.github/workflows/**',
 ];
 
-/** Archivos de ejemplo que sí se pueden leer aunque coincidan con `.env.*`. */
-export const READ_ALLOWED: readonly string[] = ['.env.example', '.env.sample', '.env.template'];
+/**
+ * Se pueden leer aunque coincidan con un patrón protegido: los `.env` de ejemplo y las reglas del
+ * proyecto, que las instrucciones del IDE le piden leer al agente. Editarlas sigue bloqueado.
+ */
+export const READ_ALLOWED: readonly string[] = [
+  '.env.example',
+  '.env.sample',
+  '.env.template',
+  '.vigia/constitution.md',
+];
 
 /** Llaves privadas comunes, además de las que traiga `config.protectedPaths`. */
 const PRIVATE_KEYS: readonly string[] = [
