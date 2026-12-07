@@ -1,6 +1,28 @@
 {
   "name": "vigia",
   "version": "0.0.0",
+  "description": "Security your AI agent can't skip: blocks hallucinated packages, leaked secrets and insecure code from Copilot, Cursor and Claude Code through IDE hooks.",
+  "keywords": [
+    "security",
+    "ai-agents",
+    "slopsquatting",
+    "supply-chain",
+    "hooks",
+    "claude-code",
+    "cursor",
+    "github-copilot",
+    "sast",
+    "tgd"
+  ],
+  "homepage": "https://github.com/dubancho/TGD#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dubancho/TGD.git",
+    "directory": "packages/cli"
+  },
+  "bugs": {
+    "url": "https://github.com/dubancho/TGD/issues"
+  },
   "type": "module",
   "license": "MIT",
   "bin": {

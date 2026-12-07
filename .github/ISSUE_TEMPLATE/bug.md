@@ -1,11 +1,15 @@
 ---
-name: Error
-about: Algo no funciona como se espera
+name: Bug report
+about: Something doesn't work as expected
 labels: bug
 ---
 
-**IDE y versión:**
-**Versión de Vigía:**
-**Qué hiciste:**
-**Qué esperabas:**
-**Qué pasó (adjunta la línea de .vigia/log si puedes):**
+**IDE and version:**
+
+**Vigía version:**
+
+**What you did:**
+
+**What you expected:**
+
+**What happened (attach the matching line from `.vigia/log` if you can):**
