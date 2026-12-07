@@ -17,7 +17,13 @@ export function redactTarget(target: string): string {
 }
 
 export function toLogEntry(event: HookEvent, decision: Decision, now: Date = new Date()): LogEntry {
-  const target = event.command ?? event.filePath;
+  const raw = event.command ?? event.filePath;
+  // Si el hallazgo es un secreto, el comando entero se omite: el valor puede ir en cualquier forma.
+  const hasSecret = [...decision.findings, ...decision.suppressed].some((f) =>
+    f.ruleId.startsWith('secret/'),
+  );
+  const target =
+    hasSecret && event.command !== undefined ? '[comando con un secreto, omitido]' : raw;
   return {
     ts: now.toISOString(),
     ...(event.sessionId === undefined ? {} : { sessionId: event.sessionId }),

@@ -78,3 +78,18 @@ describe('log JSONL', () => {
     expect(JSON.stringify(entry)).not.toContain('AKIA');
   });
 });
+
+describe('comandos con secretos', () => {
+  it('no deja el comando en el log', () => {
+    const entry = toLogEntry(
+      { ide: 'cursor', kind: 'pre-shell', cwd: '/p', command: 'echo valor-privado > a', raw: {} },
+      {
+        action: 'deny',
+        findings: [{ ruleId: 'secret/generic', severity: 'critical', message: 'x', fix: 'y' }],
+        suppressed: [],
+        latencyMs: 1,
+      },
+    );
+    expect(entry.target).not.toContain('valor-privado');
+  });
+});
