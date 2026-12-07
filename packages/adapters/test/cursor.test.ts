@@ -9,8 +9,8 @@ describe('adaptador de Cursor (F16)', () => {
     expect(parse('before-shell')).toMatchObject({
       ide: 'cursor',
       kind: 'pre-shell',
-      cwd: '/proyecto',
-      sessionId: 's-cursor',
+      cwd: 'C:/proyecto',
+      sessionId: '00000000-0000-0000-0000-000000000001',
       command: 'npm i lodahs',
     });
   });
@@ -20,7 +20,7 @@ describe('adaptador de Cursor (F16)', () => {
     expect(parse('pre-write')).toMatchObject({
       kind: 'pre-edit',
       filePath: 'src/saludo.js',
-      content: "export const saludo = 'hola';",
+      content: "export const saludo = 'hola';\n",
     });
     for (const name of ['after-edit', 'post-write']) {
       const event = parse(name);

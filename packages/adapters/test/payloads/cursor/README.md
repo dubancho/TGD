@@ -1,2 +1,1 @@
-Payloads armados según la documentación, **sin verificar en Cursor**. Reemplázalos por capturas
-reales con `docs/spikes/F14/`.
+Capturas reales de Cursor 3.33.23 (rutas, ids y correo reemplazados): `before-shell`, `before-read`, `pre-write`, `after-edit`, `post-write`.
