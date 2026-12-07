@@ -1,0 +1,11 @@
+{
+  "conversation_id": "s-cursor",
+  "generation_id": "g1",
+  "model": "modelo",
+  "hook_event_name": "beforeShellExecution",
+  "cursor_version": "0.0.0",
+  "workspace_roots": ["/proyecto"],
+  "command": "npm i lodahs",
+  "cwd": "/proyecto",
+  "sandbox": false
+}

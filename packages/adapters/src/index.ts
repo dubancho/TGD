@@ -1,7 +1,9 @@
 import type { Adapter, Ide } from '@vigia/contracts';
 import { copilotAdapter } from './copilot/index.js';
+import { cursorAdapter } from './cursor/index.js';
 
 export { copilotAdapter } from './copilot/index.js';
+export { cursorAdapter } from './cursor/index.js';
 
 /** IDE con adaptador previsto en el MVP. Cada uno se implementa en su carpeta (F15, F16, F17). */
 export const SUPPORTED_IDES: readonly Ide[] = ['copilot', 'cursor', 'claude-code'];
@@ -12,4 +14,5 @@ export const SUPPORTED_IDES: readonly Ide[] = ['copilot', 'cursor', 'claude-code
  */
 export const ADAPTERS: Partial<Record<Ide, Adapter>> = {
   copilot: copilotAdapter,
+  cursor: cursorAdapter,
 };

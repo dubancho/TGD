@@ -49,3 +49,20 @@ describe('vigia hook copilot de punta a punta (F15)', () => {
     }
   });
 });
+
+describe('vigia hook cursor de punta a punta (F16)', () => {
+  const base = (hook_event_name: string) => ({ hook_event_name, workspace_roots: [root] });
+
+  it('bloquea leer .env (CA5)', async () => {
+    const payload = { ...base('beforeReadFile'), file_path: join(root, '.env') };
+    const out = await run('cursor', 'pre-read', payload);
+    expect(JSON.parse(out.stdout)).toMatchObject({ permission: 'deny' });
+  });
+
+  it('bloquea un paquete inventado aunque el JSON llegue con BOM', async () => {
+    const payload = { ...base('beforeShellExecution'), command: 'npm i lodahs' };
+    const bom = String.fromCharCode(0xfeff);
+    const out = await hook('cursor', 'pre-shell', bom + JSON.stringify(payload), root, deps);
+    expect(JSON.parse(out.stdout)).toMatchObject({ permission: 'deny' });
+  });
+});

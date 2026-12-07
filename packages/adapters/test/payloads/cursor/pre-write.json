@@ -1,0 +1,15 @@
+{
+  "conversation_id": "s-cursor",
+  "generation_id": "g1",
+  "model": "modelo",
+  "hook_event_name": "preToolUse",
+  "cursor_version": "0.0.0",
+  "workspace_roots": ["/proyecto"],
+  "tool_name": "Write",
+  "tool_input": {
+    "file_path": "/proyecto/src/saludo.js",
+    "content": "export const saludo = 'hola';"
+  },
+  "tool_use_id": "t1",
+  "cwd": "/proyecto"
+}

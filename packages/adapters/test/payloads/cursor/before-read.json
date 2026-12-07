@@ -1,0 +1,11 @@
+{
+  "conversation_id": "s-cursor",
+  "generation_id": "g1",
+  "model": "modelo",
+  "hook_event_name": "beforeReadFile",
+  "cursor_version": "0.0.0",
+  "workspace_roots": ["/proyecto"],
+  "file_path": "/proyecto/.env",
+  "content": "",
+  "attachments": []
+}
