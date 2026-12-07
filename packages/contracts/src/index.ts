@@ -5,7 +5,7 @@
  */
 
 /** Sube el número mayor cuando un cambio rompa a core, adapters o packs. */
-export const CONTRACTS_VERSION = '1.1.0';
+export const CONTRACTS_VERSION = '1.2.0';
 
 // ─── Eventos ────────────────────────────────────────────────────────────────
 
@@ -13,6 +13,15 @@ export type Ide = 'copilot' | 'cursor' | 'claude-code' | 'git' | 'ci';
 
 /** Momento del ciclo del agente en que llega el evento. */
 export type EventKind = 'pre-shell' | 'pre-read' | 'pre-edit' | 'post-edit' | 'stop';
+
+/** Eventos válidos, para validar lo que llega por la línea de comandos. */
+export const EVENT_KINDS: readonly EventKind[] = [
+  'pre-shell',
+  'pre-read',
+  'pre-edit',
+  'post-edit',
+  'stop',
+];
 
 export interface HookEvent {
   ide: Ide;
@@ -68,6 +77,27 @@ export interface Decision {
   /** Texto que vuelve al modelo. Vacío cuando no hay nada que decirle. */
   agentMessage: string;
   latencyMs: number;
+}
+
+// ─── Adaptadores ────────────────────────────────────────────────────────────
+
+/** Lo que `vigia hook` le devuelve al IDE. */
+export interface AdapterOutput {
+  stdout: string;
+  stderr: string;
+  exitCode: number;
+}
+
+/**
+ * Traduce entre el formato de un IDE y el motor (F15 a F17). `vigia hook <ide> <evento>`
+ * llama a `parse` con el JSON que el IDE manda por stdin y devuelve lo que diga `render`.
+ */
+export interface Adapter {
+  ide: Ide;
+  /** Payload del IDE → evento del motor. Lanza si el payload no sirve para ese evento. */
+  parse(kind: EventKind, raw: unknown, cwd: string): HookEvent;
+  /** Decisión del motor → respuesta en el formato que el IDE entiende (JSON y/o código de salida). */
+  render(decision: Decision, event: HookEvent): AdapterOutput;
 }
 
 // ─── Checks y packs ─────────────────────────────────────────────────────────
