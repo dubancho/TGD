@@ -1,6 +1,14 @@
 export { MemoryCache } from './cache.js';
 export { type PackageCheckOptions, packageCheck } from './checks/packages.js';
 export {
+  EDIT_PROTECTED,
+  globToRegExp,
+  matchesAny,
+  normalizePath,
+  pathsCheck,
+  READ_ALLOWED,
+} from './checks/paths.js';
+export {
   osaDistance,
   TyposquatIndex,
   type TyposquatOptions,
