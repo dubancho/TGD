@@ -1,0 +1,7 @@
+{
+  "sessionId": "s-copilot",
+  "timestamp": 1796662685427,
+  "cwd": "/proyecto",
+  "toolName": "view",
+  "toolArgs": "{\"path\":\"/proyecto/.env\"}"
+}
