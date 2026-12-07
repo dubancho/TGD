@@ -98,6 +98,12 @@ describe('vigia hook (F36)', () => {
     expect((await run({ file: 'src/q.ts', content: sql }, 'post-edit')).exitCode).toBe(2);
   });
 
+  it('revisa pip install aunque el proyecto solo tenga el pack js', async () => {
+    await mkdir(join(root, '.vigia'), { recursive: true });
+    await writeFile(join(root, '.vigia/config.yaml'), 'packs: [js]\n');
+    expect((await run({ command: 'pip install reqeusts-colombia' })).exitCode).toBe(2);
+  });
+
   it('toma la configuración del proyecto', async () => {
     await mkdir(join(root, '.vigia'), { recursive: true });
     await writeFile(
