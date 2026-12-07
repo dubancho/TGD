@@ -13,7 +13,7 @@
 - El motor (`core`) no sabe qué IDE hay detrás. Si necesitas algo específico de un IDE, va en `adapters`.
 - Cada regla nueva trae: id estable, CWE, mensaje para el modelo con una alternativa concreta, y al menos 3 fixtures positivos y 3 negativos.
 - Nada de reglas copiadas del registro de Semgrep: su licencia no lo permite. Escribe la tuya o usa una fuente con licencia compatible y cítala.
-- El hook tiene un presupuesto de 2 s. Si tu check consulta la red, usa la caché de `core/cache`.
+- El hook apunta a responder en 2 s y corta a los 5 s. Si tu check consulta la red, usa la caché de `core/cache`.
 
 ## Antes de abrir el PR
 
