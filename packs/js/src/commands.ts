@@ -5,6 +5,14 @@ const SHELLS = new Set(['sh', 'bash', 'zsh', 'dash', 'ksh', 'fish']);
 /** Intérpretes que ejecutan lo que leen por stdin solo sin argumentos o con `-`. */
 const STDIN_INTERPRETERS = new Set(['python', 'python3', 'node', 'perl', 'ruby']);
 const DOWNLOADERS = new Set(['curl', 'wget']);
+/** Un texto codificado que se decodifica y se ejecuta oculta lo que corre: `base64 -d | sh`. */
+const isDecoder = (t: string[]) => {
+  const bin = binName(t[0]);
+  return (
+    ((bin === 'base64' || bin === 'openssl') && t.some((a) => /^(?:-d|-D|--decode)$/.test(a))) ||
+    (bin === 'xxd' && t.includes('-r'))
+  );
+};
 const PROTECTED_BRANCHES = new Set(['main', 'master']);
 const KNOWN_REGISTRIES = new Set([
   'registry.npmjs.org',
@@ -57,9 +65,11 @@ const RULES: readonly Rule[] = [
   pipeToShell,
   chmod777,
   forcePush,
+  skipHooks,
   rmRoot,
   protectedRedirect,
   registry,
+  unverifiedSource,
 ];
 
 const PIPE_FIX =
@@ -67,7 +77,8 @@ const PIPE_FIX =
 
 /** `curl … | sh`, `wget -qO- … | sudo bash`, `curl … | python3 -`. */
 function pipeToShell(_s: Segment, tokens: string[], pipeline: string[][]): Finding | null {
-  if (!pipeline.some((t) => DOWNLOADERS.has(binName(t[0])))) return null;
+  const downloads = pipeline.some((t) => DOWNLOADERS.has(binName(t[0])));
+  if (!downloads && !pipeline.some(isDecoder)) return null;
   const bin = binName(tokens[0]);
   const args = tokens.slice(1);
   const runsStdin =
@@ -77,8 +88,12 @@ function pipeToShell(_s: Segment, tokens: string[], pipeline: string[][]): Findi
     ruleId: 'cmd/pipe-to-shell',
     severity: 'high',
     cwe: 'CWE-494',
-    message: `El comando ejecuta con ${bin} un script descargado sin revisarlo.`,
-    fix: PIPE_FIX,
+    message: downloads
+      ? `El comando ejecuta con ${bin} un script descargado sin revisarlo.`
+      : `El comando decodifica un texto oculto y lo ejecuta con ${bin}.`,
+    fix: downloads
+      ? PIPE_FIX
+      : 'Decodifica el texto a un archivo, muéstraselo al usuario y ejecútalo solo si lo aprueba.',
   };
 }
 
@@ -147,6 +162,31 @@ function forcePush(_s: Segment, tokens: string[]): Finding | null {
   return null;
 }
 
+/**
+ * `git commit --no-verify` (o `-n`) y `git push --no-verify` saltan el pre-commit de `vigia check`;
+ * `git -c core.hooksPath=…` lo apaga para ese comando.
+ */
+function skipHooks(_s: Segment, tokens: string[]): Finding | null {
+  if (binName(tokens[0]) !== 'git') return null;
+  const args = tokens.slice(1);
+  const viaConfig = args.some((a) => /^core\.hookspath=/i.test(a));
+  const sub = args.find(
+    (a, n) => !a.startsWith('-') && args[n - 1] !== '-C' && args[n - 1] !== '-c',
+  );
+  const noVerify =
+    (sub === 'commit' || sub === 'push' || sub === 'merge' || sub === 'am') &&
+    args.some((a) => a === '--no-verify' || (sub === 'commit' && /^-[a-zA-Z]*n[a-zA-Z]*$/.test(a)));
+  if (!viaConfig && !noVerify) return null;
+  return {
+    ruleId: 'cmd/skip-hooks',
+    severity: 'high',
+    cwe: 'CWE-284',
+    message:
+      'El comando salta los hooks de git, entre ellos la revisión de Vigía antes del commit.',
+    fix: 'Haz el commit sin --no-verify. Si la revisión bloquea, corrige el hallazgo o pide al usuario una excepción.',
+  };
+}
+
 /** `rm -rf /`, `rm -rf ~`, `rm -r $HOME/*`, `rm --no-preserve-root`. */
 function rmRoot(_s: Segment, tokens: string[]): Finding | null {
   if (binName(tokens[0]) !== 'rm') return null;
@@ -200,6 +240,41 @@ function registry(_s: Segment, tokens: string[]): Finding | null {
     cwe: 'CWE-494',
     message: `El comando cambia el registro npm a "${url}", que no es un registro conocido.`,
     fix: 'Usa el registro oficial (https://registry.npmjs.org). Si el proyecto necesita otro, pide al usuario que lo configure.',
+  };
+}
+
+const NPM_INSTALL = new Set(['install', 'i', 'add', 'isntall', 'in', 'ins']);
+/** git, URL o `usuario/repo` de GitHub: no pasa por el registro y Vigía no lo puede verificar. */
+const REMOTE_SPEC =
+  /^(?:(?:@[\w.-]+\/)?[\w.-]+@)?(?:git\+|git:|github:|gitlab:|bitbucket:|gist:|https?:\/\/|ssh:\/\/|[\w.-]+\/[\w.-]+(?:#.*)?$)/i;
+
+/**
+ * Instalar desde git, una URL o un atajo de GitHub (`npm i github:x/y`, `pip install git+https://…`)
+ * esquiva la revisión del registro (existencia, edad, scripts, OSV).
+ */
+function unverifiedSource(_s: Segment, tokens: string[]): Finding | null {
+  const bin = binName(tokens[0]);
+  const rest = tokens.slice(1);
+  let specs: string[] = [];
+  if (bin === 'npm' || bin === 'pnpm' || bin === 'yarn' || bin === 'bun') {
+    const verb = rest.findIndex((t) => !t.startsWith('-'));
+    if (!NPM_INSTALL.has(rest[verb] ?? '')) return null;
+    specs = rest.slice(verb + 1).filter((t) => !t.startsWith('-') && !/^[.~/]/.test(t));
+  } else if (bin === 'pip' || bin === 'pip3' || bin === 'uv' || /^python3?$/.test(bin)) {
+    const at = rest.indexOf('install');
+    if (at === -1) return null;
+    specs = rest
+      .slice(at + 1)
+      .filter((t) => /^(?:git\+|https?:\/\/)|@\s*(?:git\+|https?:)/i.test(t));
+  }
+  const spec = specs.find((t) => REMOTE_SPEC.test(t) || /(?:^|@\s*)(?:git\+|https?:\/\/)/i.test(t));
+  if (!spec) return null;
+  return {
+    ruleId: 'cmd/unverified-source',
+    severity: 'high',
+    cwe: 'CWE-494',
+    message: `"${spec}" se instala desde git o una URL: no pasa por el registro y Vigía no puede verificarlo.`,
+    fix: 'Instala la versión publicada en el registro oficial. Si el proyecto necesita esa fuente, pide al usuario que la agregue.',
   };
 }
 

@@ -50,21 +50,49 @@ export function splitSegments(command: string): string[] {
   return splitCommand(command).map((s) => s.text);
 }
 
+/**
+ * Palabras de un segmento. Como en la shell, las comillas y los escapes pegados a una palabra no la
+ * cortan ni cambian su valor: `s""h`, `ba\\sh` y `'curl'` son `sh`, `bash` y `curl`.
+ */
 export function tokenize(segment: string): string[] {
   const tokens: string[] = [];
   for (const m of segment.matchAll(/"([^"]*)"|'([^']*)'|(\S+)/g))
-    tokens.push(m[1] ?? m[2] ?? m[3] ?? '');
+    tokens.push(m[1] ?? m[2] ?? (m[3] ?? '').replace(/\\(?=.)|["']/g, ''));
   return tokens;
 }
 
-/** Quita `sudo`, `env`, `time`, `command` y asignaciones `VAR=valor` antes del binario. */
+/** Programas que solo lanzan a otro: el binario real es el siguiente. */
+const LAUNCHERS = new Set([
+  'sudo',
+  'doas',
+  'env',
+  'time',
+  'command',
+  'nohup',
+  'nice',
+  'exec',
+  'busybox',
+]);
+/** Opciones de `sudo`, `doas`, `env` y `nice` que llevan un valor aparte (`sudo -u root`). */
+const WITH_VALUE =
+  /^-(?:[ugCDhprtTUn]|-user|-group|-chdir|-host|-prompt|-role|-type|-other-user|-unset)$/;
+
+/** Quita `sudo` (con sus opciones), `env`, `time`, `nohup`, `exec` y asignaciones `VAR=valor`. */
 export function stripPrefixes(tokens: string[]): string[] {
   let i = 0;
   while (i < tokens.length) {
     const t = tokens[i] ?? '';
-    if (t === 'sudo' || t === 'env' || t === 'time' || t === 'command' || /^[A-Za-z_]\w*=/.test(t))
+    if (LAUNCHERS.has(binName(t)) || /^[A-Za-z_]\w*=/.test(t)) {
       i++;
-    else break;
+      if (binName(t) === 'busybox' || binName(t) === 'exec' || binName(t) === 'command') continue;
+      while (i < tokens.length && (tokens[i] ?? '').startsWith('-')) {
+        if (tokens[i] === '--') {
+          i++;
+          break;
+        }
+        i += WITH_VALUE.test(tokens[i] ?? '') ? 2 : 1;
+      }
+    } else break;
   }
   return tokens.slice(i);
 }

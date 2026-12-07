@@ -13,6 +13,10 @@ import {
 
 const SHELL = new Set(['Bash', 'PowerShell']);
 const EDIT = new Set(['Write', 'Edit', 'MultiEdit', 'NotebookEdit']);
+/** Buscan dentro de archivos o los listan: con `path` o `glob` pueden apuntar a un secreto. */
+const SEARCH = new Set(['Grep', 'Glob']);
+/** Herramientas MCP que escriben, por su nombre (`mcp__filesystem__write_file`). */
+const MCP_WRITE = /(?:write|edit|create|move|rename|delete|remove|patch)/i;
 
 /**
  * Copilot y Cursor también leen `.claude/settings.json`. Si ese IDE ya tiene sus hooks de Vigía,
@@ -39,6 +43,19 @@ function newContent(args: Payload): string | undefined {
   if (Array.isArray(args.edits))
     return args.edits.map((e) => (isObject(e) ? (text(e, 'new_string') ?? '') : '')).join('\n');
   return text(args, 'content', 'new_string', 'new_source');
+}
+
+/**
+ * Ruta que toca una búsqueda o una herramienta MCP. `Grep` con `glob: ".env*"` sobre la raíz se
+ * revisa como `.env*`, que el check de rutas reconoce como comodín que trae un secreto.
+ */
+function searchTarget(tool: string, args: Payload): string | undefined {
+  const path = text(args, 'path', 'file_path', 'filePath', 'source', 'destination');
+  // En `Glob` el patrón es la ruta; en `Grep`, `pattern` es la expresión regular y no cuenta.
+  const glob = tool === 'Glob' ? text(args, 'pattern') : text(args, 'glob');
+  if (!glob) return path;
+  if (glob.includes('/') || !path) return glob;
+  return `${path.replace(/\/+$/, '')}/${glob}`;
 }
 
 /** Adaptador de Claude Code (F17): `PreToolUse` y `PostToolUse`. */
@@ -68,6 +85,13 @@ export const claudeCodeAdapter: Adapter = {
     if (!post && SHELL.has(tool))
       return { ...base, kind: 'pre-shell', command: required(text(args, 'command'), 'command') };
     if (!post && tool === 'Read') return { ...base, kind: 'pre-read', filePath: filePath() };
+    if (!post && (SEARCH.has(tool) || tool.startsWith('mcp__'))) {
+      const target = searchTarget(tool, args);
+      if (target) {
+        const kind = tool.startsWith('mcp__') && MCP_WRITE.test(tool) ? 'pre-edit' : 'pre-read';
+        return { ...base, kind, filePath: projectPath(target, root) };
+      }
+    }
     if (EDIT.has(tool)) {
       // Después de editar no se manda contenido: el motor lee el archivo completo ya guardado.
       if (post) return { ...base, kind: 'post-edit', filePath: filePath() };

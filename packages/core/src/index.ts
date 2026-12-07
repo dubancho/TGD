@@ -9,6 +9,7 @@ export {
   READ_ALLOWED,
 } from './checks/paths.js';
 export { phaseCheck } from './checks/phase.js';
+export { readTargets, shellWrites, unobfuscate } from './checks/shell-reads.js';
 export {
   osaDistance,
   TyposquatIndex,

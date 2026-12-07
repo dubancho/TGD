@@ -69,3 +69,36 @@ describe('adaptador de Claude Code (F17)', () => {
     await rm(root, { recursive: true, force: true });
   });
 });
+
+describe('adaptador de Claude Code: búsquedas y MCP', () => {
+  const evt = (tool_name: string, tool_input: Record<string, unknown>) =>
+    claude.parse('pre-read', { tool_name, tool_input, cwd: '/repo' }, '/repo');
+
+  it('Grep con ruta o glob se revisa como lectura', () => {
+    expect(evt('Grep', { pattern: 'TOKEN', path: '/repo/.env' })).toMatchObject({
+      kind: 'pre-read',
+      filePath: '.env',
+    });
+    expect(evt('Grep', { pattern: 'x', glob: '.env*' })).toMatchObject({ filePath: '.env*' });
+    expect(evt('Grep', { pattern: '\\.env', path: '/repo/src' })).toMatchObject({
+      filePath: 'src',
+    });
+  });
+
+  it('Glob usa el patrón como ruta', () => {
+    expect(evt('Glob', { pattern: '.env*' })).toMatchObject({
+      kind: 'pre-read',
+      filePath: '.env*',
+    });
+  });
+
+  it('una herramienta MCP que escribe se revisa como edición', () => {
+    expect(
+      evt('mcp__filesystem__write_file', { path: '/repo/.claude/settings.json', content: '{}' }),
+    ).toMatchObject({ kind: 'pre-edit', filePath: '.claude/settings.json' });
+    expect(evt('mcp__filesystem__read_file', { path: '/repo/.env' })).toMatchObject({
+      kind: 'pre-read',
+      filePath: '.env',
+    });
+  });
+});

@@ -2,11 +2,13 @@ import { readdir } from 'node:fs/promises';
 import type { Pack } from '@vigia/contracts';
 import { commandsCheck } from './commands.js';
 import { npmInstallParser } from './install-parser.js';
+import { manifestCheck } from './manifest.js';
 import { codeCheck } from './rules/index.js';
 import { secretsCheck } from './secrets.js';
 
 export { commandsCheck, scanCommand } from './commands.js';
 export { npmInstallParser } from './install-parser.js';
+export { manifestCheck } from './manifest.js';
 export { codeCheck, JS_RULES, langOf, type Rule, scanCode } from './rules/index.js';
 export { entropy, scanSecrets, scanShellWrite, secretsCheck, toEnvVar } from './secrets.js';
 
@@ -25,6 +27,6 @@ export async function detectJs(projectRoot: string): Promise<boolean> {
 export const pack: Pack = {
   id: 'js',
   detect: detectJs,
-  checks: [secretsCheck, commandsCheck, codeCheck],
+  checks: [secretsCheck, commandsCheck, codeCheck, manifestCheck],
   installParsers: [npmInstallParser],
 };

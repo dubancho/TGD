@@ -27,12 +27,18 @@ import {
   toLogEntry,
   typosquatCheck,
 } from '@vigia/core';
-import { pack as jsPack } from '@vigia/pack-js';
+import { commandsCheck, pack as jsPack, secretsCheck } from '@vigia/pack-js';
 import { pack as pythonPack } from '@vigia/pack-python';
 import { loadConfig } from '../config.js';
 
 /** Packs del MVP. `config.packs` elige entre ellos; vacío = todos. */
 export const PACKS: readonly Pack[] = [jsPack, pythonPack];
+
+/**
+ * Checks que no dependen del lenguaje: van aunque `config.packs` no incluya js. Sin esto, un
+ * proyecto solo Python quedaba sin la revisión de `curl | sh` ni de secretos.
+ */
+export const UNIVERSAL_CHECKS: readonly Check[] = [commandsCheck, secretsCheck];
 
 /** Piezas inyectables: las pruebas usan registros y adaptadores falsos. */
 export interface HookDeps {
@@ -116,12 +122,15 @@ export function buildChecks(config: VigiaConfig, deps: HookDeps = {}): Check[] {
       pypi: new PyPiRegistry(url(env.VIGIA_PYPI_URL)),
     });
   const advisories = deps.advisories ?? new OsvClient(url(env.VIGIA_OSV_URL));
+  const fromPacks = packs.flatMap((p) => p.checks);
+  const universal = UNIVERSAL_CHECKS.filter((u) => !fromPacks.some((c) => c.id === u.id));
   return [
     packageCheck({ registry, advisories, parsers, ecosystems: ['npm', 'pypi'] }),
     typosquatCheck({ parsers }),
     pathsCheck,
     phaseCheck,
-    ...packs.flatMap((p) => p.checks),
+    ...universal,
+    ...fromPacks,
   ];
 }
 
