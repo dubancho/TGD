@@ -78,7 +78,7 @@ flowchart LR
 You need Node.js 22 or later. Install Vigía in the project, so the IDE hooks find it, then set it up:
 
 ```bash
-npm install --save-dev vigia     # or: pnpm add -D vigia
+npm install --save-dev @vigia-tgd/cli     # or: pnpm add -D @vigia-tgd/cli
 npx vigia init
 ```
 

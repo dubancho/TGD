@@ -1,5 +1,5 @@
 {
-  "name": "vigia",
+  "name": "@vigia-tgd/cli",
   "version": "0.1.0",
   "description": "Security your AI agent can't skip: blocks hallucinated packages, leaked secrets and insecure code from Copilot, Cursor and Claude Code through IDE hooks.",
   "keywords": [
