@@ -5,7 +5,7 @@
  */
 
 /** Bump the major number when a change breaks core, adapters or packs. */
-export const CONTRACTS_VERSION = '1.3.0';
+export const CONTRACTS_VERSION = '1.4.0';
 
 // ─── Events ─────────────────────────────────────────────────────────────────
 
@@ -222,7 +222,11 @@ export interface VigiaConfig {
   protectedPaths: string[];
   /** Phase gate: folders that can't be edited without `specs/<feature>/plan.md`. */
   phase?: { protectedDirs: string[] };
-  sources: { osv: boolean };
+  sources: {
+    osv: boolean;
+    /** How long an OSV answer is reused, in hours (default 24). 0 = always ask OSV. */
+    osvCacheHours?: number;
+  };
   /** Total budget per event. If a check exceeds it, its `onError` applies. */
   timeoutMs: number;
   /** Overrides `Check.onError` by check id, e.g. `{ pkg: 'allow' }` on a network without registry access. */

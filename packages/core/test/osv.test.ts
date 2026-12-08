@@ -157,6 +157,42 @@ describe('packageCheck with OSV', () => {
     expect(second.latencyMs).toBeLessThan(50);
   });
 
+  it.each([
+    [1, 3600],
+    [undefined, 24 * 3600],
+    [-5, 24 * 3600],
+  ])('sources.osvCacheHours = %s keeps the answer %s s', async (hours, ttl) => {
+    const cache = new FileCache(root);
+    const set = vi.spyOn(cache, 'set');
+    const engine = new Engine([
+      packageCheck({
+        registry,
+        advisories: new OsvClient({ fetch: osvFetch() }),
+        parsers: [parser],
+        now: () => NOW,
+      }),
+    ]);
+    const config = { ...DEFAULT_CONFIG, sources: { osv: true, osvCacheHours: hours } };
+    await engine.evaluate(shell('lodash@4.17.20'), { config, cache });
+    expect(set).toHaveBeenCalledWith('osv:npm:lodash@4.17.20', expect.anything(), ttl);
+  });
+
+  it('sources.osvCacheHours = 0 asks OSV every time', async () => {
+    const fetch = osvFetch();
+    const engine = new Engine([
+      packageCheck({
+        registry,
+        advisories: new OsvClient({ fetch }),
+        parsers: [parser],
+        now: () => NOW,
+      }),
+    ]);
+    const config = { ...DEFAULT_CONFIG, sources: { osv: true, osvCacheHours: 0 } };
+    for (let i = 0; i < 2; i++)
+      await engine.evaluate(shell('lodash@4.17.20'), { config, cache: new FileCache(root) });
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
   it("doesn't query OSV if sources.osv is off", async () => {
     const fetch = osvFetch();
     const engine = new Engine([

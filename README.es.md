@@ -141,6 +141,7 @@ protectedPaths:
   - .cursor/hooks.json
 sources:
   osv: true
+  osvCacheHours: 24     # cuánto se reutiliza una respuesta de OSV; 0 = preguntar siempre
 ```
 
 Para aceptar un paquete puntual, una persona (no el agente) lo agrega a `packages.allow` con su motivo. El comando `vigia override` para saltar una compuerta con registro está planeado.

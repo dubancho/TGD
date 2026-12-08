@@ -7,7 +7,7 @@ export const DEFAULT_CONFIG: VigiaConfig = {
   rules: { disabled: [] },
   protectedPaths: ['.env', '.env.*', '**/*.pem', '**/id_rsa*', '.vigia/**'],
   phase: { protectedDirs: ['src/'] },
-  sources: { osv: true },
+  sources: { osv: true, osvCacheHours: 24 },
   // Hard limit, not the target (2 s): with a slow network or a 30 MB package in the registry, 2 s
   // blocked with `engine/unverified` and the agent didn't know which version to install.
   timeoutMs: 5000,
