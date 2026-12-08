@@ -47,7 +47,6 @@ jobs:
       - run: npm install -g npm@11
       - name: Publish to npm
         working-directory: packages/cli/release
-        env:
-          # Only needed until trusted publishing is set up on npmjs.com; then delete the secret.
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        # Trusted publishing: npm exchanges the job's OIDC token (id-token: write) for a
+        # short-lived publish credential. No long-lived npm token is stored in GitHub.
         run: npm publish --provenance --access public
