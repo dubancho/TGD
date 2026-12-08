@@ -7,6 +7,7 @@
 
 <p align="center">
   <a href="https://github.com/dubancho/TGD/actions/workflows/ci.yml"><img src="https://github.com/dubancho/TGD/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/dubancho/TGD"><img src="https://api.scorecard.dev/projects/github.com/dubancho/TGD/badge" alt="OpenSSF Scorecard"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-14B8A6.svg" alt="License: MIT"></a>
   <img src="https://img.shields.io/badge/node-%E2%89%A522-0B3B5C.svg" alt="Node.js 22 or later">
   <img src="https://img.shields.io/badge/status-MVP%20in%20progress-F59E0B.svg" alt="Status: MVP in progress">

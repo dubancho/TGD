@@ -12,6 +12,14 @@ Please don't open a public issue. Use GitHub's private reporting (**Security →
 
 We reply within 5 business days.
 
+## How we protect this repository
+
+- **Dependencies:** Dependabot opens weekly update PRs for npm and GitHub Actions, and waits 3 days after a release (7 for a major) before proposing it. `pnpm install --frozen-lockfile` keeps CI on the reviewed lockfile.
+- **Code scanning:** CodeQL (`security-extended`) runs on every PR, on `main` and weekly, for TypeScript and the workflows.
+- **OpenSSF Scorecard:** runs weekly and on `main`; the badge in the README links to the latest result.
+- **CI:** read-only token by default, every Action pinned to a full commit SHA, and checkout without persisted credentials.
+- **`main`:** protected by a ruleset that requires a PR, one approval and the `ci` check.
+
 ## What counts as a vulnerability
 
 - A way for the agent to run, install or read something the policy blocks.
