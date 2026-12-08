@@ -4,6 +4,9 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and sem
 
 ## [Unreleased]
 
+### Fixed
+- Withdrawn OSV advisories no longer block an install. OSV still returns them (for example CVE-2023-54404 on every `zod` version, withdrawn on Nov 17, 2026), and the live clean battery blocked `npm install zod@3.23.8` because of it.
+
 ## [0.1.2] - 2026-12-08
 
 ### Changed

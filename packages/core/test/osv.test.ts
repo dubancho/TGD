@@ -52,6 +52,24 @@ describe('OsvClient', () => {
     ]);
   });
 
+  it('ignores withdrawn advisories', async () => {
+    // zod@3.23.8 (Dec 2026): CVE-2023-54404 was withdrawn but OSV still returns it.
+    const page = {
+      vulns: [
+        {
+          id: 'GHSA-mrhx-c7xc-m3w5',
+          aliases: ['CVE-2023-54404'],
+          withdrawn: '2026-11-17T07:03:40Z',
+          database_specific: { severity: 'HIGH' },
+        },
+        { id: 'GHSA-live', database_specific: { severity: 'LOW' } },
+      ],
+    };
+    const fetch = vi.fn(async () => ({ status: 200, ok: true, json: async () => page }));
+    const advisories = await new OsvClient({ fetch }).query('npm', 'zod', '3.23.8');
+    expect(advisories.map((a) => a.id)).toEqual(['GHSA-live']);
+  });
+
   it('propagates errors so the engine records them', async () => {
     const fetch = async () => ({ status: 500, ok: false, json: async () => ({}) });
     await expect(new OsvClient({ fetch }).query('npm', 'x', '1.0.0')).rejects.toThrow(/500/);
