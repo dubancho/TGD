@@ -122,7 +122,7 @@ Las sesiones de agente en la nube no siempre cargan hooks locales. Para esos cas
 
 ```yaml
 # .vigia/config.yaml
-packs: [js]                 # se detectan solos; puedes fijarlos
+packs: [js]                 # se detectan solos; las reglas de código (.py, .ts…) corren siempre según el archivo
 packages:
   minReleaseAgeHours: 48
   blockInstallScripts: warn # deny | warn | off

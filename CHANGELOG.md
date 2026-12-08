@@ -18,6 +18,7 @@ First public release on npm as `@vigia-tgd/cli`.
 - `battery/demo-names.json` uses the keys `missing` and `vulnerable`.
 
 ### Security
+- `vigia hook` checks the code of every language whatever `config.packs` says: concatenated SQL in a `.py` file written in a JS-only project used to go through the hook (it was only caught by `vigia check` on commit). Rules are still applied by file extension. Found by the adversarial battery (ADV-15).
 - Releases publish to npm through trusted publishing (OIDC). The workflow no longer reads an npm token.
 - Audit of hook bypasses (Dec 7): 27 of the 30 ways around the policy that worked on main were closed; the other 3 are known limits or were correct. Details in `SECURITY.md`.
 - Protected paths are also compared by their real path: a symbolic link to `.env` or `.vigia/` no longer gets around them.

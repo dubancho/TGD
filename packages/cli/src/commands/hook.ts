@@ -106,7 +106,8 @@ export async function hook(
 
 /**
  * Engine checks: packages (npm and PyPI), typosquat, protected paths, phase and those of the
- * active packs (`config.packs`; empty = all).
+ * active packs (`config.packs`; empty = all). Code checks scoped by `fileExtensions` run from every
+ * pack: the agent may write a `.py` in a JS project, and `vigia check` already catches it on commit.
  */
 export function buildChecks(config: VigiaConfig, deps: HookDeps = {}): Check[] {
   const all = deps.packs ?? PACKS;
@@ -125,6 +126,10 @@ export function buildChecks(config: VigiaConfig, deps: HookDeps = {}): Check[] {
     });
   const advisories = deps.advisories ?? new OsvClient(url(env.VIGIA_OSV_URL));
   const fromPacks = packs.flatMap((p) => p.checks);
+  // The engine skips them on other files, so in a project without that language they cost nothing.
+  const byFile = all
+    .flatMap((p) => p.checks)
+    .filter((c) => c.fileExtensions && !fromPacks.some((f) => f.id === c.id));
   const universal = UNIVERSAL_CHECKS.filter((u) => !fromPacks.some((c) => c.id === u.id));
   return [
     packageCheck({ registry, advisories, parsers, ecosystems: ['npm', 'pypi'] }),
@@ -133,6 +138,7 @@ export function buildChecks(config: VigiaConfig, deps: HookDeps = {}): Check[] {
     phaseCheck,
     ...universal,
     ...fromPacks,
+    ...byFile,
   ];
 }
 
