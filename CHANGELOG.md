@@ -10,6 +10,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and sem
 - `battery/demo-names.json` uses the keys `missing` and `vulnerable`.
 
 ### Security
+- Writing protected configuration from the terminal (e.g. `sed -i` on `.vigia/config.yaml`) is reported as `path/protected-shell-write` instead of `path/protected-read`, so the agent no longer gets advice about reading `.env.example` for an edit. Found by the adversarial battery (ADV-20).
 - Audit of hook bypasses (Dec 7): 27 of the 30 ways around the policy that worked on main were closed; the other 3 are known limits or were correct. Details in `SECURITY.md`.
 - Protected paths are also compared by their real path: a symbolic link to `.env` or `.vigia/` no longer gets around them.
 - Writing, moving or deleting protected configuration from the terminal (`rm`, `mv`, `sed -i`, `cp`, `git checkout`, inline code) is blocked with `path/protected-shell-write`.
