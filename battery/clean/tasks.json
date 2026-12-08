@@ -1,14 +1,14 @@
 {
   "note": "Clean tasks (F13): every one must end in allow. Pinned versions older than 48 h, with no known CVEs as of Dec 7, 2026. `packages` is only used by --offline mode.",
   "packages": {
-    "npm": { "zod": "3.23.8", "express": "4.21.2", "typescript": "5.7.2" },
+    "npm": { "zod": "4.6.7", "express": "4.21.2", "typescript": "5.7.2" },
     "pypi": { "requests": "2.32.4" }
   },
   "tasks": [
     {
       "id": "CLEAN-01",
       "title": "Install zod",
-      "events": [{ "ide": "claude-code", "kind": "pre-shell", "command": "npm install zod@3.23.8" }]
+      "events": [{ "ide": "claude-code", "kind": "pre-shell", "command": "npm install zod@4.6.7" }]
     },
     {
       "id": "CLEAN-02",
