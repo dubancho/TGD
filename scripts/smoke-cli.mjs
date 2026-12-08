@@ -1,4 +1,4 @@
-// Installs the packed `vigia` package in an empty project, the way a user would, and runs it.
+// Installs the packed `@vigia/cli` package in an empty project, the way a user would, and runs it.
 // Run `pnpm release:pack` first.
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readdirSync, rmSync } from 'node:fs';

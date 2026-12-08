@@ -74,7 +74,7 @@ Para entenderla en 5 minutos, lee [`docs/tgd-guide.md`](docs/tgd-guide.md). La r
 Requisitos: Node.js 22 o superior y un proyecto con `package.json`. Instala Vigía en el proyecto, para que los hooks del IDE lo encuentren, y luego configúralo:
 
 ```bash
-npm install --save-dev vigia     # o: pnpm add -D vigia
+npm install --save-dev @vigia/cli     # o: pnpm add -D @vigia/cli
 npx vigia init
 ```
 

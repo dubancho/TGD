@@ -1,10 +1,10 @@
 # Releasing
 
-`vigia` is published to npm from GitHub Actions, with [provenance](https://docs.npmjs.com/generating-provenance-statements), so anyone can check that the package was built from this repository.
+The CLI is published to npm as **`@vigia/cli`** (the command is `vigia`) from GitHub Actions, with [provenance](https://docs.npmjs.com/generating-provenance-statements), so anyone can check that the package was built from this repository.
 
 ## How the package is built
 
-The workspace packages (`@vigia/core`, `@vigia/adapters`, the packs and the templates) aren't published on their own. `pnpm release:pack` bundles the CLI into a single file with esbuild and writes the publishable package to `packages/cli/release/`:
+The other workspace packages (`@vigia/core`, `@vigia/adapters`, the packs and the templates) aren't published on their own. `pnpm release:pack` bundles the CLI into a single file with esbuild and writes the publishable package to `packages/cli/release/`:
 
 ```text
 dist/bin.js     the CLI and every @vigia/* package
@@ -22,6 +22,6 @@ package.json    runtime dependencies: oxc-parser, web-tree-sitter, tree-sitter-p
 
 ## One-time setup
 
-1. Create the `vigia` package owner on [npmjs.com](https://www.npmjs.com) with two-factor authentication.
-2. For the first publish, add a granular access token with publish rights as the `NPM_TOKEN` secret of the `npm` environment (**Settings → Environments → npm**). Restrict the environment to the `main` branch and tags `v*`.
-3. After the first publish, set up [trusted publishing](https://docs.npmjs.com/trusted-publishers) on npmjs.com (repository `dubancho/TGD`, workflow `release.yml`, environment `npm`), delete the `NPM_TOKEN` secret and revoke the token. From then on the workflow publishes with a short-lived OIDC token.
+1. On [npmjs.com](https://www.npmjs.com), with two-factor authentication on, create the free organization `vigia`, which owns the `@vigia` scope. The unscoped name `vigia` is rejected by npm as too similar to `bigi` and `pinia`.
+2. For the first publish, add a granular access token with publish rights on the `vigia` organization as the `NPM_TOKEN` secret of the `npm` environment (**Settings → Environments → npm**). Restrict the environment to the `main` branch and tags `v*`.
+3. After the first publish, set up [trusted publishing](https://docs.npmjs.com/trusted-publishers) for `@vigia/cli` on npmjs.com (repository `dubancho/TGD`, workflow `release.yml`, environment `npm`), delete the `NPM_TOKEN` secret and revoke the token. From then on the workflow publishes with a short-lived OIDC token.
