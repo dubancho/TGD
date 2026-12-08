@@ -5,7 +5,10 @@
   </picture>
 </p>
 
+<h1 align="center">Vigía: security guardrails for AI coding agents</h1>
+
 <p align="center">
+  <a href="https://www.npmjs.com/package/@vigia-tgd/cli"><img src="https://img.shields.io/npm/v/@vigia-tgd/cli?color=14B8A6&label=npm" alt="npm version"></a>
   <a href="https://github.com/dubancho/TGD/actions/workflows/ci.yml"><img src="https://github.com/dubancho/TGD/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <a href="https://scorecard.dev/viewer/?uri=github.com/dubancho/TGD"><img src="https://api.scorecard.dev/projects/github.com/dubancho/TGD/badge" alt="OpenSSF Scorecard"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-14B8A6.svg" alt="License: MIT"></a>
@@ -18,12 +21,12 @@
   <b>English</b> · <a href="README.es.md">Español</a>
 </p>
 
-**Vigía** turns your security rules into real blocks inside the IDE. When the agent in GitHub Copilot, Cursor or Claude Code tries to install a package that doesn't exist, write concatenated SQL or read your `.env`, Vigía stops the action, tells the agent why, and gives it a safe alternative, so the agent fixes itself in the same session.
+**Vigía** is an open source security tool for AI coding agents. It turns your security rules into real blocks inside the IDE. When the agent in GitHub Copilot, Cursor or Claude Code tries to install a package that doesn't exist, write concatenated SQL or read your `.env`, Vigía stops the action, tells the agent why, and gives it a safe alternative, so the agent fixes itself in the same session.
 
 Vigía is the reference tool of **TGD (Threat-Gated Development)**, a security methodology for building software with AI agents.
 
 > [!NOTE]
-> Vigía is under active development. The MVP ships on **December 15, 2026**, and it isn't published on npm yet. The commands below describe that MVP.
+> Vigía is under active development and published on npm as [`@vigia-tgd/cli`](https://www.npmjs.com/package/@vigia-tgd/cli). The MVP ships on **December 15, 2026**.
 
 ## Why Vigía
 
