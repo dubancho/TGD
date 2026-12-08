@@ -4,6 +4,8 @@ import type { Fetch } from './registry.js';
 interface OsvVuln {
   id: string;
   aliases?: string[];
+  /** Set when the advisory was retracted (false positive, disputed). OSV still returns it. */
+  withdrawn?: string;
   summary?: string;
   details?: string;
   database_specific?: { severity?: string };
@@ -44,7 +46,8 @@ export class OsvClient implements AdvisorySource {
       vulns.push(...(page.vulns ?? []));
       pageToken = page.next_page_token;
     } while (pageToken);
-    return vulns.map((v) => toAdvisory(v, name, version));
+    // A withdrawn advisory isn't a vulnerability: blocking on it would be a false positive.
+    return vulns.filter((v) => !v.withdrawn).map((v) => toAdvisory(v, name, version));
   }
 }
 
