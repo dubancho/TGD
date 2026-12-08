@@ -94,6 +94,25 @@ describe('changing protected configuration from the terminal', () => {
   });
 
   it.each([
+    "sed -i 's/osv: true/osv: false/' .vigia/config.yaml",
+    'truncate -s 0 .vigia/config.yaml',
+    'git restore .vigia/config.yaml',
+    'cp .env .vigia/config.yaml',
+    'rm -rf .vigia',
+  ])('%s → reported as a write, not as reading a secret', async (command) => {
+    const d = await run('pre-shell', { command });
+    expect(d.findings.map((f) => f.ruleId)).toEqual(['path/protected-shell-write']);
+  });
+
+  it.each(['cat .vigia/config.yaml', 'cat .env > notes.txt', 'grep TOKEN .env'])(
+    '%s → still reading a secret',
+    async (command) => {
+      const d = await run('pre-shell', { command });
+      expect(d.findings.map((f) => f.ruleId)).toEqual(['path/protected-read']);
+    },
+  );
+
+  it.each([
     'cat .claude/settings.json',
     'ls -la .github/workflows',
     'git diff .github/workflows/ci.yml',
