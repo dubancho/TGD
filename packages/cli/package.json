@@ -1,6 +1,6 @@
 {
   "name": "@vigia-tgd/cli",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Security guardrails for AI coding agents: blocks hallucinated packages (slopsquatting), vulnerable dependencies, leaked secrets and insecure code in GitHub Copilot, Cursor and Claude Code through IDE hooks.",
   "keywords": [
     "security",
