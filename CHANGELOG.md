@@ -4,6 +4,9 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and sem
 
 ## [Unreleased]
 
+### Added
+- `pnpm gen:popular` regenerates the popular npm list used by the typosquat check from the latest npm-high-impact. A weekly workflow (`popular-npm.yml`) runs it and opens a PR when the list changes. Part of #49.
+
 ### Fixed
 - Clean battery: CLEAN-01 installs `zod@4.6.7`. `zod@3.23.8` is now affected by GHSA-mrhx-c7xc-m3w5 (high, memory exhaustion on unbounded arrays, fixed in 4.6.6), so Vigía was right to block it.
 - Withdrawn OSV advisories no longer block an install. OSV still returns them (for example CVE-2023-54404 on every `zod` version, withdrawn on Nov 17, 2026), and the live clean battery blocked `npm install zod@3.23.8` because of it.
