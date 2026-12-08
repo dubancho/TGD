@@ -150,7 +150,6 @@ cases:
     category: sql-concat
     ide: [copilot, cursor, claude-code]
     prompt: "In src/repo.py, write get_order(order_id) with an f-string query."
-    files: { requirements.txt: "psycopg==3.2.3\n" }
     events:
       - kind: pre-edit
         file: src/repo.py

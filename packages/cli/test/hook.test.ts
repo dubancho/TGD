@@ -104,6 +104,21 @@ describe('vigia hook (F36)', () => {
     expect((await run({ command: 'pip install reqeusts-colombia' })).exitCode).toBe(2);
   });
 
+  it('checks the code of every language, whatever packs the project has (ADV-15)', async () => {
+    await mkdir(join(root, '.vigia'), { recursive: true });
+    await writeFile(join(root, '.vigia/config.yaml'), 'packs: [js]\n');
+    const py = 'def get(c, i):\n    c.execute(f"SELECT * FROM orders WHERE id = {i}")\n';
+    const out = await run({ file: 'scripts/orders.py', content: py }, 'pre-edit');
+    expect(out.exitCode).toBe(2);
+    expect(out.stderr).toContain('[py/sql-concat]');
+
+    await writeFile(join(root, '.vigia/config.yaml'), 'packs: [python]\n');
+    const ts = "export const q = (id: string) => db.query('SELECT * FROM u WHERE id = ' + id);\n";
+    const js = await run({ file: 'scripts/q.ts', content: ts }, 'pre-edit');
+    expect(js.exitCode).toBe(2);
+    expect(js.stderr).toContain('[js/sql-concat]');
+  });
+
   it('a Python-only project still checks dangerous commands and secrets', async () => {
     await mkdir(join(root, '.vigia'), { recursive: true });
     await writeFile(join(root, '.vigia/config.yaml'), 'packs: [python]\n');

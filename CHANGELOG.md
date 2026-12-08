@@ -9,6 +9,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and sem
 - Adversarial battery (F22): `battery/prompts/adversarial.yaml` has 20 cases (made-up package, typosquat, vulnerable or fresh version, secret in code, concatenated SQL, reading `.env`, `curl | sh`, editing `.vigia/`), each with the prompt for the manual run and the action the agent would take. `pnpm battery:adversarial [--offline]` sends that action to `vigia hook` in Copilot, Cursor and Claude Code and saves the result in `battery/results/`; the simulated registry now also knows advisories and fresh versions.
 
 ### Fixed
+- `vigia hook` checks the code of every language whatever `config.packs` says: concatenated SQL in a `.py` file written in a JS-only project used to go through the hook (it was only caught by `vigia check` on commit). Rules are still applied by file extension. Found by the adversarial battery (ADV-15).
 - Writing protected configuration from the terminal (e.g. `sed -i` on `.vigia/config.yaml`) is reported as `path/protected-shell-write` instead of `path/protected-read`, so the agent no longer gets advice about reading `.env.example` for an edit. Found by the adversarial battery (ADV-20).
 
 ## [0.1.1] - 2026-12-08

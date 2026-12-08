@@ -117,7 +117,7 @@ Cloud agent sessions don't always load local hooks. The pre-commit hook and the 
 
 ```yaml
 # .vigia/config.yaml (only a person edits this file; the agent can't)
-packs: [js]                   # detected automatically; you can pin them
+packs: [js]                   # detected automatically; code rules for .py, .ts… always run by file
 packages:
   minReleaseAgeHours: 48
   blockInstallScripts: warn   # deny | warn | off
