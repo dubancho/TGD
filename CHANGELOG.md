@@ -4,6 +4,14 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and sem
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-08
+
+First release published through npm trusted publishing. Same code as 0.1.0.
+
+## [0.1.0] - 2026-12-08
+
+First public release on npm as `@vigia-tgd/cli`.
+
 ### Changed
 - English is now the project's language: code comments, agent messages, CLI output, templates, tests and docs. The Spanish README stays as `README.es.md`. Docs were renamed: `docs/guia-tgd.md` → `docs/tgd-guide.md`, `docs/ejemplos/login-con-correo/` → `docs/examples/email-login/`, `docs/adr/0001-opengrep-o-ast.md` → `docs/adr/0001-opengrep-or-ast.md`.
 - The IDE instructions template is now `packages/templates/ide/instructions.md`. `vigia check --install-hook` still recognizes the pre-commit hook written by earlier versions.
