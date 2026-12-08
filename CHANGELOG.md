@@ -4,12 +4,21 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and sem
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-08
+
+First release published through npm trusted publishing. Same code as 0.1.0.
+
+## [0.1.0] - 2026-12-08
+
+First public release on npm as `@vigia-tgd/cli`.
+
 ### Changed
 - English is now the project's language: code comments, agent messages, CLI output, templates, tests and docs. The Spanish README stays as `README.es.md`. Docs were renamed: `docs/guia-tgd.md` → `docs/tgd-guide.md`, `docs/ejemplos/login-con-correo/` → `docs/examples/email-login/`, `docs/adr/0001-opengrep-o-ast.md` → `docs/adr/0001-opengrep-or-ast.md`.
 - The IDE instructions template is now `packages/templates/ide/instructions.md`. `vigia check --install-hook` still recognizes the pre-commit hook written by earlier versions.
 - `battery/demo-names.json` uses the keys `missing` and `vulnerable`.
 
 ### Security
+- Releases publish to npm through trusted publishing (OIDC). The workflow no longer reads an npm token.
 - Audit of hook bypasses (Dec 7): 27 of the 30 ways around the policy that worked on main were closed; the other 3 are known limits or were correct. Details in `SECURITY.md`.
 - Protected paths are also compared by their real path: a symbolic link to `.env` or `.vigia/` no longer gets around them.
 - Writing, moving or deleting protected configuration from the terminal (`rm`, `mv`, `sed -i`, `cp`, `git checkout`, inline code) is blocked with `path/protected-shell-write`.
