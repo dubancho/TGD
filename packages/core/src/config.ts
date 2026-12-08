@@ -4,7 +4,7 @@ import type { VigiaConfig } from '@vigia/contracts';
 export const DEFAULT_CONFIG: VigiaConfig = {
   packs: [],
   packages: { minReleaseAgeHours: 48, blockInstallScripts: 'warn', allow: [] },
-  rules: { disabled: [] },
+  rules: { disabled: [], maxAgeDays: 30 },
   protectedPaths: ['.env', '.env.*', '**/*.pem', '**/id_rsa*', '.vigia/**'],
   phase: { protectedDirs: ['src/'] },
   sources: { osv: true, osvCacheHours: 24 },

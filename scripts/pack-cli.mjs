@@ -61,6 +61,8 @@ const release = {
   bin: { vigia: 'dist/bin.js' },
   files: ['dist', 'tgd', 'ide'],
   engines: { node: '>=22' },
+  // Read by `vigia check` and `vigia report` to say when the shipped rules get old.
+  vigia: { rulesDate: new Date().toISOString().slice(0, 10) },
   publishConfig: { access: 'public', provenance: true },
   dependencies: {
     'oxc-parser': await versionOf('packs/js', 'oxc-parser'),
