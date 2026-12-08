@@ -8,8 +8,8 @@ export const xss: Rule = {
   severity: 'high',
   cwe: 'CWE-79',
   message:
-    'Inserta HTML con datos variables (innerHTML, document.write o dangerouslySetInnerHTML): permite XSS.',
-  fix: 'Usa textContent o JSX normal ({valor}); si de verdad necesitas HTML, sanitízalo: DOMPurify.sanitize(valor).',
+    'Inserts HTML built from variable data (innerHTML, document.write or dangerouslySetInnerHTML): it allows XSS.',
+  fix: 'Use textContent or plain JSX ({value}); if you really need HTML, sanitize it: DOMPurify.sanitize(value).',
   visitor: (ctx) => {
     const unsafe = (value: Parameters<typeof isDynamic>[0]) => {
       const v = unwrap(value);

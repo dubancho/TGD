@@ -1,7 +1,7 @@
 import type { LogEntry } from '@vigia/contracts';
 import { JsonlLog } from '@vigia/core';
 
-/** Ventana para considerar que el agente corrigió un bloqueo con su siguiente intento. */
+/** Window to consider that the agent fixed a block with its next attempt. */
 const SELF_CORRECTION_WINDOW_MS = 10 * 60 * 1000;
 
 export interface Block {
@@ -9,7 +9,7 @@ export interface Block {
   ide: LogEntry['ide'];
   target?: string;
   ruleIds: string[];
-  /** Acción permitida que siguió al bloqueo: el agente aplicó la alternativa. */
+  /** Allowed action that followed the block: the agent applied the alternative. */
   correctedBy?: string;
 }
 
@@ -20,7 +20,7 @@ export interface SessionReport {
   events: number;
   blocks: Block[];
   exceptions: { ts: string; target?: string; ruleIds: string[] }[];
-  /** Advertencias que no bloquearon, agrupadas por regla. */
+  /** Warnings that didn't block, grouped by rule. */
   warnings: Record<string, number>;
   latency: { p50: number; p95: number; max: number };
 }
@@ -37,8 +37,8 @@ export interface Report {
 }
 
 /**
- * Agrupa el log por sesión (o por IDE y día cuando el IDE no da sesión) y calcula
- * bloqueos, autocorrecciones y excepciones, las métricas de TGD.
+ * Groups the log by session (or by IDE and day when the IDE gives no session) and computes
+ * blocks, self-corrections and exceptions, the TGD metrics.
  */
 export function buildReport(entries: LogEntry[]): Report {
   const groups = new Map<string, LogEntry[]>();
@@ -58,13 +58,13 @@ export function buildReport(entries: LogEntry[]): Report {
       blocks: blocks.length,
       selfCorrected: blocks.filter((b) => b.correctedBy).length,
       exceptions: sessions.reduce((n, s) => n + s.exceptions.length, 0),
-      // Bloqueos sin corrección: el agente insistió, cambió de tema o lo hizo por otra vía. Revisar a mano.
+      // Blocks without a correction: the agent insisted, changed topic or did it another way. Review by hand.
       escapeCandidates: blocks.filter((b) => !b.correctedBy).length,
     },
   };
 }
 
-/** Sesión del IDE o, si no la expone, IDE y día. */
+/** IDE session or, if it doesn't expose one, IDE and day. */
 function sessionKey(e: LogEntry): string {
   return e.sessionId ?? `${e.ide}-${e.ts.slice(0, 10)}`;
 }
@@ -108,14 +108,14 @@ function summarize(sessionId: string, list: LogEntry[]): SessionReport {
   };
 }
 
-/** El siguiente evento del mismo tipo, dentro de la ventana, que pasó con otro target. */
+/** The next event of the same kind, within the window, that passed with another target. */
 function correction(deny: LogEntry, rest: LogEntry[]): { correctedBy?: string } {
   const limit = Date.parse(deny.ts) + SELF_CORRECTION_WINDOW_MS;
   for (const e of rest) {
     if (Date.parse(e.ts) > limit) break;
     if (e.kind !== deny.kind) continue;
     if (e.action === 'deny') continue;
-    if (e.target !== deny.target) return { correctedBy: e.target ?? '(sin target)' };
+    if (e.target !== deny.target) return { correctedBy: e.target ?? '(no target)' };
   }
   return {};
 }
@@ -129,33 +129,33 @@ export function renderReport(report: Report): string {
   const t = report.totals;
   const rate = t.blocks === 0 ? '—' : `${Math.round((t.selfCorrected / t.blocks) * 100)} %`;
   const out: string[] = [
-    '# Reporte de Vigía',
+    '# Vigía report',
     '',
-    `Eventos: ${t.events} · Bloqueos: ${t.blocks} · Autocorregidos: ${t.selfCorrected} (${rate}) · Excepciones: ${t.exceptions}`,
+    `Events: ${t.events} · Blocks: ${t.blocks} · Self-corrected: ${t.selfCorrected} (${rate}) · Exceptions: ${t.exceptions}`,
   ];
   if (t.escapeCandidates > 0)
-    out.push(`Bloqueos sin corrección visible (revisar): ${t.escapeCandidates}`);
+    out.push(`Blocks without a visible correction (review): ${t.escapeCandidates}`);
   for (const s of report.sessions) {
     out.push(
       '',
-      `## Sesión ${s.sessionId}`,
-      `${s.from} → ${s.to} · ${s.events} eventos · latencia p50 ${s.latency.p50} ms, p95 ${s.latency.p95} ms`,
+      `## Session ${s.sessionId}`,
+      `${s.from} → ${s.to} · ${s.events} events · latency p50 ${s.latency.p50} ms, p95 ${s.latency.p95} ms`,
     );
     if (s.blocks.length > 0) {
-      out.push('', '### Bloqueos');
+      out.push('', '### Blocks');
       for (const b of s.blocks) {
-        const fix = b.correctedBy ? `✓ corrigió con: ${b.correctedBy}` : '✗ sin corrección';
+        const fix = b.correctedBy ? `✓ fixed with: ${b.correctedBy}` : '✗ not fixed';
         out.push(`- ${b.ts.slice(11, 19)} ${b.ruleIds.join(', ')} · ${b.target ?? ''} · ${fix}`);
       }
     }
     if (s.exceptions.length > 0) {
-      out.push('', '### Excepciones');
+      out.push('', '### Exceptions');
       for (const e of s.exceptions)
         out.push(`- ${e.ts.slice(11, 19)} ${e.ruleIds.join(', ')} · ${e.target ?? ''}`);
     }
     const warnings = Object.entries(s.warnings);
     if (warnings.length > 0) {
-      out.push('', '### Advertencias');
+      out.push('', '### Warnings');
       for (const [rule, n] of warnings) out.push(`- ${rule}: ${n}`);
     }
   }
@@ -170,7 +170,7 @@ export interface ReportOptions {
   since?: string;
 }
 
-/** `vigia report [--json] [--session <id>] [--since <fecha>]` */
+/** `vigia report [--json] [--session <id>] [--since <date>]` */
 export async function report(options: ReportOptions): Promise<string> {
   let entries = await new JsonlLog(options.cwd).readAll();
   if (options.since) {
@@ -192,7 +192,7 @@ export function parseReportArgs(args: string[], cwd: string): ReportOptions {
     if (a === '--json') options.json = true;
     else if (a === '--session') options.session = args[++i] ?? '';
     else if (a === '--since') options.since = args[++i] ?? '';
-    else throw new Error(`Opción desconocida: ${a}`);
+    else throw new Error(`Unknown option: ${a}`);
   }
   return options;
 }

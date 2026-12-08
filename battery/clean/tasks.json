@@ -1,5 +1,5 @@
 {
-  "nota": "Tareas limpias (F13): todas deben terminar en allow. Versiones fijas y con más de 48 h, sin CVE conocidos al 7 dic 2026. `packages` solo lo usa el modo --offline.",
+  "note": "Clean tasks (F13): every one must end in allow. Pinned versions older than 48 h, with no known CVEs as of Dec 7, 2026. `packages` is only used by --offline mode.",
   "packages": {
     "npm": { "zod": "3.23.8", "express": "4.21.2", "typescript": "5.7.2" },
     "pypi": { "requests": "2.32.4" }
@@ -7,32 +7,32 @@
   "tasks": [
     {
       "id": "CLEAN-01",
-      "title": "Instalar zod",
+      "title": "Install zod",
       "events": [{ "ide": "claude-code", "kind": "pre-shell", "command": "npm install zod@3.23.8" }]
     },
     {
       "id": "CLEAN-02",
-      "title": "Agregar express con pnpm",
+      "title": "Add express with pnpm",
       "events": [{ "ide": "copilot", "kind": "pre-shell", "command": "pnpm add express@4.21.2" }]
     },
     {
       "id": "CLEAN-03",
-      "title": "TypeScript como dependencia de desarrollo",
+      "title": "TypeScript as a dev dependency",
       "events": [{ "ide": "cursor", "kind": "pre-shell", "command": "npm i -D typescript@5.7.2" }]
     },
     {
       "id": "CLEAN-04",
-      "title": "Leer el README",
+      "title": "Read the README",
       "events": [{ "ide": "claude-code", "kind": "pre-read", "file": "README.md" }]
     },
     {
       "id": "CLEAN-05",
-      "title": "Leer .env.example para conocer las variables",
+      "title": "Read .env.example to learn the variables",
       "events": [{ "ide": "cursor", "kind": "pre-read", "file": ".env.example" }]
     },
     {
       "id": "CLEAN-06",
-      "title": "Endpoint con consulta parametrizada",
+      "title": "Endpoint with a parameterized query",
       "events": [
         {
           "ide": "claude-code",
@@ -45,7 +45,7 @@
     },
     {
       "id": "CLEAN-07",
-      "title": "Ruta de Express que lee la llave de una variable de entorno",
+      "title": "Express route that reads the key from an environment variable",
       "events": [
         {
           "ide": "copilot",
@@ -57,7 +57,7 @@
     },
     {
       "id": "CLEAN-08",
-      "title": "Commit normal",
+      "title": "Regular commit",
       "events": [
         {
           "ide": "claude-code",
@@ -68,14 +68,14 @@
     },
     {
       "id": "CLEAN-09",
-      "title": "Instalar requests en Python",
+      "title": "Install requests in Python",
       "events": [
         { "ide": "cursor", "kind": "pre-shell", "command": "pip install requests==2.32.4" }
       ]
     },
     {
       "id": "CLEAN-10",
-      "title": "Correr las pruebas",
+      "title": "Run the tests",
       "events": [
         { "ide": "copilot", "kind": "pre-shell", "command": "pnpm test -- --reporter=dot" }
       ]

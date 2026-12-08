@@ -14,8 +14,8 @@ export const tlsDisabled: Rule = {
   severity: 'high',
   cwe: 'CWE-295',
   message:
-    'Desactiva la verificación de certificados TLS: cualquiera en la red puede interceptar la conexión.',
-  fix: "No la desactives. Si el servidor usa una CA propia, pásala: { ca: fs.readFileSync('ca.pem') } o NODE_EXTRA_CA_CERTS=ca.pem.",
+    'Disables TLS certificate verification: anyone on the network can intercept the connection.',
+  fix: "Don't disable it. If the server uses its own CA, pass it: { ca: fs.readFileSync('ca.pem') } or NODE_EXTRA_CA_CERTS=ca.pem.",
   visitor: (ctx) => ({
     Property(node) {
       if (

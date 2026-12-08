@@ -9,11 +9,11 @@ export const RULE = {
   ruleId: 'py/sql-concat',
   severity: 'high',
   cwe: 'CWE-89',
-  message: 'La consulta SQL se arma con f-string, % , + o .format: permite inyección SQL.',
-  fix: "Usa parámetros: cursor.execute('SELECT * FROM users WHERE id = %s', (user_id,)) (? en sqlite3).",
+  message: 'The SQL query is built with an f-string, %, + or .format: it allows SQL injection.',
+  fix: "Use parameters: cursor.execute('SELECT * FROM users WHERE id = %s', (user_id,)) (? in sqlite3).",
 } as const satisfies Omit<Finding, 'location'>;
 
-/** Texto literal sin interpolación: `"…"`, `'…'`, `"""…"""`, o una f-string sin `{}`. */
+/** Literal text without interpolation: `"…"`, `'…'`, `"""…"""`, or an f-string without `{}`. */
 function isPlainString(node: Node | null): boolean {
   if (!node) return false;
   if (node.type === 'string') return !node.namedChildren.some((c) => c?.type === 'interpolation');
@@ -22,14 +22,14 @@ function isPlainString(node: Node | null): boolean {
   return false;
 }
 
-/** Partes de texto literal de la expresión, para saber si es SQL. */
+/** Literal text parts of the expression, to tell whether it's SQL. */
 function stringText(node: Node | null): string {
   if (!node) return '';
   if (node.type === 'string' || node.type === 'concatenated_string') return node.text;
   return node.namedChildren.map((c) => stringText(c)).join(' ');
 }
 
-/** f-string con `{}`, `"…" % x`, `"…" + x` o `"…".format(…)`. */
+/** An f-string with `{}`, `"…" % x`, `"…" + x` or `"…".format(…)`. */
 function isBuiltString(node: Node | null): boolean {
   if (!node) return false;
   if (node.type === 'parenthesized_expression') return isBuiltString(node.namedChildren[0] ?? null);
@@ -58,7 +58,7 @@ function isBuiltString(node: Node | null): boolean {
   return false;
 }
 
-/** `static`: texto SQL fijo. `built`: SQL armado con valores. */
+/** `static`: fixed SQL text. `built`: SQL built with values. */
 type Sql = 'static' | 'built' | undefined;
 
 function classify(node: Node | null, vars: Map<string, Sql>): Sql {
@@ -90,7 +90,7 @@ function set(vars: Map<string, Sql>, name: string, kind: Sql): void {
   else vars.delete(name);
 }
 
-/** Sigue las variables en orden de lectura; cada función parte de una copia de las de fuera. */
+/** Follows variables in reading order; each function starts from a copy of the outer ones. */
 function visit(node: Node, vars: Map<string, Sql>, lines: number[]): void {
   const scope = node.type === 'function_definition' ? new Map(vars) : vars;
   if (node.type === 'function_definition')
@@ -115,14 +115,14 @@ function check(call: Node, vars: Map<string, Sql>, lines: number[]): void {
   const fn = call.childForFieldName('function');
   const method = fn?.type === 'attribute' ? fn.childForFieldName('attribute')?.text : undefined;
   if (!method || !METHODS.has(method)) return;
-  // Primer argumento real: un comentario dentro de los paréntesis también es un hijo con nombre.
+  // First real argument: a comment inside the parentheses is also a named child.
   const first =
     call.childForFieldName('arguments')?.namedChildren.find((c) => c?.type !== 'comment') ?? null;
   if (first?.type === 'keyword_argument') return;
   if (classify(first, vars) === 'built') lines.push(call.startPosition.row + 1);
 }
 
-/** `cursor.execute(<sql armado>)` y equivalentes. Devuelve la línea (1-based) de cada llamada. */
+/** `cursor.execute(<built sql>)` and equivalents. Returns the line (1-based) of each call. */
 export function findSqlConcat(root: Node): number[] {
   const lines: number[] = [];
   visit(root, new Map(), lines);

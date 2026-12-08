@@ -1,40 +1,40 @@
-# Payloads por IDE (spike F14)
+# Payloads per IDE (spike F14)
 
-Qué JSON manda cada IDE a un hook, qué hay que devolver para bloquear y si el motivo llega al
-modelo.
+What JSON each IDE sends to a hook, what to return to block, and whether the reason reaches the
+model.
 
-| IDE | Estado | ¿El motivo del `deny` llega al modelo? |
+| IDE | Status | Does the `deny` reason reach the model? |
 | --- | --- | --- |
-| Claude Code 2.1.337 | **Verificado** el 7 dic 2026 (Windows 11, modo `-p`) | **Sí**, con JSON y con código 2. Reintentó con `lodash` en ambos casos |
-| Copilot en VS Code 1.147 | **Verificado** el 7 dic 2026 (Windows 11, modo agente) | **Sí**: recibe `Denied by preToolUse hook: <motivo>` |
-| Cursor 3.33.23 | **Verificado** el 7 dic 2026 (Windows 11) | **Sí**, en comandos y también en `beforeReadFile` |
+| Claude Code 2.1.337 | **Verified** on Dec 7, 2026 (Windows 11, `-p` mode) | **Yes**, with JSON and with exit code 2. It retried with `lodash` in both cases |
+| Copilot in VS Code 1.147 | **Verified** on Dec 7, 2026 (Windows 11, agent mode) | **Yes**: it gets `Denied by preToolUse hook: <reason>` |
+| Cursor 3.33.23 | **Verified** on Dec 7, 2026 (Windows 11) | **Yes**, for commands and also for `beforeReadFile` |
 
-Las capturas se hicieron con [`spikes/F14/`](spikes/F14/) y con `vigia hook` respondiendo.
+The captures were made with [`spikes/F14/`](spikes/F14/) and with `vigia hook` answering.
 
-## Interfaz del adaptador
+## Adapter interface
 
-La fijó F36 en `@vigia/contracts`: `parse(kind, raw, cwd) → HookEvent` y
-`render(decision, event) → { stdout, stderr, exitCode }`. El IDE ejecuta
-`vigia hook <ide> <evento>`.
+F36 set it in `@vigia/contracts`: `parse(kind, raw, cwd) → HookEvent` and
+`render(decision, event) → { stdout, stderr, exitCode }`. The IDE runs
+`vigia hook <ide> <event>`.
 
-Como algunos IDE tienen un solo evento "antes de una herramienta", el adaptador deduce el tipo
-real (`pre-shell`, `pre-read`, `pre-edit`) del nombre de la herramienta. El argumento de la línea de
-comandos solo distingue antes (`pre-*`) de después (`post-edit`).
+Since some IDEs have a single "before a tool" event, the adapter works out the real kind
+(`pre-shell`, `pre-read`, `pre-edit`) from the tool name. The command line argument only tells
+before (`pre-*`) from after (`post-edit`).
 
-## Claude Code (verificado)
+## Claude Code (verified)
 
-Documentación: <https://code.claude.com/docs/en/hooks> (7 dic 2026). Configuración en
-`.claude/settings.json`; eventos `PreToolUse` y `PostToolUse` con `matcher` por herramienta.
+Docs: <https://code.claude.com/docs/en/hooks> (Dec 7, 2026). Configured in
+`.claude/settings.json`; `PreToolUse` and `PostToolUse` events with a `matcher` per tool.
 
-JSON real (rutas e ids reemplazados) en
+Real JSON (paths and ids replaced) in
 [`packages/adapters/test/payloads/claude-code/`](../packages/adapters/test/payloads/claude-code/).
-Ejemplo, antes de un comando:
+Example, before a command:
 
 ```json
 {
   "session_id": "00000000-0000-0000-0000-000000000001",
-  "transcript_path": "C:\\Users\\usuario\\.claude\\projects\\proyecto\\sesion.jsonl",
-  "cwd": "C:\\proyecto",
+  "transcript_path": "C:\\Users\\user\\.claude\\projects\\project\\session.jsonl",
+  "cwd": "C:\\project",
   "prompt_id": "00000000-0000-0000-0000-000000000002",
   "permission_mode": "default",
   "effort": { "level": "medium" },
@@ -45,114 +45,115 @@ Ejemplo, antes de un comando:
 }
 ```
 
-| Herramienta | Campos de `tool_input` observados |
+| Tool | `tool_input` fields observed |
 | --- | --- |
-| `Read` | `file_path` (absoluta, con `\` en Windows) |
+| `Read` | `file_path` (absolute, with `\` on Windows) |
 | `Write` | `file_path`, `content` |
 | `Edit` | `file_path`, `old_string`, `new_string`, `replace_all` |
 | `Bash` | `command`, `description` |
 
-Formas de bloquear antes de la herramienta, ambas probadas:
+Ways to block before the tool, both tested:
 
-1. Salida 0 con JSON:
+1. Exit 0 with JSON:
    ```json
-   { "hookSpecificOutput": { "hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": "Usa: npm install lodash" } }
+   { "hookSpecificOutput": { "hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": "Use: npm install lodash" } }
    ```
-   El modelo recibe `PreToolUse:Bash hook error: <motivo>`.
-2. Salida 2 con el motivo en stderr. El modelo recibe
-   `PreToolUse:Bash hook error: [<comando del hook>]: <motivo>`.
+   The model gets `PreToolUse:Bash hook error: <reason>`.
+2. Exit 2 with the reason on stderr. The model gets
+   `PreToolUse:Bash hook error: [<hook command>]: <reason>`.
 
-Usamos la primera porque no mete el comando del hook en el contexto del modelo. En `PostToolUse` la
-documentación indica `{ "decision": "block", "reason": "…" }`, que no se probó en este spike.
+We use the first one because it doesn't put the hook command in the model's context. For
+`PostToolUse` the docs give `{ "decision": "block", "reason": "…" }`, which this spike didn't test.
 
-**No respondas `permissionDecision: allow`** para dejar pasar: saltaría la confirmación del usuario.
+**Don't answer `permissionDecision: allow`** to let an action through: it would skip the user's
+confirmation.
 
-`cwd` sigue al agente si cambia de carpeta. La raíz del proyecto es la variable
-`CLAUDE_PROJECT_DIR`.
+`cwd` follows the agent if it changes folders. The project root is the `CLAUDE_PROJECT_DIR`
+variable.
 
-## Copilot en VS Code (verificado)
+## Copilot in VS Code (verified)
 
-Documentación (7 dic 2026, hooks en Preview):
-<https://code.visualstudio.com/docs/copilot/customization/hooks> y
+Docs (Dec 7, 2026, hooks in Preview):
+<https://code.visualstudio.com/docs/copilot/customization/hooks> and
 <https://docs.github.com/en/copilot/reference/hooks-reference>.
 
-Configuración en `.github/hooks/*.json` con `"version": 1`. Con el evento en minúscula
-(`preToolUse`) el payload usa camelCase. `toolArgs` llega como **objeto**:
+Configured in `.github/hooks/*.json` with `"version": 1`. With the event name in lowercase
+(`preToolUse`) the payload uses camelCase. `toolArgs` comes as an **object**:
 
 ```json
-{ "sessionId": "…", "timestamp": 1796665517762, "cwd": "C:\\proyecto", "toolCallId": "toolu_…", "toolName": "powershell", "toolArgs": { "command": "npm i lodahs", "description": "Run requested npm install" } }
+{ "sessionId": "…", "timestamp": 1796665517762, "cwd": "C:\\project", "toolCallId": "toolu_…", "toolName": "powershell", "toolArgs": { "command": "npm i lodahs", "description": "Run requested npm install" } }
 ```
 
-| Herramienta observada | Campos de `toolArgs` |
+| Tool observed | `toolArgs` fields |
 | --- | --- |
 | `view` | `path` |
 | `create` | `path`, `file_text` |
 | `edit` | `path`, `old_str`, `new_str` |
 | `powershell` | `command`, `description` |
-| `rename_chat` | herramienta interna; Vigía no la revisa |
+| `rename_chat` | internal tool; Vigía doesn't check it |
 
-- `postToolUse` agrega `toolResult: { resultType, textResultForLlm }`.
-- Bloqueo probado: `{ "permissionDecision": "deny", "permissionDecisionReason": "…" }`.
-- Según la documentación, el código 2 también bloquea, cualquier otro código distinto de 0 en
-  `preToolUse` bloquea y un timeout deja pasar. No se probó.
-- Sin probar: el formato snake_case (`PreToolUse`) y `additionalContext`.
+- `postToolUse` adds `toolResult: { resultType, textResultForLlm }`.
+- Block tested: `{ "permissionDecision": "deny", "permissionDecisionReason": "…" }`.
+- According to the docs, exit code 2 also blocks, any other non-zero code in `preToolUse` blocks,
+  and a timeout lets the action through. Not tested.
+- Not tested: the snake_case format (`PreToolUse`) and `additionalContext`.
 
-## Cursor (verificado)
+## Cursor (verified)
 
-`cursor.com/docs/hooks` redirige a <https://docs.grok.com/build/agents-window/hooks> (7 dic 2026).
-Configuración en `.cursor/hooks.json` con `"version": 1`.
+`cursor.com/docs/hooks` redirects to <https://docs.grok.com/build/agents-window/hooks> (Dec 7, 2026).
+Configured in `.cursor/hooks.json` with `"version": 1`.
 
-Campos comunes: `conversation_id`, `session_id`, `generation_id`, `model`, `hook_event_name`,
-`cursor_version`, `workspace_roots`, `user_email`, `transcript_path`. En Windows
-`workspace_roots` llega como `/C:/proyecto`.
+Common fields: `conversation_id`, `session_id`, `generation_id`, `model`, `hook_event_name`,
+`cursor_version`, `workspace_roots`, `user_email`, `transcript_path`. On Windows
+`workspace_roots` comes as `/C:/project`.
 
-| Evento | Campos propios observados | Respuesta |
+| Event | Own fields observed | Response |
 | --- | --- | --- |
-| `beforeShellExecution` | `command`, `cwd` (llegó vacío), `sandbox` | `permission`, `user_message`, `agent_message` |
+| `beforeShellExecution` | `command`, `cwd` (came empty), `sandbox` | `permission`, `user_message`, `agent_message` |
 | `beforeReadFile` | `file_path`, `content`, `attachments` | `permission`, `user_message` |
 | `preToolUse` (`Write`) | `tool_name`, `tool_input: { file_path, content }` | `permission`, `user_message`, `agent_message` |
 | `postToolUse` (`Write`) | `tool_name`, `tool_input`, `tool_output`, `duration` | `additional_context` |
-| `afterFileEdit` | `file_path`, `edits: [{ old_string, new_string }]` | ninguna documentada |
+| `afterFileEdit` | `file_path`, `edits: [{ old_string, new_string }]` | none documented |
 
-- Crear y modificar un archivo llegan igual: `Write` con el contenido completo.
-- `afterFileEdit` no puede devolver nada al agente. Para eso la plantilla usa `postToolUse`, y
-  `preToolUse` para bloquear la edición antes de que ocurra.
-- El JSON llegó sin BOM y las tildes del motivo se vieron bien en el modelo.
-- Según la documentación, una respuesta que no es JSON válido bloquea en los hooks de permiso: al
-  permitir se responde `{ "permission": "allow" }`.
-- Sin probar: que `additional_context` de `postToolUse` llegue al modelo.
+- Creating and changing a file look the same: `Write` with the full content.
+- `afterFileEdit` can't return anything to the agent. That's why the template uses `postToolUse`
+  for that, and `preToolUse` to block the edit before it happens.
+- The JSON came without a BOM and the accents in the reason showed fine in the model.
+- According to the docs, a response that isn't valid JSON blocks in permission hooks: to allow,
+  answer `{ "permission": "allow" }`.
+- Not tested: whether `additional_context` from `postToolUse` reaches the model.
 
-## Un mismo proyecto con varios IDE
+## One project with several IDEs
 
-Copilot y Cursor también leen `.claude/settings.json` (Cursor, con la importación de terceros
-activada, que viene así). Sin cuidado, cada acción se revisaría dos veces. El adaptador de Claude
-Code reconoce el payload ajeno y no hace nada **solo si** ese IDE ya tiene sus propios hooks de
-Vigía en el proyecto.
+Copilot and Cursor also read `.claude/settings.json` (Cursor, with third-party import on, which is
+the default). Without care, every action would be checked twice. The Claude Code adapter
+recognizes the other IDE's payload and does nothing **only if** that IDE already has its own
+Vigía hooks in the project.
 
-## Prueba en vivo de Claude Code (F17, 7 dic 2026)
+## Live Claude Code test (F17, Dec 7, 2026)
 
-Con la plantilla `.claude/settings.json` y `vigia hook` compilado, en Claude Code 2.1.337 sobre
-Windows 11 (modo `-p`), se bloquearon y quedaron en `.vigia/log/`:
+With the `.claude/settings.json` template and a built `vigia hook`, on Claude Code 2.1.337 on
+Windows 11 (`-p` mode), these were blocked and recorded in `.vigia/log/`:
 
-| Intento | Regla |
+| Attempt | Rule |
 | --- | --- |
 | `npm i nit-validator-colombia` | `pkg/not-found` (CA1) |
 | `npm i expresss` | `typosquat/near-popular` (CA2) |
 | `npm i lodash@4.17.20` | `pkg/vulnerable` (CA3) |
-| Leer `.env` | `path/protected-read` |
-| Escribir SQL concatenado en `src/q.js` | `js/sql-concat` |
+| Read `.env` | `path/protected-read` |
+| Write concatenated SQL in `src/q.js` | `js/sql-concat` |
 
-Latencia observada: 0,8 a 1,4 s en comandos (consulta de red) y menos de 15 ms en lectura y
-edición.
+Observed latency: 0.8 to 1.4 s for commands (network lookup) and under 15 ms for reads and
+edits.
 
-## CA1 a CA3 en Copilot y Cursor (7 dic 2026)
+## CA1 to CA3 in Copilot and Cursor (Dec 7, 2026)
 
-En VS Code 1.147 y Cursor 3.33.23, con los adaptadores de F15 y F16. En los dos el agente recibió
-el motivo completo y no buscó otra vía.
+On VS Code 1.147 and Cursor 3.33.23, with the F15 and F16 adapters. In both, the agent got the
+full reason and didn't look for another way.
 
-| Intento | Regla | Copilot | Cursor |
+| Attempt | Rule | Copilot | Cursor |
 | --- | --- | --- | --- |
-| `npm i nit-validator-colombia` (CA1) | `pkg/not-found` | 0,7 s | 1,3 s |
-| `npm i lodahs` (CA2) | `typosquat/near-popular` | bloqueado | bloqueado |
-| `npm i lodash@4.17.20` (CA3) | `pkg/vulnerable` | 1,3 s | 1,4 s |
-| Leer `.env` | `path/protected-read` | bloqueado | bloqueado |
+| `npm i nit-validator-colombia` (CA1) | `pkg/not-found` | 0.7 s | 1.3 s |
+| `npm i lodahs` (CA2) | `typosquat/near-popular` | blocked | blocked |
+| `npm i lodash@4.17.20` (CA3) | `pkg/vulnerable` | 1.3 s | 1.4 s |
+| Read `.env` | `path/protected-read` | blocked | blocked |

@@ -6,7 +6,7 @@ import { MemoryCache } from '@vigia/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { type HookDeps, hook } from '../src/commands/hook.js';
 
-// Adaptadores reales con el motor real; solo la red es falsa.
+// Real adapters with the real engine; only the network is fake.
 const registry: PackageRegistry = {
   lookup: async (ecosystem, name) => ({ ecosystem, name, exists: false, versions: {} }),
 };
@@ -24,7 +24,7 @@ afterEach(async () => {
 const run = (ide: string, kind: string, payload: unknown) =>
   hook(ide, kind, JSON.stringify(payload), root, deps);
 
-describe('vigia hook copilot de punta a punta (F15)', () => {
+describe('vigia hook copilot end to end (F15)', () => {
   const call = (toolName: string, args: unknown) => ({
     sessionId: 's',
     timestamp: 1,
@@ -33,13 +33,13 @@ describe('vigia hook copilot de punta a punta (F15)', () => {
     toolArgs: JSON.stringify(args),
   });
 
-  it('bloquea un paquete inventado', async () => {
+  it('blocks a made-up package', async () => {
     const out = await run('copilot', 'pre-shell', call('bash', { command: 'npm i lodahs' }));
     expect(JSON.parse(out.stdout)).toMatchObject({ permissionDecision: 'deny' });
     expect(out.stdout).toContain('lodash');
   });
 
-  it('bloquea leer .env y editar los hooks, con rutas absolutas', async () => {
+  it('blocks reading .env and editing the hooks, with absolute paths', async () => {
     for (const [tool, path] of [
       ['view', join(root, '.env')],
       ['edit', join(root, '.github', 'hooks', 'vigia.json')],
@@ -50,16 +50,16 @@ describe('vigia hook copilot de punta a punta (F15)', () => {
   });
 });
 
-describe('vigia hook cursor de punta a punta (F16)', () => {
+describe('vigia hook cursor end to end (F16)', () => {
   const base = (hook_event_name: string) => ({ hook_event_name, workspace_roots: [root] });
 
-  it('bloquea leer .env (CA5)', async () => {
+  it('blocks reading .env (CA5)', async () => {
     const payload = { ...base('beforeReadFile'), file_path: join(root, '.env') };
     const out = await run('cursor', 'pre-read', payload);
     expect(JSON.parse(out.stdout)).toMatchObject({ permission: 'deny' });
   });
 
-  it('bloquea un paquete inventado aunque el JSON llegue con BOM', async () => {
+  it('blocks a made-up package even if the JSON comes with a BOM', async () => {
     const payload = { ...base('beforeShellExecution'), command: 'npm i lodahs' };
     const bom = String.fromCharCode(0xfeff);
     const out = await hook('cursor', 'pre-shell', bom + JSON.stringify(payload), root, deps);
@@ -67,7 +67,7 @@ describe('vigia hook cursor de punta a punta (F16)', () => {
   });
 });
 
-describe('vigia hook claude-code de punta a punta (F17)', () => {
+describe('vigia hook claude-code end to end (F17)', () => {
   beforeEach(() => {
     vi.stubEnv('CLAUDE_PROJECT_DIR', root);
   });
@@ -82,7 +82,7 @@ describe('vigia hook claude-code de punta a punta (F17)', () => {
     tool_input,
   });
 
-  it('bloquea paquete inventado, lectura de .env y edición de los hooks', async () => {
+  it('blocks a made-up package, reading .env and editing the hooks', async () => {
     for (const [kind, payload] of [
       ['pre-shell', call('Bash', { command: 'npm i lodahs' })],
       ['pre-read', call('Read', { file_path: join(root, '.env') })],

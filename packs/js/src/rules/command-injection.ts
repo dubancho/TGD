@@ -1,7 +1,7 @@
 import { isDynamic, type Rule, resolveCallee, stringParts } from './ast.js';
 
 const EXEC = new Set(['exec', 'execSync']);
-/** `curl … | sh` dentro del comando: lo reporta js/remote-code. */
+/** `curl … | sh` inside the command: js/remote-code reports it. */
 export const REMOTE_SHELL = /\b(?:curl|wget)\b[^|]*\|\s*(?:sudo\s+)?(?:ba|z|da|k)?sh\b/;
 
 export const commandInjection: Rule = {
@@ -9,8 +9,8 @@ export const commandInjection: Rule = {
   severity: 'critical',
   cwe: 'CWE-78',
   message:
-    'child_process.exec recibe un comando armado con datos variables: permite inyección de comandos.',
-  fix: "Usa execFile o spawn con los argumentos en un arreglo, sin shell: execFile('git', ['log', rama]).",
+    'child_process.exec receives a command built from variable data: it allows command injection.',
+  fix: "Use execFile or spawn with the arguments in an array, without a shell: execFile('git', ['log', branch]).",
   visitor: (ctx) => ({
     CallExpression(node) {
       const target = resolveCallee(node, ctx);

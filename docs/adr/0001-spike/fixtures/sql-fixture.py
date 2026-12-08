@@ -1,4 +1,4 @@
-# POS = debe marcarse; NEG = no debe marcarse.
+# POS = must be flagged; NEG = must not be flagged.
 def cases(cur, user_id, name):
     cur.execute("SELECT * FROM users WHERE id = " + user_id)  # POS 3
     cur.execute(f"SELECT * FROM users WHERE name = '{name}'")  # POS 4

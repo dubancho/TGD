@@ -15,7 +15,7 @@ interface OsvVuln {
 
 const ECOSYSTEM: Record<Ecosystem, string> = { npm: 'npm', pypi: 'PyPI' };
 
-/** Cliente de OSV.dev (`POST /v1/query`). Sin caché propia: la pone quien lo usa vía `ctx.cache`. */
+/** OSV.dev client (`POST /v1/query`). No cache of its own: the caller adds one through `ctx.cache`. */
 export class OsvClient implements AdvisorySource {
   readonly #base: string;
   readonly #fetch: Fetch;
@@ -39,7 +39,7 @@ export class OsvClient implements AdvisorySource {
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify(body),
       });
-      if (!res.ok) throw new Error(`OSV respondió ${res.status} para ${name}@${version}`);
+      if (!res.ok) throw new Error(`OSV answered ${res.status} for ${name}@${version}`);
       const page = (await res.json()) as { vulns?: OsvVuln[]; next_page_token?: string };
       vulns.push(...(page.vulns ?? []));
       pageToken = page.next_page_token;
@@ -65,7 +65,7 @@ export function toAdvisory(v: OsvVuln, name: string, version: string): Advisory 
   };
 }
 
-/** GHSA usa LOW, MODERATE, HIGH y CRITICAL. Sin dato, `medium`: se avisa sin bloquear. */
+/** GHSA uses LOW, MODERATE, HIGH and CRITICAL. Without data, `medium`: warn without blocking. */
 function toSeverity(raw: string | undefined): Severity {
   switch (raw?.toUpperCase()) {
     case 'LOW':

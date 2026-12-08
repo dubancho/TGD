@@ -1,15 +1,15 @@
 import type { Check, Finding } from '@vigia/contracts';
 
-/** Scripts que npm, pnpm y yarn corren solos al instalar, sin que nadie los llame. */
+/** Scripts npm, pnpm and yarn run on their own at install, without anyone calling them. */
 const LIFECYCLE = /"(preinstall|install|postinstall)"\s*:\s*"((?:[^"\\]|\\.)*)"/g;
-/** Descarga, decodifica o ejecuta código en línea: el patrón de los gusanos de npm. */
+/** Downloads, decodes or runs inline code: the pattern of npm worms. */
 const DANGEROUS =
   /\b(?:curl|wget|base64|eval|bash|sh|powershell|iex)\b|https?:\/\/|node\s+-e|\|\s*\w/i;
 
 /**
- * Scripts de instalación en el `package.json` del proyecto: corren en la máquina de cada persona
- * del equipo y en CI al instalar. Si descargan o ejecutan código oculto, se bloquea; si no,
- * se avisa para que el usuario lo revise.
+ * Install scripts in the project's `package.json`: they run on every team member's machine
+ * and in CI on install. If they download or run hidden code, they're blocked; otherwise
+ * there's a warning so the user reviews them.
  */
 export const manifestCheck: Check = {
   id: 'manifest',
@@ -26,11 +26,11 @@ export const manifestCheck: Check = {
         cwe: 'CWE-506',
         ...(event.filePath ? { location: { file: event.filePath, line: 1 } } : {}),
         message: dangerous
-          ? `El script "${name}" del package.json descarga o ejecuta código al instalar: "${script}".`
-          : `El script "${name}" del package.json corre solo al instalar las dependencias: "${script}".`,
+          ? `The "${name}" script in package.json downloads or runs code on install: "${script}".`
+          : `The "${name}" script in package.json runs on its own when dependencies are installed: "${script}".`,
         fix: dangerous
-          ? 'No agregues scripts de instalación que descarguen o ejecuten código. Usa un script con nombre (p. ej. "setup") que el usuario corra a mano.'
-          : 'Confirma con el usuario que este script de instalación es necesario.',
+          ? 'Don\'t add install scripts that download or run code. Use a named script (e.g. "setup") the user runs by hand.'
+          : 'Confirm with the user that this install script is needed.',
       });
     }
     return findings;

@@ -11,7 +11,7 @@ import {
 
 const WEAK = /^(?:md5|sha1|sha-1|md4)$/i;
 const PASSWORD = /pass(?:word|wd|phrase)?|pwd|contrase/i;
-/** Paquetes que exportan una función de hash débil por defecto. */
+/** Packages whose default export is a weak hash function. */
 const WEAK_PACKAGES = new Set([
   'md5',
   'sha1',
@@ -41,9 +41,8 @@ export const weakPasswordHash: Rule = {
   id: 'js/weak-password-hash',
   severity: 'high',
   cwe: 'CWE-916',
-  message:
-    'Usa MD5 o SHA1 para una contraseña: esos hashes se rompen por fuerza bruta en segundos.',
-  fix: 'Usa un hash lento con sal: await bcrypt.hash(password, 12) o crypto.scrypt(password, salt, 64).',
+  message: 'Uses MD5 or SHA1 for a password: those hashes are brute-forced in seconds.',
+  fix: 'Use a slow, salted hash: await bcrypt.hash(password, 12) or crypto.scrypt(password, salt, 64).',
   visitor: (ctx) => {
     const weakVars = new Set<string>();
     const pw = (node: Expression | Argument | null | undefined) => {

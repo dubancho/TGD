@@ -31,12 +31,12 @@ const f = (over: Partial<Finding> = {}): Finding => ({
 });
 
 describe('formatFinding', () => {
-  it('incluye regla, motivo y acción', () => {
+  it('includes rule, reason and action', () => {
     expect(formatFinding(f())).toBe('[x/y] Motivo. → Haz Z.');
   });
 
-  it('sin fix propone una acción ejecutable', () => {
-    expect(formatFinding(f({ fix: undefined }))).toContain('pide confirmación al usuario');
+  it('without a fix it suggests an actionable step', () => {
+    expect(formatFinding(f({ fix: undefined }))).toContain('ask the user to confirm');
   });
 
   it('recorta a 400 caracteres', () => {
@@ -45,15 +45,15 @@ describe('formatFinding', () => {
 });
 
 describe('formatAgentMessage', () => {
-  it('vacío si no hay nada que decir', () => {
+  it("empty when there's nothing to say", () => {
     expect(formatAgentMessage([], [])).toBe('');
   });
 
-  it('en deny abre con la instrucción de no repetir', () => {
-    expect(decide([f()]).agentMessage.split('\n')[0]).toMatch(/bloqueó.*No la repitas/);
+  it('on deny it opens with the instruction not to repeat', () => {
+    expect(decide([f()]).agentMessage.split('\n')[0]).toMatch(/blocked.*Don't repeat it/);
   });
 
-  it('en allow con medium lista advertencias; low no llega al agente', () => {
+  it("on allow with medium it lists warnings; low doesn't reach the agent", () => {
     const d = decide([
       f({ severity: 'medium', ruleId: 'pkg/install-scripts' }),
       f({ severity: 'low', ruleId: 'engine/timeout' }),
@@ -63,18 +63,18 @@ describe('formatAgentMessage', () => {
     expect(d.agentMessage).not.toContain('engine/timeout');
   });
 
-  it('acota el total y remite al log', () => {
+  it('limits the total and points to the log', () => {
     const many = Array.from({ length: 20 }, (_, i) =>
       f({ ruleId: `r/${i}`, message: 'm'.repeat(200) }),
     );
     const text = formatAgentMessage(many, []);
     expect(text.length).toBeLessThanOrEqual(MAX_AGENT_MESSAGE + 40);
-    expect(text).toMatch(/\(\+\d+ más en \.vigia\/log\)$/);
+    expect(text).toMatch(/\(\+\d+ more in \.vigia\/log\)$/);
   });
 });
 
-/** Recorre las reglas que ya existen en core y exige el formato a cada una. */
-describe('cada regla de core produce un mensaje accionable de ≤ 400 caracteres', () => {
+/** Walks the rules that already exist in core and requires the format from each one. */
+describe('every core rule produces an actionable message of ≤ 400 characters', () => {
   const NOW = Date.parse('2026-12-09T00:00:00Z');
   const info = (over: Partial<PackageInfo>): PackageInfo => ({
     ecosystem: 'npm',
@@ -91,7 +91,7 @@ describe('cada regla de core produce un mensaje accionable de ≤ 400 caracteres
       exists: false,
       versions: {},
     },
-    fresco: info({
+    freshpkg: info({
       latest: '2.0.0',
       versions: {
         '1.0.0': {
@@ -162,12 +162,12 @@ describe('cada regla de core produce un mensaje accionable de ≤ 400 caracteres
     ide: 'cursor',
     kind: 'pre-shell',
     cwd: '/p',
-    command: 'no-existe-xyz-123 fresco nativo viejo lodahs p@9.9.9',
+    command: 'no-existe-xyz-123 freshpkg nativo viejo lodahs p@9.9.9',
     raw: {},
   };
 
   it('pkg/*, typosquat/*', async () => {
-    event.command = 'no-existe-xyz-123 fresco nativo viejo lodahs';
+    event.command = 'no-existe-xyz-123 freshpkg nativo viejo lodahs';
     const d = await new Engine(checks).evaluate(event, ctx);
     const rules = new Set(d.findings.map((x) => x.ruleId));
     expect([...rules].sort()).toEqual([
@@ -178,7 +178,9 @@ describe('cada regla de core produce un mensaje accionable de ≤ 400 caracteres
       'typosquat/near-popular',
     ]);
     for (const finding of d.findings) {
-      expect(finding.fix, finding.ruleId).toMatch(/^(Instala|Usa|Busca|Espera|Si querías|No hay)/);
+      expect(finding.fix, finding.ruleId).toMatch(
+        /^(Install|Use|Look up|Wait|If you meant|No version)/,
+      );
       expect(formatFinding(finding).length, finding.ruleId).toBeLessThanOrEqual(
         MAX_FINDING_MESSAGE,
       );

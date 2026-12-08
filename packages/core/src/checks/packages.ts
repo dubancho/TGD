@@ -15,11 +15,11 @@ import { EXACT_VERSION, latestMatureVersion, resolveVersion } from '../resolve-v
 
 export interface PackageCheckOptions {
   registry: PackageRegistry;
-  /** Fuente de vulnerabilidades (OSV). Se consulta si `config.sources.osv` está activo. */
+  /** Vulnerability source (OSV). Queried when `config.sources.osv` is on. */
   advisories?: AdvisorySource;
-  /** Parsers de los packs activos. El motor no conoce lenguajes. */
+  /** Parsers of the active packs. The engine doesn't know languages. */
   parsers: readonly InstallParser[];
-  /** Ecosistemas que atiende `registry`. */
+  /** Ecosystems `registry` serves. */
   ecosystems?: readonly Ecosystem[];
   now?: () => number;
   cacheTtlSeconds?: number;
@@ -31,8 +31,8 @@ const CWE_VULNERABLE = 'CWE-1395' as const;
 const SEVERITY_ORDER = ['low', 'medium', 'high', 'critical'] as const;
 
 /**
- * Chequeo de paquetes en el registro (F06): existencia, edad mínima y scripts de instalación.
- * Corre en `pre-shell` sobre lo que los parsers reconozcan como instalación.
+ * Package check against the registry (F06): existence, minimum age and install scripts.
+ * Runs on `pre-shell` over whatever the parsers recognize as an install.
  */
 export function packageCheck(options: PackageCheckOptions): Check {
   const ecosystems = new Set(options.ecosystems ?? ['npm']);
@@ -57,8 +57,8 @@ export function packageCheck(options: PackageCheckOptions): Check {
     const key = `osv:${ref.ecosystem}:${ref.name}@${version}`;
     const cached = await ctx.cache.get<Advisory[]>(key);
     if (cached) return cached;
-    // Margen propio menor al presupuesto del evento: si OSV tarda, el check no vence entero
-    // (lo que bloquearía por la falla cerrada del registro) sino que avisa y sigue.
+    // Own deadline, shorter than the event budget: if OSV is slow, the whole check doesn't time out
+    // (which would block through the registry's fail-closed mode); it warns and moves on.
     const deadline = Math.floor(ctx.config.timeoutMs * 0.6);
     const found = await withDeadline(
       options.advisories.query(ref.ecosystem, ref.name, version),
@@ -68,7 +68,7 @@ export function packageCheck(options: PackageCheckOptions): Check {
     return found;
   }
 
-  /** OSV en falla abierta: si no responde, se instala con advertencia. */
+  /** OSV fails open: if it doesn't answer, the install goes ahead with a warning. */
   async function vulnStep(ref: PackageRef, version: string, ctx: Context): Promise<Finding[]> {
     try {
       return vulnFindings(ref, version, await advisoriesFor(ref, version, ctx));
@@ -79,8 +79,8 @@ export function packageCheck(options: PackageCheckOptions): Check {
           ruleId: 'pkg/osv-unavailable',
           severity: 'medium',
           subject: ref.name,
-          message: `No se pudo verificar CVE de ${ref.name}@${version} (${reason}).`,
-          fix: `Cuando haya conexión, corre \`vigia check\` o revisa ${ref.name}@${version} en osv.dev.`,
+          message: `Couldn't check CVEs for ${ref.name}@${version} (${reason}).`,
+          fix: `When you're back online, run \`vigia check\` or look up ${ref.name}@${version} on osv.dev.`,
         },
       ];
     }
@@ -89,8 +89,8 @@ export function packageCheck(options: PackageCheckOptions): Check {
   return {
     id: 'pkg',
     appliesTo: ['pre-shell'],
-    // Decisión del equipo (modo mixto): si no se puede confirmar que el paquete existe, se bloquea.
-    // OSV va en falla abierta dentro de vulnStep.
+    // Team decision (mixed mode): if the package can't be confirmed to exist, block.
+    // OSV fails open inside vulnStep.
     onError: 'deny',
     async run(event, ctx) {
       if (!event.command) return [];
@@ -98,8 +98,8 @@ export function packageCheck(options: PackageCheckOptions): Check {
       const targets = refs.filter((r) => ecosystems.has(r.ecosystem));
       const results = await Promise.all(
         targets.map(async (ref) => {
-          // Con versión exacta, OSV no necesita esperar al registro: en serie los dos tiempos se
-          // suman y agotan el presupuesto. `vulnStep` nunca rechaza.
+          // With an exact version, OSV doesn't need to wait for the registry: in series both times
+          // add up and exhaust the budget. `vulnStep` never rejects.
           const exact = ref.version && EXACT_VERSION.test(ref.version) ? ref.version : undefined;
           const early = exact ? vulnStep(ref, exact, ctx) : undefined;
           const info = await lookup(ref, ctx);
@@ -125,8 +125,8 @@ function evaluate(ref: PackageRef, info: PackageInfo, ctx: Context, now: number)
         ...base,
         ruleId: 'pkg/not-found',
         severity: 'critical',
-        message: `El paquete "${ref.name}" no existe en el registro ${ref.ecosystem}. Puede ser un nombre inventado.`,
-        fix: 'Busca el nombre correcto en la documentación oficial de la librería antes de instalar.',
+        message: `The package "${ref.name}" doesn't exist in the ${ref.ecosystem} registry. It may be a made-up name.`,
+        fix: "Look up the correct name in the library's official documentation before installing.",
       },
     ];
   }
@@ -138,8 +138,8 @@ function evaluate(ref: PackageRef, info: PackageInfo, ctx: Context, now: number)
         ...base,
         ruleId: 'pkg/version-not-found',
         severity: 'high',
-        message: `La versión "${ref.version}" de ${ref.name} no existe.`,
-        fix: info.latest ? `Usa ${ref.name}@${info.latest}.` : 'Revisa las versiones publicadas.',
+        message: `Version "${ref.version}" of ${ref.name} doesn't exist.`,
+        fix: info.latest ? `Use ${ref.name}@${info.latest}.` : 'Check the published versions.',
       },
     ];
   }
@@ -153,10 +153,10 @@ function evaluate(ref: PackageRef, info: PackageInfo, ctx: Context, now: number)
       ...base,
       ruleId: 'pkg/too-new',
       severity: 'high',
-      message: `${ref.name}@${resolved.version} se publicó hace ${Math.max(0, Math.floor(ageHours))} h; el mínimo es ${minAge} h.`,
+      message: `${ref.name}@${resolved.version} was published ${Math.max(0, Math.floor(ageHours))} h ago; the minimum is ${minAge} h.`,
       fix: mature
-        ? `Instala ${ref.name}@${mature.version}, que ya cumple el periodo de espera.`
-        : `Espera ${Math.ceil(minAge - ageHours)} h o pide una excepción explícita.`,
+        ? `Install ${ref.name}@${mature.version}, which already meets the waiting period.`
+        : `Wait ${Math.ceil(minAge - ageHours)} h or ask for an explicit exception.`,
     });
   }
 
@@ -167,14 +167,14 @@ function evaluate(ref: PackageRef, info: PackageInfo, ctx: Context, now: number)
       cwe: CWE_UNTRUSTED_CODE,
       ruleId: 'pkg/install-scripts',
       severity: scripts === 'deny' ? 'high' : 'medium',
-      message: `${ref.name}@${resolved.version} ejecuta scripts al instalarse.`,
-      fix: 'Instala con --ignore-scripts si no necesitas el binario nativo, o declara la excepción con motivo.',
+      message: `${ref.name}@${resolved.version} runs scripts when installed.`,
+      fix: "Install with --ignore-scripts if you don't need the native binary, or declare the exception with a reason.",
     });
   }
   return findings;
 }
 
-/** Un solo hallazgo por paquete con la severidad más alta y la versión que corrige todo. */
+/** A single finding per package, with the highest severity and the version that fixes everything. */
 function vulnFindings(ref: PackageRef, version: string, advisories: Advisory[]): Finding[] {
   if (advisories.length === 0) return [];
   const severity = advisories
@@ -191,10 +191,10 @@ function vulnFindings(ref: PackageRef, version: string, advisories: Advisory[]):
       severity,
       cwe: CWE_VULNERABLE,
       subject: ref.name,
-      message: `${ref.name}@${version} tiene ${advisories.length} vulnerabilidad(es) conocida(s): ${ids.slice(0, 3).join(', ')}${ids.length > 3 ? '…' : ''}.`,
+      message: `${ref.name}@${version} has ${advisories.length} known vulnerabilit${advisories.length === 1 ? 'y' : 'ies'}: ${ids.slice(0, 3).join(', ')}${ids.length > 3 ? '…' : ''}.`,
       fix: fixAll
-        ? `Instala ${ref.name}@${fixAll}, que las corrige.`
-        : 'No hay versión corregida para todas; evalúa una alternativa.',
+        ? `Install ${ref.name}@${fixAll}, which fixes them.`
+        : 'No version fixes all of them; consider an alternative.',
     },
   ];
 }
@@ -202,7 +202,7 @@ function vulnFindings(ref: PackageRef, version: string, advisories: Advisory[]):
 function withDeadline<T>(promise: Promise<T>, ms: number): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => reject(new Error(`sin respuesta en ${ms} ms`)), ms);
+    timer = setTimeout(() => reject(new Error(`no answer in ${ms} ms`)), ms);
   });
   return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
 }

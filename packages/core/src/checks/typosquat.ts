@@ -3,7 +3,7 @@ import { POPULAR_NPM } from '../data/popular-npm.js';
 
 export interface TyposquatOptions {
   parsers: readonly InstallParser[];
-  /** Lista de referencia por ecosistema. Por defecto, la de npm empaquetada. */
+  /** Reference list per ecosystem. By default, the bundled npm list. */
   popular?: Partial<Record<Ecosystem, readonly string[]>>;
 }
 
@@ -13,9 +13,9 @@ export interface TyposquatMatch {
 }
 
 /**
- * Busca el paquete popular al que más se parece `name`, si no es él mismo.
- * Distancia máxima según largo: ≤4 → ninguna, 5–7 → 1, ≥8 → 2 (con la misma inicial). También detecta
- * cambios solo de separadores (`lodash.es` contra `lodash-es`) y scopes falsos (`@types-node`).
+ * Finds the popular package `name` most resembles, unless it's the same one.
+ * Maximum distance by length: ≤4 → none, 5–7 → 1, ≥8 → 2 (with the same first letter). It also detects
+ * separator-only changes (`lodash.es` vs `lodash-es`) and fake scopes (`@types-node`).
  */
 export class TyposquatIndex {
   readonly #names: ReadonlySet<string>;
@@ -46,11 +46,11 @@ export class TyposquatIndex {
     for (let len = name.length - max; len <= name.length + max; len++) {
       for (const candidate of this.#byLength.get(len) ?? []) {
         if (maxDistance(candidate) === 0) continue;
-        // Dentro de un mismo scope solo publica su dueño: `@aws-sdk/client-ses` y `client-sts` son legítimos.
+        // Within a scope only its owner publishes: `@aws-sdk/client-ses` and `client-sts` are legitimate.
         if (scope && scopeOf(candidate) === scope) continue;
         const d = osaDistance(name, candidate, max);
-        // Ante empate gana el primero de la lista, que es el más popular.
-        // A 2 letras solo cuenta si conserva la inicial: evita `pug-parser` → `svg-parser`.
+        // On a tie the first in the list wins, which is the most popular.
+        // At 2 letters it only counts if the first letter is kept: avoids `pug-parser` → `svg-parser`.
         if (d === 2 && name[0] !== candidate[0]) continue;
         if (d <= max && (!best || d < best.distance)) best = { target: candidate, distance: d };
       }
@@ -60,8 +60,8 @@ export class TyposquatIndex {
 }
 
 /**
- * Typosquat (F07): bloquea nombres a 1 o 2 letras de un paquete popular y sugiere el correcto.
- * Corre junto a `pkg` en `pre-shell`, sin red.
+ * Typosquat (F07): blocks names 1 or 2 letters away from a popular package and suggests the right one.
+ * Runs next to `pkg` on `pre-shell`, without network.
  */
 export function typosquatCheck(options: TyposquatOptions): Check {
   const lists = { npm: POPULAR_NPM, ...options.popular };
@@ -91,8 +91,8 @@ export function typosquatCheck(options: TyposquatOptions): Check {
           severity: 'high',
           cwe: 'CWE-1357',
           subject: ref.name,
-          message: `"${ref.name}" se parece a "${hit.target}", un paquete muy usado. Puede ser un error de tipeo o un paquete malicioso.`,
-          fix: `Si querías ${hit.target}, instala ${hit.target}${ref.version ? `@${ref.version}` : ''}.`,
+          message: `"${ref.name}" looks like "${hit.target}", a widely used package. It may be a typo or a malicious package.`,
+          fix: `If you meant ${hit.target}, install ${hit.target}${ref.version ? `@${ref.version}` : ''}.`,
         });
       }
       return findings;
@@ -110,12 +110,12 @@ function maxDistance(name: string): number {
   return len >= 8 ? 2 : 1;
 }
 
-/** Quita separadores y une scope con nombre: `@types/node`, `types-node` y `typesnode` coinciden. */
+/** Removes separators and joins scope and name: `@types/node`, `types-node` and `typesnode` match. */
 function normalize(name: string): string {
   return name.replace(/[@/._-]/g, '');
 }
 
-/** Distancia de Damerau-Levenshtein restringida (OSA), con corte temprano al superar `max`. */
+/** Restricted Damerau-Levenshtein distance (OSA), with early exit past `max`. */
 export function osaDistance(a: string, b: string, max = Number.POSITIVE_INFINITY): number {
   if (Math.abs(a.length - b.length) > max) return max + 1;
   const rows: number[][] = [];

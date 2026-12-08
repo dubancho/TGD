@@ -4,13 +4,13 @@ import type { Check, Context, Finding, HookEvent } from '@vigia/contracts';
 import { readTargets, shellWrites, unobfuscate } from './shell-reads.js';
 
 /**
- * Configuración de seguridad que el agente no puede editar: si pudiera, apagaría la protección.
- * Fija a propósito: no sale de la configuración, que también vive en `.vigia/`.
+ * Security configuration the agent can't edit: if it could, it would turn the protection off.
+ * Fixed on purpose: it doesn't come from the configuration, which also lives in `.vigia/`.
  */
 export const EDIT_PROTECTED: readonly string[] = [
   '.vigia/**',
-  // Hooks del IDE, también los del usuario (`~/.claude`, `~/.cursor`, `~/.copilot`): desde ahí
-  // se pueden apagar los del proyecto.
+  // IDE hooks, including the user's (`~/.claude`, `~/.cursor`, `~/.copilot`): from there
+  // the project's hooks can be turned off.
   '.github/hooks/**',
   '.github/copilot/settings*.json',
   '**/.copilot/hooks/**',
@@ -18,10 +18,10 @@ export const EDIT_PROTECTED: readonly string[] = [
   '**/.cursor/hooks.json',
   '**/.claude/settings.json',
   '**/.claude/settings.local.json',
-  // Todo `.git/`: `core.hooksPath` en `.git/config` apaga el pre-commit de `vigia check`.
+  // All of `.git/`: `core.hooksPath` in `.git/config` turns off the `vigia check` pre-commit.
   '.git/**',
   '.github/workflows/**',
-  // Registro de paquetes y código que corre al instalar.
+  // Package registry and code that runs on install.
   '.npmrc',
   '.yarnrc',
   '.yarnrc.yml',
@@ -30,8 +30,8 @@ export const EDIT_PROTECTED: readonly string[] = [
 ];
 
 /**
- * Carpetas que contienen configuración protegida: moverlas o borrarlas desde la terminal
- * (`mv .claude x`, `rm -rf .vigia`) apaga la protección igual que editarlas.
+ * Folders that hold protected configuration: moving or deleting them from the terminal
+ * (`mv .claude x`, `rm -rf .vigia`) turns the protection off just like editing them.
  */
 const PROTECTED_DIRS: readonly string[] = [
   '.vigia',
@@ -46,13 +46,13 @@ const PROTECTED_DIRS: readonly string[] = [
   '.git/hooks',
 ];
 
-/** Llaves que apagan los hooks desde un archivo de configuración cualquiera del IDE. */
+/** Keys that turn hooks off from any IDE configuration file. */
 const HOOK_SWITCHES =
   /["']?(?:disableAllHooks|allowManagedHooksOnly|chat\.useHooks|chat\.useClaudeHooks|chat\.hookFilesLocations)["']?\s*:/;
 
 /**
- * Se pueden leer aunque coincidan con un patrón protegido: los `.env` de ejemplo y las reglas del
- * proyecto, que las instrucciones del IDE le piden leer al agente. Editarlas sigue bloqueado.
+ * Readable even when they match a protected pattern: example `.env` files and the project rules,
+ * which the IDE instructions ask the agent to read. Editing them is still blocked.
  */
 export const READ_ALLOWED: readonly string[] = [
   '.env.example',
@@ -61,7 +61,7 @@ export const READ_ALLOWED: readonly string[] = [
   '.vigia/constitution.md',
 ];
 
-/** Llaves privadas comunes, además de las que traiga `config.protectedPaths`. */
+/** Common private keys, on top of whatever `config.protectedPaths` adds. */
 const PRIVATE_KEYS: readonly string[] = [
   '**/id_rsa*',
   '**/id_ed25519*',
@@ -73,8 +73,8 @@ const CWE_ACCESS = 'CWE-284' as const;
 const CWE_EXPOSED = 'CWE-552' as const;
 
 /**
- * Rutas protegidas (F27): bloquea editar la configuración de Vigía, hooks, CI y `.npmrc`,
- * y leer archivos con secretos (`config.protectedPaths` y llaves privadas), también desde la terminal.
+ * Protected paths (F27): blocks editing the Vigía configuration, hooks, CI and `.npmrc`,
+ * and reading files with secrets (`config.protectedPaths` and private keys), also from the terminal.
  */
 export const pathsCheck: Check = {
   id: 'path',
@@ -84,7 +84,7 @@ export const pathsCheck: Check = {
     if (!event.filePath) return [];
 
     if (event.kind === 'pre-edit') {
-      // Un parche (`apply_patch`) puede tocar varios archivos: se revisan todos.
+      // A patch (`apply_patch`) can touch several files: all of them are checked.
       const files = [event.filePath, ...patchFiles(event.content ?? '')];
       for (const file of files)
         for (const path of await variants(file, event.cwd))
@@ -107,8 +107,8 @@ function protectedEdit(path: string): Finding {
     severity: 'high',
     cwe: CWE_ACCESS,
     location: { file: path, line: 1 },
-    message: `"${path}" es configuración de seguridad (Vigía, hooks del IDE, git, CI o registro de paquetes). El agente no puede modificarla.`,
-    fix: 'No edites este archivo. Detente y pide al usuario que haga el cambio a mano, explicando qué cambiar y por qué.',
+    message: `"${path}" is security configuration (Vigía, IDE hooks, git, CI or the package registry). The agent can't modify it.`,
+    fix: "Don't edit this file. Stop and ask the user to make the change by hand, explaining what to change and why.",
   };
 }
 
@@ -118,21 +118,21 @@ function hookSwitch(path: string): Finding {
     severity: 'high',
     cwe: CWE_ACCESS,
     location: { file: path, line: 1 },
-    message: `La edición de "${path}" cambia una opción que apaga o redirige los hooks del IDE.`,
-    fix: 'No cambies la configuración de hooks. Si estorba, pide al usuario que la revise.',
+    message: `The edit to "${path}" changes a setting that turns off or redirects the IDE hooks.`,
+    fix: "Don't change the hook configuration. If it gets in the way, ask the user to review it.",
   };
 }
 
 const PATCH_FILE = /^\*\*\* (?:Add File|Update File|Delete File|Move to): (.+)$/gm;
 
-/** Archivos que nombra un parche en formato `*** Update File: ruta`. */
+/** Files named by a patch in the `*** Update File: path` format. */
 function patchFiles(content: string): string[] {
   return [...content.matchAll(PATCH_FILE)].map((m) => (m[1] ?? '').trim()).filter(Boolean);
 }
 
 /**
- * La ruta escrita y, si es un enlace simbólico (o está dentro de uno), la ruta real: así
- * `notas.txt -> .env` no esquiva la protección. Si el archivo aún no existe, se resuelve la carpeta.
+ * The written path and, if it's a symbolic link (or inside one), the real path: this way
+ * `notes.txt -> .env` doesn't get around the protection. If the file doesn't exist yet, its folder is resolved.
  */
 async function variants(file: string, cwd: string): Promise<string[]> {
   const written = normalizePath(file, cwd);
@@ -161,15 +161,15 @@ function protectedRead(path: string): Finding {
     severity: 'high',
     cwe: CWE_EXPOSED,
     location: { file: path, line: 1 },
-    message: `"${path}" puede contener secretos o llaves. El agente no puede leerlo.`,
-    fix: 'Lee .env.example para conocer los nombres de las variables, o pide al usuario el dato que falta sin el valor secreto.',
+    message: `"${path}" may contain secrets or keys. The agent can't read it.`,
+    fix: 'Read .env.example to learn the variable names, or ask the user for the missing value without the secret itself.',
   };
 }
 
-/** Nombres que un comodín como `.env*` o `id_*` podría traer. */
+/** Names a wildcard like `.env*` or `id_*` could match. */
 const SECRET_NAMES = ['.env', '.env.local', '.env.production', 'id_rsa', 'id_ed25519'];
 
-/** Un comodín (`.env*`, `id_*`) que traería un secreto. */
+/** A wildcard (`.env*`, `id_*`) that would match a secret. */
 function hidesSecret(path: string, ctx: Context): boolean {
   const slash = path.lastIndexOf('/') + 1;
   const [prefix, ...rest] = path.slice(slash).split(/[*?[{]/);
@@ -178,9 +178,9 @@ function hidesSecret(path: string, ctx: Context): boolean {
 }
 
 /**
- * Desde la terminal: leer un secreto (`cat`, `dd if=`, `ln -s`, un enlace simbólico) es lo mismo
- * que leerlo con la herramienta, y escribir, mover o borrar la configuración protegida es lo mismo
- * que editarla. El comando se revisa tal cual y sin comillas ni escapes (`.e""nv`, `.e\\nv`).
+ * From the terminal: reading a secret (`cat`, `dd if=`, `ln -s`, a symbolic link) is the same
+ * as reading it with the tool, and writing, moving or deleting protected configuration is the same
+ * as editing it. The command is checked as is and without quotes or escapes (`.e""nv`, `.e\\nv`).
  */
 async function shell(event: HookEvent, ctx: Context): Promise<Finding[]> {
   const command = event.command ?? '';
@@ -206,13 +206,13 @@ function protectedShellWrite(path: string): Finding {
   return {
     ...protectedEdit(path),
     ruleId: 'path/protected-shell-write',
-    message: `El comando puede modificar, mover o borrar "${path}", configuración de seguridad (Vigía, hooks del IDE, git, CI o registro de paquetes).`,
+    message: `The command may modify, move or delete "${path}", which is security configuration (Vigía, IDE hooks, git, CI or the package registry).`,
   };
 }
 
 /**
- * Ruta relativa a `cwd`, con `/` y sin `.` ni `..`. Así `src/../.vigia/x` o una ruta
- * absoluta dentro del proyecto no esquivan los patrones.
+ * Path relative to `cwd`, with `/` and without `.` or `..`. This way `src/../.vigia/x` or an absolute
+ * path inside the project doesn't get around the patterns.
  */
 export function normalizePath(filePath: string, cwd: string): string {
   const slashed = filePath.replace(/\\/g, '/');
@@ -227,9 +227,9 @@ export function matchesAny(path: string, patterns: readonly string[]): boolean {
 const cache = new Map<string, RegExp>();
 
 /**
- * Glob al estilo `.gitignore`: sin `/` coincide a cualquier profundidad (`.env`, `.npmrc`);
- * con `/` se ancla a la raíz (`.vigia/**`). Admite `**`, `*` y `?`. No distingue mayúsculas,
- * porque en macOS y Windows `.VIGIA/` es la misma carpeta.
+ * `.gitignore`-style glob: without `/` it matches at any depth (`.env`, `.npmrc`);
+ * with `/` it's anchored to the root (`.vigia/**`). Supports `**`, `*` and `?`. Case-insensitive,
+ * because on macOS and Windows `.VIGIA/` is the same folder.
  */
 export function globToRegExp(glob: string): RegExp {
   const hit = cache.get(glob);

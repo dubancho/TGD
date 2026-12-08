@@ -6,8 +6,8 @@ import type { Cache } from '@vigia/contracts';
 export const CACHE_DIR = join('.vigia', 'cache');
 
 /**
- * Caché en disco con TTL, un archivo JSON por clave. Cada hook es un proceso nuevo,
- * así que la caché en memoria no sobrevive entre eventos; esta sí.
+ * Disk cache with TTL, one JSON file per key. Each hook is a new process,
+ * so the in-memory cache doesn't survive between events; this one does.
  */
 export class FileCache implements Cache {
   readonly #dir: string;
@@ -31,7 +31,7 @@ export class FileCache implements Cache {
     this.#memo.set(key, entry);
     await mkdir(this.#dir, { recursive: true });
     const file = this.#file(key);
-    // Escritura atómica: dos hooks en paralelo no dejan un JSON a medias.
+    // Atomic write: two hooks in parallel don't leave a half-written JSON.
     const tmp = `${file}.${process.pid}.tmp`;
     await writeFile(tmp, JSON.stringify(entry), 'utf8');
     await rename(tmp, file);

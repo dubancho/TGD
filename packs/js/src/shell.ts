@@ -1,14 +1,14 @@
-/** Utilidades para leer comandos de shell, compartidas por los parsers y las reglas del pack. */
+/** Helpers to read shell commands, shared by the pack's parsers and rules. */
 
 export type Operator = '|' | '||' | '&&' | ';' | '\n';
 
 export interface Segment {
   text: string;
-  /** Operador que separa este segmento del anterior; ausente en el primero. */
+  /** Operator that separates this segment from the previous one; absent on the first. */
   op?: Operator;
 }
 
-/** Separa por `&&`, `||`, `;`, `|` y saltos de línea, respetando comillas, y recuerda el operador. */
+/** Splits on `&&`, `||`, `;`, `|` and newlines, respecting quotes, and remembers the operator. */
 export function splitCommand(command: string): Segment[] {
   const segments: Segment[] = [];
   let current = '';
@@ -45,14 +45,14 @@ export function splitCommand(command: string): Segment[] {
   return segments;
 }
 
-/** Solo el texto de cada segmento. */
+/** Just the text of each segment. */
 export function splitSegments(command: string): string[] {
   return splitCommand(command).map((s) => s.text);
 }
 
 /**
- * Palabras de un segmento. Como en la shell, las comillas y los escapes pegados a una palabra no la
- * cortan ni cambian su valor: `s""h`, `ba\\sh` y `'curl'` son `sh`, `bash` y `curl`.
+ * Words of a segment. As in the shell, quotes and escapes attached to a word don't split it
+ * or change its value: `s""h`, `ba\\sh` and `'curl'` are `sh`, `bash` and `curl`.
  */
 export function tokenize(segment: string): string[] {
   const tokens: string[] = [];
@@ -61,7 +61,7 @@ export function tokenize(segment: string): string[] {
   return tokens;
 }
 
-/** Programas que solo lanzan a otro: el binario real es el siguiente. */
+/** Programs that only launch another one: the real binary is the next one. */
 const LAUNCHERS = new Set([
   'sudo',
   'doas',
@@ -73,11 +73,11 @@ const LAUNCHERS = new Set([
   'exec',
   'busybox',
 ]);
-/** Opciones de `sudo`, `doas`, `env` y `nice` que llevan un valor aparte (`sudo -u root`). */
+/** Options of `sudo`, `doas`, `env` and `nice` that take a separate value (`sudo -u root`). */
 const WITH_VALUE =
   /^-(?:[ugCDhprtTUn]|-user|-group|-chdir|-host|-prompt|-role|-type|-other-user|-unset)$/;
 
-/** Quita `sudo` (con sus opciones), `env`, `time`, `nohup`, `exec` y asignaciones `VAR=valor`. */
+/** Removes `sudo` (with its options), `env`, `time`, `nohup`, `exec` and `VAR=value` assignments. */
 export function stripPrefixes(tokens: string[]): string[] {
   let i = 0;
   while (i < tokens.length) {
@@ -97,7 +97,7 @@ export function stripPrefixes(tokens: string[]): string[] {
   return tokens.slice(i);
 }
 
-/** Nombre del binario sin ruta: `/usr/bin/curl` → `curl`. */
+/** Binary name without its path: `/usr/bin/curl` → `curl`. */
 export function binName(token: string | undefined): string {
   return (token ?? '').replace(/^.*\//, '');
 }

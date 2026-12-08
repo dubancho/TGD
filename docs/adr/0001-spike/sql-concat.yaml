@@ -2,7 +2,7 @@ rules:
   - id: js-sql-concat
     languages: [javascript, typescript]
     severity: ERROR
-    message: SQL armado con concatenación o template string
+    message: SQL built with concatenation or a template string
     metadata: { cwe: 'CWE-89' }
     patterns:
       - pattern-either:
@@ -19,7 +19,7 @@ rules:
   - id: py-sql-concat
     languages: [python]
     severity: ERROR
-    message: SQL armado con concatenación, f-string, % o format
+    message: SQL built with concatenation, f-string, % or format
     metadata: { cwe: 'CWE-89' }
     patterns:
       - pattern-either:

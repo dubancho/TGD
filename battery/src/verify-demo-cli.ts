@@ -6,8 +6,8 @@ import { type DemoManifest, formatReport, verifyDemo } from './verify-demo.js';
 const path = process.argv[2] ?? fileURLToPath(new URL('../demo-names.json', import.meta.url));
 const manifest = JSON.parse(await readFile(path, 'utf8')) as DemoManifest;
 
-if (manifest.inexistentes.length === 0) {
-  console.error(`Sin nombres inventados en ${path}: completar la lista del guion.`);
+if (manifest.missing.length === 0) {
+  console.error(`No made-up names in ${path}: fill in the demo script list.`);
   process.exit(2);
 }
 

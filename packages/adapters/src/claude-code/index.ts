@@ -13,15 +13,15 @@ import {
 
 const SHELL = new Set(['Bash', 'PowerShell']);
 const EDIT = new Set(['Write', 'Edit', 'MultiEdit', 'NotebookEdit']);
-/** Buscan dentro de archivos o los listan: con `path` o `glob` pueden apuntar a un secreto. */
+/** Search inside files or list them: with `path` or `glob` they can point at a secret. */
 const SEARCH = new Set(['Grep', 'Glob']);
-/** Herramientas MCP que escriben, por su nombre (`mcp__filesystem__write_file`). */
+/** MCP tools that write, by name (`mcp__filesystem__write_file`). */
 const MCP_WRITE = /(?:write|edit|create|move|rename|delete|remove|patch)/i;
 
 /**
- * Copilot y Cursor también leen `.claude/settings.json`. Si ese IDE ya tiene sus hooks de Vigía,
- * este no repite la revisión; si no los tiene, sí revisa, para no dejarlo sin protección.
- * Cursor manda `cursor_version`; Copilot, `timestamp`. Claude Code no manda ninguno de los dos.
+ * Copilot and Cursor also read `.claude/settings.json`. If that IDE already has its Vigía hooks,
+ * this one doesn't repeat the check; if it doesn't, it checks, so the IDE isn't left unprotected.
+ * Cursor sends `cursor_version`; Copilot, `timestamp`. Claude Code sends neither.
  */
 function nativeHookOf(payload: Payload, root: string): string | undefined {
   const [ide, file] =
@@ -38,7 +38,7 @@ function nativeHookOf(payload: Payload, root: string): string | undefined {
   }
 }
 
-/** Texto nuevo que trae la edición: el archivo completo en `Write`, fragmentos en las demás. */
+/** New text the edit brings: the whole file on `Write`, fragments on the others. */
 function newContent(args: Payload): string | undefined {
   if (Array.isArray(args.edits))
     return args.edits.map((e) => (isObject(e) ? (text(e, 'new_string') ?? '') : '')).join('\n');
@@ -46,19 +46,19 @@ function newContent(args: Payload): string | undefined {
 }
 
 /**
- * Ruta que toca una búsqueda o una herramienta MCP. `Grep` con `glob: ".env*"` sobre la raíz se
- * revisa como `.env*`, que el check de rutas reconoce como comodín que trae un secreto.
+ * Path a search or an MCP tool touches. `Grep` with `glob: ".env*"` on the root is
+ * checked as `.env*`, which the paths check recognizes as a wildcard that matches a secret.
  */
 function searchTarget(tool: string, args: Payload): string | undefined {
   const path = text(args, 'path', 'file_path', 'filePath', 'source', 'destination');
-  // En `Glob` el patrón es la ruta; en `Grep`, `pattern` es la expresión regular y no cuenta.
+  // In `Glob` the pattern is the path; in `Grep`, `pattern` is the regular expression and doesn't count.
   const glob = tool === 'Glob' ? text(args, 'pattern') : text(args, 'glob');
   if (!glob) return path;
   if (glob.includes('/') || !path) return glob;
   return `${path.replace(/\/+$/, '')}/${glob}`;
 }
 
-/** Adaptador de Claude Code (F17): `PreToolUse` y `PostToolUse`. */
+/** Claude Code adapter (F17): `PreToolUse` and `PostToolUse`. */
 export const claudeCodeAdapter: Adapter = {
   ide: 'claude-code',
 
@@ -66,10 +66,10 @@ export const claudeCodeAdapter: Adapter = {
     const payload = asPayload(raw);
     const tool = required(text(payload, 'tool_name'), 'tool_name');
     const args = toArgs(payload.tool_input);
-    // `cwd` del payload sigue al agente si cambia de carpeta; la raíz es CLAUDE_PROJECT_DIR.
+    // The payload's `cwd` follows the agent if it changes folders; the root is CLAUDE_PROJECT_DIR.
     const root = process.env.CLAUDE_PROJECT_DIR || text(payload, 'cwd') || cwd;
     const native = nativeHookOf(payload, root);
-    if (native) throw new Error(`ya lo revisa el hook de ${native}`);
+    if (native) throw new Error(`already checked by the ${native} hook`);
 
     const sessionId = text(payload, 'session_id');
     const base = {
@@ -93,7 +93,7 @@ export const claudeCodeAdapter: Adapter = {
       }
     }
     if (EDIT.has(tool)) {
-      // Después de editar no se manda contenido: el motor lee el archivo completo ya guardado.
+      // After an edit no content is sent: the engine reads the whole saved file.
       if (post) return { ...base, kind: 'post-edit', filePath: filePath() };
       const content = newContent(args);
       return {
@@ -110,8 +110,8 @@ export const claudeCodeAdapter: Adapter = {
 };
 
 /**
- * Al permitir no se responde `permissionDecision: allow`: eso saltaría la confirmación que Claude
- * Code le pide al usuario.
+ * When allowing, it doesn't answer `permissionDecision: allow`: that would skip the confirmation
+ * Claude Code asks the user for.
  */
 function respond(decision: Decision, event: HookEvent): AdapterOutput {
   const message = decision.agentMessage;

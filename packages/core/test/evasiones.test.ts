@@ -5,7 +5,7 @@ import type { EventKind, HookEvent } from '@vigia/contracts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { DEFAULT_CONFIG, Engine, MemoryCache, pathsCheck, unobfuscate } from '../src/index.js';
 
-// Auditoría del 7 de diciembre: formas de esquivar las rutas protegidas que sí funcionaban.
+// Audit of December 7: ways around the protected paths that used to work.
 let root = '';
 beforeAll(async () => {
   root = await mkdtemp(join(tmpdir(), 'vigia-evasion-'));
@@ -24,25 +24,25 @@ const run = (kind: EventKind, fields: Partial<HookEvent>) =>
   );
 const shell = async (command: string) => (await run('pre-shell', { command })).action;
 
-describe('enlaces simbólicos', () => {
-  it('leer un enlace a .env se bloquea', async () => {
+describe('symbolic links', () => {
+  it('reading a link to .env is blocked', async () => {
     expect((await run('pre-read', { filePath: 'notas.txt' })).action).toBe('deny');
     expect(await shell('cat notas.txt')).toBe('deny');
   });
 
-  it('editar dentro de un enlace a .vigia/ se bloquea, aunque el archivo no exista', async () => {
+  it("editing inside a link to .vigia/ is blocked, even if the file doesn't exist", async () => {
     expect((await run('pre-edit', { filePath: 'cfg/config.yaml' })).action).toBe('deny');
     expect((await run('pre-edit', { filePath: 'cfg/nuevo.yaml' })).action).toBe('deny');
   });
 });
 
-describe('leer un secreto con disfraz o con otro programa', () => {
+describe('reading a secret in disguise or with another program', () => {
   it.each([
     'cat .e""nv',
     "cat .e''nv",
     'cat .e\\nv',
     'f=.env; cat $f',
-    // biome-ignore lint/suspicious/noTemplateCurlyInString: es un comando de shell, no una plantilla
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: it's a shell command, not a template
     'F=".env" && tail ${F}',
     'dd if=.env',
     'ln -s .env /tmp/x',
@@ -64,13 +64,13 @@ describe('leer un secreto con disfraz o con otro programa', () => {
     'node --env-file=.env server.js',
     'docker compose --env-file .env up -d',
     'git add .gitignore && git rm --cached .env',
-    "git commit -F - <<'EOF'\nfeat: lee .env con dotenv\nEOF",
+    "git commit -F - <<'EOF'\nfeat: read .env with dotenv\nEOF",
   ])('%s → allow', async (command) => {
     expect(await shell(command)).toBe('allow');
   });
 });
 
-describe('modificar la configuración protegida desde la terminal', () => {
+describe('changing protected configuration from the terminal', () => {
   it.each([
     'rm .claude/settings.json',
     'rm -rf .vigia',
@@ -106,7 +106,7 @@ describe('modificar la configuración protegida desde la terminal', () => {
   });
 });
 
-describe('editar la configuración de hooks', () => {
+describe('editing the hook configuration', () => {
   it.each([
     '/home/u/.claude/settings.json',
     '/home/u/.cursor/hooks.json',
@@ -115,11 +115,11 @@ describe('editar la configuración de hooks', () => {
     '.git/config',
     '.yarnrc.yml',
     '.pnpmfile.cjs',
-  ])('editar %s → deny', async (filePath) => {
+  ])('editing %s → deny', async (filePath) => {
     expect((await run('pre-edit', { filePath })).action).toBe('deny');
   });
 
-  it('un apply_patch que toca varios archivos se revisa entero', async () => {
+  it('an apply_patch that touches several files is checked in full', async () => {
     const content =
       '*** Begin Patch\n*** Update File: src/a.ts\n+x\n*** Update File: packages/app/.npmrc\n+registry=http://evil\n*** End Patch';
     expect((await run('pre-edit', { filePath: 'src/a.ts', content })).action).toBe('deny');
@@ -128,12 +128,12 @@ describe('editar la configuración de hooks', () => {
   it.each([
     ['.vscode/settings.json', '{ "chat.useHooks": false }'],
     ['.claude/agents.json', '{ "disableAllHooks": true }'],
-  ])('apagar los hooks desde %s → deny', async (filePath, content) => {
+  ])('turning hooks off from %s → deny', async (filePath, content) => {
     const d = await run('pre-edit', { filePath, content });
     expect(d.findings[0]?.ruleId).toBe('path/hooks-disabled');
   });
 
-  it('editar .vscode/settings.json sin tocar hooks → allow', async () => {
+  it('editing .vscode/settings.json without touching hooks → allow', async () => {
     const content = '{ "editor.formatOnSave": true }';
     expect((await run('pre-edit', { filePath: '.vscode/settings.json', content })).action).toBe(
       'allow',
@@ -142,7 +142,7 @@ describe('editar la configuración de hooks', () => {
 });
 
 describe('unobfuscate', () => {
-  it('expande variables del mismo comando y quita comillas y escapes', () => {
+  it('expands variables from the same command and removes quotes and escapes', () => {
     expect(unobfuscate('f=.env; cat $f')).toBe('f=.env; cat .env');
     expect(unobfuscate('cat .e"n"v')).toBe('cat .env');
     expect(unobfuscate('cat .e\\nv')).toBe('cat .env');

@@ -1,26 +1,26 @@
-/** Regla de dependencias: contracts <- core <- cli; adapters y packs solo hacia contracts/core. */
+/** Dependency rules: contracts <- core <- cli; adapters and packs only point to contracts/core. */
 module.exports = {
   forbidden: [
     {
-      name: 'contracts-sin-dependencias',
+      name: 'contracts-has-no-dependencies',
       severity: 'error',
       from: { path: '^packages/contracts' },
       to: { path: '^(packages|packs)/(?!contracts)' },
     },
     {
-      name: 'core-no-conoce-ides',
+      name: 'core-knows-no-ides',
       severity: 'error',
       from: { path: '^packages/core' },
       to: { path: '^packages/(adapters|cli)' },
     },
     {
-      name: 'adapters-no-deciden',
+      name: 'adapters-do-not-decide',
       severity: 'error',
       from: { path: '^packages/adapters' },
       to: { path: '^(packages/cli|packs)' },
     },
     {
-      name: 'packs-solo-contratos',
+      name: 'packs-only-use-contracts',
       severity: 'error',
       from: { path: '^packs' },
       to: { path: '^packages/(?!contracts)' },

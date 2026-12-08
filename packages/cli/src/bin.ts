@@ -32,7 +32,7 @@ async function main(): Promise<number> {
     if (parsed.mode === 'install-hook') {
       const { path, changed } = await installHook(parsed.cwd);
       console.log(
-        changed ? `Hook pre-commit listo en ${path}` : `El hook ya llama a vigia: ${path}`,
+        changed ? `pre-commit hook ready at ${path}` : `The hook already calls vigia: ${path}`,
       );
       return 0;
     }
@@ -40,7 +40,7 @@ async function main(): Promise<number> {
     process.stdout.write(renderCheck(result));
     return result.blocked ? 1 : 0;
   }
-  console.error(`vigia ${command}: pendiente de implementar (ver backlog).`);
+  console.error(`vigia ${command}: not implemented yet (see the roadmap).`);
   return 1;
 }
 

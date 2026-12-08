@@ -7,7 +7,7 @@ export { RULE as SQL_CONCAT_RULE } from './sql-concat.js';
 
 let parser: Promise<Parser> | undefined;
 
-/** Carga el parser WASM una vez por proceso (~30 ms; medido en el ADR 0001). */
+/** Loads the WASM parser once per process (~30 ms; measured in ADR 0001). */
 function getParser(): Promise<Parser> {
   parser ??= (async () => {
     await Parser.init();
@@ -21,7 +21,7 @@ function getParser(): Promise<Parser> {
   return parser;
 }
 
-/** Corre las reglas de Python sobre un archivo. */
+/** Runs the Python rules on a file. */
 export async function scanPython(code: string, file: string): Promise<Finding[]> {
   const tree = (await getParser()).parse(code);
   if (!tree) return [];
@@ -29,14 +29,14 @@ export async function scanPython(code: string, file: string): Promise<Finding[]>
     return findSqlConcat(tree.rootNode).map((line) => ({
       ...RULE,
       location: { file, line },
-      message: `${RULE.message} (${file || 'archivo'}:${line})`,
+      message: `${RULE.message} (${file || 'file'}:${line})`,
     }));
   } finally {
     tree.delete();
   }
 }
 
-/** Check del pack: corre al editar archivos `.py` (F26 filtra por extensión en el motor). */
+/** The pack's check: runs when `.py` files are edited (F26 filters by extension in the engine). */
 export const pythonCodeCheck: Check = {
   id: 'py',
   appliesTo: ['pre-edit', 'post-edit'],

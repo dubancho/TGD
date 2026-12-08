@@ -1,4 +1,4 @@
-// Regla js/sql-concat sobre el AST de oxc-parser (nativo, ESTree).
+// js/sql-concat rule on the oxc-parser AST (native, ESTree).
 import { parseSync } from 'oxc-parser';
 import { readFileSync } from 'node:fs';
 

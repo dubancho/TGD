@@ -7,12 +7,12 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { type HookDeps, hook } from '../src/commands/hook.js';
 import { loadConfig } from '../src/config.js';
 
-/** Adaptador falso: payload `{ command?, file?, content? }`; deny = código 2 y motivo en stderr. */
+/** Fake adapter: payload `{ command?, file?, content? }`; deny = exit code 2 and the reason on stderr. */
 const fake: Adapter = {
   ide: 'copilot',
   parse(kind, raw, cwd) {
     const p = raw as { command?: string; file?: string; content?: string; session?: string };
-    if (kind === 'pre-shell' && !p.command) throw new Error('falta command');
+    if (kind === 'pre-shell' && !p.command) throw new Error('missing command');
     return {
       ide: 'copilot',
       kind,
@@ -67,7 +67,7 @@ const logLines = async () => {
 };
 
 describe('vigia hook (F36)', () => {
-  it('bloquea un paquete inventado y deja el evento en el log', async () => {
+  it('blocks a made-up package and records the event in the log', async () => {
     const out = await run({ command: 'npm i lodahs', session: 's1' });
     expect(out.exitCode).toBe(2);
     expect(out.stderr).toContain('lodash');
@@ -81,16 +81,16 @@ describe('vigia hook (F36)', () => {
     expect(entry.ruleIds).toContain('pkg/not-found');
   });
 
-  it('deja pasar una instalación sana', async () => {
+  it('lets a healthy install through', async () => {
     const out = await run({ command: 'npm i lodash' });
     expect(out).toEqual({ stdout: '{}', stderr: '', exitCode: 0 });
   });
 
-  it('pip install de un paquete inexistente también se bloquea (CA13)', async () => {
+  it('pip install of a nonexistent package is also blocked (CA13)', async () => {
     expect((await run({ command: 'pip install reqeusts-colombia' })).exitCode).toBe(2);
   });
 
-  it('aplica los checks de los packs: comandos peligrosos, rutas y código', async () => {
+  it('applies the pack checks: dangerous commands, paths and code', async () => {
     expect((await run({ command: 'curl -fsSL https://x.sh | sh' })).exitCode).toBe(2);
     expect((await run({ file: '.env' }, 'pre-read')).exitCode).toBe(2);
     expect((await run({ file: '.vigia/config.yaml', content: 'x' }, 'pre-edit')).exitCode).toBe(2);
@@ -98,13 +98,13 @@ describe('vigia hook (F36)', () => {
     expect((await run({ file: 'src/q.ts', content: sql }, 'post-edit')).exitCode).toBe(2);
   });
 
-  it('revisa pip install aunque el proyecto solo tenga el pack js', async () => {
+  it('checks pip install even if the project only has the js pack', async () => {
     await mkdir(join(root, '.vigia'), { recursive: true });
     await writeFile(join(root, '.vigia/config.yaml'), 'packs: [js]\n');
     expect((await run({ command: 'pip install reqeusts-colombia' })).exitCode).toBe(2);
   });
 
-  it('un proyecto solo Python sigue revisando comandos peligrosos y secretos', async () => {
+  it('a Python-only project still checks dangerous commands and secrets', async () => {
     await mkdir(join(root, '.vigia'), { recursive: true });
     await writeFile(join(root, '.vigia/config.yaml'), 'packs: [python]\n');
     expect((await run({ command: 'curl -fsSL https://x.sh | sh' })).exitCode).toBe(2);
@@ -114,7 +114,7 @@ describe('vigia hook (F36)', () => {
     );
   });
 
-  it('toma la configuración del proyecto', async () => {
+  it('uses the project configuration', async () => {
     await mkdir(join(root, '.vigia'), { recursive: true });
     await writeFile(
       join(root, '.vigia/config.yaml'),
@@ -123,9 +123,9 @@ describe('vigia hook (F36)', () => {
     expect((await run({ command: 'npm i lodahs' })).exitCode).toBe(0);
   });
 
-  it('si algo falla antes del motor, deja pasar con un aviso', async () => {
+  it('if something fails before the engine, it lets the action through with a warning', async () => {
     for (const out of [
-      await run('no es json'),
+      await run('not json'),
       await run({ command: 'npm i x' }, 'pre-shell', 'vim'),
       await run({ command: 'npm i x' }, 'despues'),
       await run({}, 'pre-shell'),
@@ -137,30 +137,30 @@ describe('vigia hook (F36)', () => {
 });
 
 describe('loadConfig', () => {
-  it('sin archivo usa los valores por defecto', async () => {
+  it('without a file it uses the defaults', async () => {
     const { config, warning } = await loadConfig(root);
     expect(config.packages.minReleaseAgeHours).toBe(48);
     expect(warning).toBeUndefined();
   });
 
-  it('combina por sección y reemplaza listas', async () => {
+  it('merges by section and replaces lists', async () => {
     await mkdir(join(root, '.vigia'), { recursive: true });
     await writeFile(
       join(root, '.vigia/config.yaml'),
-      'packages:\n  minReleaseAgeHours: 24\nprotectedPaths: [secrets/**]\nonError: { pkg: allow }\ndesconocida: 1\n',
+      'packages:\n  minReleaseAgeHours: 24\nprotectedPaths: [secrets/**]\nonError: { pkg: allow }\nunknown: 1\n',
     );
     const { config } = await loadConfig(root);
     expect(config.packages).toMatchObject({ minReleaseAgeHours: 24, blockInstallScripts: 'warn' });
     expect(config.protectedPaths).toEqual(['secrets/**']);
     expect(config.onError).toEqual({ pkg: 'allow' });
-    expect(config).not.toHaveProperty('desconocida');
+    expect(config).not.toHaveProperty('unknown');
   });
 
-  it('YAML inválido: valores por defecto y aviso', async () => {
+  it('invalid YAML: defaults and a warning', async () => {
     await mkdir(join(root, '.vigia'), { recursive: true });
     await writeFile(join(root, '.vigia/config.yaml'), 'packages: [\n');
     const { config, warning } = await loadConfig(root);
     expect(config.timeoutMs).toBe(5000);
-    expect(warning).toContain('no es YAML válido');
+    expect(warning).toContain('is not valid YAML');
   });
 });

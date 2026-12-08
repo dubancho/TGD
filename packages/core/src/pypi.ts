@@ -12,9 +12,9 @@ interface PypiDocument {
 }
 
 /**
- * Cliente de PyPI (`GET /pypi/<nombre>/json`). 404 = no existe. La fecha de cada versión es
- * la del primer archivo subido; las versiones sin archivos o retiradas (yanked) se omiten.
- * PyPI no expone scripts de instalación: `hasInstallScripts` siempre es false.
+ * PyPI client (`GET /pypi/<name>/json`). 404 = doesn't exist. Each version's date is the date
+ * of its first uploaded file; versions without files or yanked versions are skipped.
+ * PyPI doesn't expose install scripts: `hasInstallScripts` is always false.
  */
 export class PyPiRegistry implements PackageRegistry {
   readonly #base: string;
@@ -26,12 +26,12 @@ export class PyPiRegistry implements PackageRegistry {
   }
 
   async lookup(ecosystem: Ecosystem, name: string): Promise<PackageInfo> {
-    if (ecosystem !== 'pypi') throw new Error(`PyPiRegistry no atiende ${ecosystem}`);
+    if (ecosystem !== 'pypi') throw new Error(`PyPiRegistry doesn't serve ${ecosystem}`);
     const res = await this.#fetch(`${this.#base}/pypi/${encodeURIComponent(name)}/json`, {
       headers: { accept: 'application/json' },
     });
     if (res.status === 404) return { ecosystem, name, exists: false, versions: {} };
-    if (!res.ok) throw new Error(`PyPI respondió ${res.status} para ${name}`);
+    if (!res.ok) throw new Error(`PyPI answered ${res.status} for ${name}`);
     return toPypiPackageInfo(name, (await res.json()) as PypiDocument);
   }
 }
@@ -49,8 +49,8 @@ export function toPypiPackageInfo(name: string, doc: PypiDocument): PackageInfo 
 }
 
 /**
- * Un registro por ecosistema detrás del mismo puerto. Permite un solo `packageCheck`
- * (id `pkg`, único en el motor) para npm y PyPI.
+ * One registry per ecosystem behind the same port. Allows a single `packageCheck`
+ * (id `pkg`, unique in the engine) for npm and PyPI.
  */
 export class RegistryByEcosystem implements PackageRegistry {
   readonly #registries: Partial<Record<Ecosystem, PackageRegistry>>;
@@ -63,10 +63,10 @@ export class RegistryByEcosystem implements PackageRegistry {
     return Object.keys(this.#registries) as Ecosystem[];
   }
 
-  /** `async` para que un ecosistema sin registro llegue como promesa rechazada, no como throw. */
+  /** `async` so an ecosystem without a registry arrives as a rejected promise, not a throw. */
   async lookup(ecosystem: Ecosystem, name: string): Promise<PackageInfo> {
     const registry = this.#registries[ecosystem];
-    if (!registry) throw new Error(`Sin registro para ${ecosystem}`);
+    if (!registry) throw new Error(`No registry for ${ecosystem}`);
     return registry.lookup(ecosystem, name);
   }
 }

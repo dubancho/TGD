@@ -1,6 +1,6 @@
 import type { Cache } from '@vigia/contracts';
 
-/** Caché en memoria con TTL. La caché en disco llega con F08. */
+/** In-memory cache with TTL. The disk cache arrived with F08. */
 export class MemoryCache implements Cache {
   readonly #store = new Map<string, { value: unknown; expiresAt: number }>();
   readonly #now: () => number;

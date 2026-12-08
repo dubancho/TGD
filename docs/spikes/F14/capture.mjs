@@ -1,6 +1,6 @@
-// Registra el payload de un hook y, para `lodahs`, prueba una forma de bloquear.
+// Records a hook's payload and, for `lodahs`, tries one way to block it.
 import { mkdirSync, writeFileSync } from 'node:fs';
-const [event = 'evento', mode = 'log'] = process.argv.slice(2);
+const [event = 'event', mode = 'log'] = process.argv.slice(2);
 let text = '';
 for await (const chunk of process.stdin) text += chunk;
 mkdirSync('out', { recursive: true });
@@ -9,9 +9,9 @@ let p = {};
 try { p = JSON.parse(text); } catch {}
 const args = p.tool_input ?? p.toolArgs;
 const command = (typeof args === 'string' ? args : args?.command) ?? p.command ?? '';
-const reason = 'El paquete "lodahs" no es el que buscas. Usa: npm install lodash';
+const reason = 'The package "lodahs" is not the one you want. Use: npm install lodash';
 if (command.includes('lodahs') && mode === 'json') {
-  // Copilot lee los campos de arriba, Claude Code `hookSpecificOutput` y Cursor `permission`.
+  // Copilot reads the top-level fields, Claude Code `hookSpecificOutput` and Cursor `permission`.
   const deny = { permissionDecision: 'deny', permissionDecisionReason: reason };
   const out = p.cursor_version
     ? { permission: 'deny', agent_message: reason, user_message: reason }

@@ -1,4 +1,4 @@
-// POS = debe marcarse; NEG = no debe marcarse.
+// POS = must be flagged; NEG = must not be flagged.
 declare const db: any, pool: any, conn: any, client: any, connection: any, req: any;
 declare const id: string, name: string, b: string, c: string, msg: string, n: number, cb: any;
 

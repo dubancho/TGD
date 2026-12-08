@@ -6,27 +6,27 @@ interface Pattern {
   rule: string;
   label: string;
   regex: RegExp;
-  /** Variable de entorno sugerida en el `fix`. */
+  /** Environment variable suggested in the `fix`. */
   envVar: string;
 }
 
-/** Formatos con prefijo conocido: se reconocen sin mirar el nombre de la variable. */
+/** Formats with a known prefix: recognized without looking at the variable name. */
 const PATTERNS: readonly Pattern[] = [
   {
     rule: 'secret/aws-access-key',
-    label: 'una llave de acceso de AWS',
+    label: 'an AWS access key',
     regex: /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/g,
     envVar: 'AWS_ACCESS_KEY_ID',
   },
   {
     rule: 'secret/github-token',
-    label: 'un token de GitHub',
+    label: 'a GitHub token',
     regex: /\b(?:gh[pousr]_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{22,})\b/g,
     envVar: 'GITHUB_TOKEN',
   },
   {
     rule: 'secret/jwt',
-    label: 'un JWT',
+    label: 'a JWT',
     regex: /\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/g,
     envVar: 'API_TOKEN',
   },
@@ -35,27 +35,27 @@ const PATTERNS: readonly Pattern[] = [
 const PRIVATE_KEY = /-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY-----/;
 
 const SENSITIVE_NAME = /(?:secret|token|passw(?:or)?d|pwd|api[_-]?key|private[_-]?key)/i;
-/** `nombre = "valor"`, `nombre: 'valor'`, `"nombre": "valor"`. */
+/** `name = "value"`, `name: 'value'`, `"name": "value"`. */
 const QUOTED_ASSIGNMENT = /([A-Za-z_$][\w$-]*)["']?\s*[:=]\s*(["'`])([^"'`\s]+)\2/g;
-/** `NOMBRE=valor` de archivos .env o shell. */
+/** `NAME=value` from .env files or the shell. */
 const ENV_ASSIGNMENT = /^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*([^\s"'#]+)\s*$/;
 
-/** Valores que son de documentación o relleno, no secretos. */
+/** Values that are documentation or filler, not secrets. */
 const PLACEHOLDER =
   /example|x{4,}|changeme|placeholder|dummy|your[_-]|<[^>]*>|\$\{|\*{3,}|redacted|sample|process\.env/i;
 
 const GENERIC_MIN_LENGTH = 12;
 const GENERIC_MIN_ENTROPY = 3.5;
-/** En documentación solo cuenta un valor claramente aleatorio. */
+/** In documentation only a clearly random value counts. */
 const DOCS_MIN_ENTROPY = 4;
-/** Un token con prefijo pero de relleno (`ghp_xxxx…`) tiene entropía muy baja. */
+/** A prefixed token that is filler (`ghp_xxxx…`) has very low entropy. */
 const PATTERN_MIN_ENTROPY = 3;
 
 const DOCS_FILE = /(?:\.md|\.mdx|\.example|\.sample|\.template)$/i;
 
 /**
- * Secretos escritos en el código (F24): AWS, GitHub, JWT, llaves privadas y asignaciones
- * de alta entropía a variables sensibles. Sirve para cualquier lenguaje.
+ * Secrets written in the code (F24): AWS, GitHub, JWT, private keys and high-entropy
+ * assignments to sensitive variables. Works for any language.
  */
 export const secretsCheck: Check = {
   id: 'secret',
@@ -67,7 +67,7 @@ export const secretsCheck: Check = {
   },
 };
 
-/** El comando deja algo en un archivo: redirección, `tee`, cmdlets o código que escribe. */
+/** The command leaves something in a file: redirection, `tee`, cmdlets or code that writes. */
 const WRITES_FILE = [
   /(?:^|[^<>=&-])\d?>>?\|?\s*(?!&|\/dev\/null|nul\b|\$null\b)["']?[^\s>&|=]/i,
   /(?:^|[|;&(]\s*)(?:sudo\s+)?(?:tee|set-content|add-content|out-file)\b/i,
@@ -75,24 +75,24 @@ const WRITES_FILE = [
   /writeFile|appendFile|createWriteStream|write_text|write_bytes|WriteAll|AppendAll|open\([^)]*,\s*["'][wax]b?\+?["']/,
 ];
 
-/** Escribir un secreto con `echo` o un heredoc es lo mismo que escribirlo con la herramienta. */
+/** Writing a secret with `echo` or a heredoc is the same as writing it with the tool. */
 export function scanShellWrite(command: string): Finding[] {
   if (!WRITES_FILE.some((re) => re.test(command))) return [];
   const text = command
     .replace(/\\(["'`])/g, '$1')
     .split('\\n')
     .join('\n')
-    // Una referencia a variable no es el secreto.
-    // biome-ignore lint/suspicious/noTemplateCurlyInString: es el texto literal que reemplaza la variable
+    // A variable reference isn't the secret.
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: it's the literal text that replaces the variable
     .replace(/\$(?:env:)?\{?[A-Za-z_]\w*\}?/g, '${VAR}');
-  // `echo CLAVE=valor >> .env`: cada asignación en su propia línea.
+  // `echo KEY=value >> .env`: each assignment on its own line.
   const assigned = text.match(/\b[A-Za-z_]\w*=[^\s"'<>|;&]+/g) ?? [];
 
   const found = new Map<string, Finding>();
   for (const { location: _, ...f } of scanSecrets([text, ...assigned].join('\n'), ''))
     found.set(f.ruleId, {
       ...f,
-      message: 'El comando escribe un secreto en un archivo. Quedaría expuesto en el repo.',
+      message: 'The command writes a secret to a file. It would be exposed in the repo.',
     });
   return [...found.values()];
 }
@@ -113,8 +113,8 @@ export function scanSecrets(content: string, file: string): Finding[] {
         severity: 'critical',
         cwe: CWE_HARDCODED,
         location: { file, line },
-        message: `Hay una llave privada escrita en ${file || 'el archivo'} (línea ${line}). Quedaría expuesta en el historial de git.`,
-        fix: 'Guarda la llave en un archivo fuera del repo, agrégalo a .gitignore y lee su ruta con process.env.PRIVATE_KEY_PATH.',
+        message: `There's a private key written in ${file || 'the file'} (line ${line}). It would be exposed in the git history.`,
+        fix: 'Keep the key in a file outside the repo, add it to .gitignore and read its path with process.env.PRIVATE_KEY_PATH.',
       });
       return;
     }
@@ -132,7 +132,7 @@ export function scanSecrets(content: string, file: string): Finding[] {
 
     for (const [name, value] of assignments(text)) {
       if (!SENSITIVE_NAME.test(name) || !looksSecret(value, docs)) continue;
-      findings.push(at('secret/generic', `un secreto en "${name}"`, toEnvVar(name)));
+      findings.push(at('secret/generic', `a secret in "${name}"`, toEnvVar(name)));
       break;
     }
   });
@@ -156,7 +156,7 @@ function isPlaceholder(value: string): boolean {
   return PLACEHOLDER.test(value);
 }
 
-/** Entropía de Shannon en bits por carácter. */
+/** Shannon entropy in bits per character. */
 export function entropy(value: string): number {
   const counts = new Map<string, number>();
   for (const ch of value) counts.set(ch, (counts.get(ch) ?? 0) + 1);
@@ -177,14 +177,14 @@ export function toEnvVar(name: string): string {
     .toUpperCase();
 }
 
-/** El mensaje nunca incluye el valor: el texto va al modelo y al log. */
+/** The message never includes the value: the text goes to the model and the log. */
 function finding(rule: string, label: string, envVar: string, file: string, line: number): Finding {
   return {
     ruleId: rule,
     severity: 'critical',
     cwe: CWE_HARDCODED,
     location: { file, line },
-    message: `Se encontró ${label} en ${file || 'el archivo'} (línea ${line}). Un secreto en el repo queda expuesto en el historial.`,
-    fix: `Mueve el valor a una variable de entorno y léelo con process.env.${envVar}; agrega ${envVar} a .env.example sin valor.`,
+    message: `Found ${label} in ${file || 'the file'} (line ${line}). A secret in the repo stays exposed in the history.`,
+    fix: `Move the value to an environment variable and read it with process.env.${envVar}; add ${envVar} to .env.example without a value.`,
   };
 }

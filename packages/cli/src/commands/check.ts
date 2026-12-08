@@ -16,15 +16,17 @@ import { loadConfig } from '../config.js';
 
 const run = promisify(execFile);
 
-/** Un archivo más grande no es código que escriba un agente; se salta igual que en el motor. */
+/** A larger file isn't code an agent writes; it's skipped, just like in the engine. */
 const MAX_FILE_BYTES = 1_000_000;
-/** Marca de la línea que agrega `--install-hook`, para no duplicarla. */
-const HOOK_MARKER = '# vigia: revisión de seguridad antes del commit';
+/** Marker on the line `--install-hook` adds, so it isn't duplicated. */
+const HOOK_MARKER = '# vigia: security check before commit';
+/** Marker written by earlier versions, in Spanish: a hook that has it is already installed. */
+const LEGACY_HOOK_MARKER = '# vigia: revisión de seguridad antes del commit';
 const HOOK_LINE = `npx --no-install vigia check || exit 1 ${HOOK_MARKER}`;
 
 export interface CheckOptions {
   cwd: string;
-  /** Compara contra una rama base (GitHub Action, F31) en vez de revisar lo que está en stage. */
+  /** Compare against a base branch (GitHub Action, F31) instead of checking what's staged. */
   ci?: { base: string };
   config?: VigiaConfig;
   checks?: readonly Check[];
@@ -37,25 +39,25 @@ export interface FileFinding extends Finding {
 export interface CheckResult {
   files: number;
   findings: FileFinding[];
-  /** Hay al menos un hallazgo `high` o `critical`: el commit o el PR no pasa. */
+  /** There's at least one `high` or `critical` finding: the commit or the PR doesn't pass. */
   blocked: boolean;
 }
 
-/** Checks de código de los packs del MVP: secretos y reglas JS/TS (pack js), SQL en Python. */
+/** Code checks of the MVP packs: secrets and JS/TS rules (js pack), SQL in Python. */
 export const DEFAULT_CHECKS: readonly Check[] = [...jsPack.checks, ...pythonPack.checks];
 
 /**
- * `vigia check` (F10): pasa cada archivo agregado o modificado por los checks de código, como
- * un `post-edit`. Lee el contenido de git (stage o commit), no del disco: lo que se revisa es
- * exactamente lo que entra al commit.
+ * `vigia check` (F10): runs every added or modified file through the code checks, as
+ * a `post-edit`. It reads content from git (stage or commit), not from disk: what gets checked is
+ * exactly what goes into the commit.
  */
 export async function check(options: CheckOptions): Promise<CheckResult> {
   const { cwd } = options;
   const config = options.config ?? (await loadConfig(cwd)).config;
   const engine = new Engine(options.checks ?? DEFAULT_CHECKS, {
-    // Sin lectura de disco: el contenido siempre viene de git.
+    // No disk reads: content always comes from git.
     readFile: async () => {
-      throw new Error('vigia check no lee del disco');
+      throw new Error('vigia check does not read from disk');
     },
   });
   const ide = options.ci ? 'ci' : 'git';
@@ -74,14 +76,14 @@ export async function check(options: CheckOptions): Promise<CheckResult> {
   return { files: files.length, findings, blocked };
 }
 
-/** Rutas agregadas, copiadas o modificadas: en stage, o entre la base y HEAD en modo CI. */
+/** Added, copied or modified paths: staged, or between the base and HEAD in CI mode. */
 async function changedFiles(cwd: string, base?: string): Promise<string[]> {
   const range = base ? [`${base}...HEAD`] : ['--cached'];
   const { stdout } = await git(cwd, ['diff', ...range, '--name-only', '--diff-filter=ACM', '-z']);
   return stdout.split('\0').filter(Boolean);
 }
 
-/** Contenido de la ruta en el índice (`:ruta`) o en un commit. Binarios y archivos enormes: nada. */
+/** Content of the path in the index (`:path`) or in a commit. Binaries and huge files: nothing. */
 async function contentOf(cwd: string, file: string, rev: string): Promise<string | undefined> {
   const { stdout } = await git(cwd, ['show', `${rev}:${file}`], 'buffer');
   const bytes = stdout as unknown as Buffer;
@@ -95,7 +97,7 @@ function git(cwd: string, args: string[], encoding: 'utf8' | 'buffer' = 'utf8') 
   }>;
 }
 
-/** Una línea por hallazgo: `ruta:línea [regla] motivo → acción`, y un resumen al final. */
+/** One line per finding: `path:line [rule] reason → action`, and a summary at the end. */
 export function renderCheck(result: CheckResult): string {
   const lines = result.findings.map(
     (f) => `${f.file}:${f.location?.line ?? 1} ${formatFinding(f)}`,
@@ -104,22 +106,23 @@ export function renderCheck(result: CheckResult): string {
   if (result.blocked)
     lines.push(
       '',
-      `Vigía: ${blocking} hallazgo(s) bloqueante(s) en ${result.files} archivo(s). Corrige y vuelve a intentar.`,
+      `Vigía: ${blocking} blocking finding(s) in ${result.files} file(s). Fix them and try again.`,
     );
-  else lines.push(`Vigía: ${result.files} archivo(s) revisado(s), sin bloqueos.`);
+  else lines.push(`Vigía: ${result.files} file(s) checked, nothing blocked.`);
   return `${lines.join('\n')}\n`;
 }
 
 /**
- * `vigia check --install-hook`: agrega la llamada al hook `pre-commit` que use el repo
- * (respeta `core.hooksPath`). Si ya hay un hook, la suma al final; si ya está, no hace nada.
+ * `vigia check --install-hook`: adds the call to the repo's `pre-commit` hook
+ * (respects `core.hooksPath`). If a hook already exists, it's appended at the end; if it's already there, nothing happens.
  */
 export async function installHook(cwd: string): Promise<{ path: string; changed: boolean }> {
   const { stdout } = await git(cwd, ['rev-parse', '--git-path', 'hooks/pre-commit']);
   const rel = stdout.trim();
   const path = isAbsolute(rel) ? rel : join(cwd, rel);
   const current = await readFile(path, 'utf8').catch(() => undefined);
-  if (current?.includes(HOOK_MARKER)) return { path, changed: false };
+  if (current?.includes(HOOK_MARKER) || current?.includes(LEGACY_HOOK_MARKER))
+    return { path, changed: false };
 
   const next =
     current === undefined
@@ -135,13 +138,13 @@ export type CheckArgs =
   | { mode: 'install-hook'; cwd: string }
   | { mode: 'check'; cwd: string; ci?: { base: string } };
 
-/** `vigia check [--install-hook] [--ci [--base <rama>]]`. En CI la base por defecto es `origin/main`. */
+/** `vigia check [--install-hook] [--ci [--base <branch>]]`. In CI the default base is `origin/main`. */
 export function parseCheckArgs(args: string[], cwd: string): CheckArgs {
   if (args.includes('--install-hook')) return { mode: 'install-hook', cwd };
   if (!args.includes('--ci')) return { mode: 'check', cwd };
   const i = args.indexOf('--base');
   const base = (i >= 0 ? args[i + 1] : undefined) ?? 'origin/main';
-  // Una base que empiece por `-` sería una opción de git, no una rama.
-  if (base.startsWith('-')) throw new Error(`--base inválida: ${base}`);
+  // A base starting with `-` would be a git option, not a branch.
+  if (base.startsWith('-')) throw new Error(`invalid --base: ${base}`);
   return { mode: 'check', cwd, ci: { base } };
 }

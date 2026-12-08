@@ -1,6 +1,6 @@
 # Contributing to Vigía
 
-Thanks for helping make AI-assisted coding safer. This guide covers how we work. Issues and PRs are welcome in English or Spanish.
+Thanks for helping make AI-assisted coding safer. This guide covers how we work. English is the project's language for code, comments, messages and docs, so anyone can maintain it. Issues and PR discussions are welcome in English or Spanish.
 
 ## Workflow
 

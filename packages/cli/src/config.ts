@@ -8,13 +8,13 @@ export const CONFIG_FILE = '.vigia/config.yaml';
 
 export interface LoadedConfig {
   config: VigiaConfig;
-  /** Problema al leer la configuración; se usó la de por defecto en lo que no se pudo leer. */
+  /** Problem reading the configuration; the default was used for whatever couldn't be read. */
   warning?: string;
 }
 
 /**
- * Lee `.vigia/config.yaml` y la combina con `DEFAULT_CONFIG` sección por sección: lo que el
- * archivo no trae queda con su valor por defecto. Sin archivo, la configuración por defecto.
+ * Reads `.vigia/config.yaml` and merges it with `DEFAULT_CONFIG` section by section: whatever the
+ * file doesn't have keeps its default value. Without a file, the default configuration.
  */
 export async function loadConfig(projectRoot: string): Promise<LoadedConfig> {
   let text: string;
@@ -28,15 +28,15 @@ export async function loadConfig(projectRoot: string): Promise<LoadedConfig> {
     data = parse(text);
   } catch (e) {
     const reason = e instanceof Error ? e.message.split('\n')[0] : String(e);
-    return { config: DEFAULT_CONFIG, warning: `${CONFIG_FILE} no es YAML válido (${reason})` };
+    return { config: DEFAULT_CONFIG, warning: `${CONFIG_FILE} is not valid YAML (${reason})` };
   }
   if (data === null || data === undefined) return { config: DEFAULT_CONFIG };
   if (!isObject(data))
-    return { config: DEFAULT_CONFIG, warning: `${CONFIG_FILE} debe ser un objeto` };
+    return { config: DEFAULT_CONFIG, warning: `${CONFIG_FILE} must be an object` };
   return { config: mergeConfig(DEFAULT_CONFIG, data) };
 }
 
-/** Une por sección: objetos se combinan un nivel, listas y valores se reemplazan. */
+/** Merges by section: objects are combined one level deep, lists and values are replaced. */
 export function mergeConfig(base: VigiaConfig, data: Record<string, unknown>): VigiaConfig {
   const out: Record<string, unknown> = { ...base };
   for (const [key, value] of Object.entries(data)) {

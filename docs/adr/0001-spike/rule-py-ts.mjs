@@ -1,4 +1,4 @@
-// Regla py/sql-concat con web-tree-sitter + tree-sitter-python (WASM).
+// py/sql-concat rule with web-tree-sitter + tree-sitter-python (WASM).
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { Language, Parser } from 'web-tree-sitter';

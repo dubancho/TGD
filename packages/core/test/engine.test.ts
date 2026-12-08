@@ -5,7 +5,7 @@ import { DEFAULT_CONFIG, Engine, MemoryCache } from '../src/index.js';
 const shell = (command: string): HookEvent => ({
   ide: 'copilot',
   kind: 'pre-shell',
-  cwd: '/proyecto',
+  cwd: '/project',
   command,
   raw: {},
 });
@@ -28,7 +28,7 @@ const check = (
 const high: Finding = {
   ruleId: 'pkg/young',
   severity: 'high',
-  message: 'Versión de 3 h.',
+  message: 'Version from 3 h ago.',
   subject: 'left-pad',
 };
 const medium: Finding = {
@@ -38,13 +38,13 @@ const medium: Finding = {
 };
 
 describe('Engine', () => {
-  it('sin hallazgos permite', async () => {
+  it('allows without findings', async () => {
     const d = await new Engine([check('a', [])]).evaluate(shell('ls'), ctx());
     expect(d.action).toBe('allow');
     expect(d.findings).toEqual([]);
   });
 
-  it('un high bloquea y junta hallazgos de varios checks', async () => {
+  it('a high finding blocks and findings from several checks are merged', async () => {
     const d = await new Engine([check('a', [high]), check('b', [medium])]).evaluate(
       shell('npm i x'),
       ctx(),
@@ -53,25 +53,25 @@ describe('Engine', () => {
     expect(d.findings.map((f) => f.ruleId)).toEqual(['pkg/young', 'pkg/scripts']);
   });
 
-  it('medium solo advierte', async () => {
+  it('medium only warns', async () => {
     const d = await new Engine([check('b', [medium])]).evaluate(shell('npm i x'), ctx());
     expect(d.action).toBe('allow');
     expect(d.findings).toHaveLength(1);
   });
 
-  it('solo corre los checks que aplican al tipo de evento', async () => {
+  it('only runs the checks that apply to the event kind', async () => {
     const d = await new Engine([check('edit', [high], ['pre-edit'])]).evaluate(shell('ls'), ctx());
     expect(d.action).toBe('allow');
   });
 
-  it('mide la latencia de cada decisión', async () => {
+  it('measures the latency of each decision', async () => {
     let t = 100;
     const engine = new Engine([check('a', [])], { now: () => (t += 7) });
     const d = await engine.evaluate(shell('ls'), ctx());
     expect(d.latencyMs).toBe(7);
   });
 
-  it('desactiva reglas por id exacto o por prefijo', async () => {
+  it('disables rules by exact id or by prefix', async () => {
     const engine = new Engine([check('a', [high, medium])]);
     expect(
       (await engine.evaluate(shell('x'), ctx({ rules: { disabled: ['pkg/young'] } }))).action,
@@ -84,19 +84,19 @@ describe('Engine', () => {
     ).toEqual([]);
   });
 
-  it('una excepción explícita deja pasar el paquete y conserva el motivo', async () => {
+  it('an explicit exception lets the package through and keeps the reason', async () => {
     const config = ctx({
       packages: {
         ...DEFAULT_CONFIG.packages,
-        allow: [{ name: 'left-pad', reason: 'Aprobado por seguridad, ticket 12' }],
+        allow: [{ name: 'left-pad', reason: 'Approved by security, ticket 12' }],
       },
     });
     const d = await new Engine([check('a', [high])]).evaluate(shell('npm i left-pad'), config);
     expect(d.action).toBe('allow');
-    expect(d.suppressed).toEqual([{ ...high, reason: 'Aprobado por seguridad, ticket 12' }]);
+    expect(d.suppressed).toEqual([{ ...high, reason: 'Approved by security, ticket 12' }]);
   });
 
-  it('un check que falla o se pasa del presupuesto no bloquea y queda registrado', async () => {
+  it("a check that fails or exceeds the budget doesn't block and is recorded", async () => {
     const broken: Check = {
       id: 'roto',
       appliesTo: ['pre-shell'],
@@ -111,7 +111,7 @@ describe('Engine', () => {
     ]);
   });
 
-  it('con onError deny, una falla o un timeout bloquea (falla cerrada)', async () => {
+  it('with onError deny, a failure or a timeout blocks (fail closed)', async () => {
     const strict: Check = {
       id: 'pkg',
       appliesTo: ['pre-shell'],
@@ -121,10 +121,10 @@ describe('Engine', () => {
     const d = await new Engine([strict]).evaluate(shell('npm i x'), ctx({ timeoutMs: 20 }));
     expect(d.action).toBe('deny');
     expect(d.findings[0]).toMatchObject({ ruleId: 'engine/unverified', severity: 'high' });
-    expect(d.findings[0]?.message).toContain('pkg superó 20 ms');
+    expect(d.findings[0]?.message).toContain('pkg exceeded 20 ms');
   });
 
-  it('la configuración sobrescribe onError por id de check', async () => {
+  it('the configuration overrides onError by check id', async () => {
     const strict: Check = {
       id: 'pkg',
       appliesTo: ['pre-shell'],
@@ -139,13 +139,13 @@ describe('Engine', () => {
     expect(d.findings[0]?.ruleId).toBe('engine/check-error');
   });
 
-  it('rechaza ids duplicados', () => {
+  it('rejects duplicate ids', () => {
     expect(() => new Engine([check('a', []), check('a', [])])).toThrow(/duplicado/);
   });
 });
 
 describe('MemoryCache', () => {
-  it('expira por TTL', async () => {
+  it('expires by TTL', async () => {
     let now = 0;
     const cache = new MemoryCache(() => now);
     await cache.set('k', 1, 10);

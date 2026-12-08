@@ -1,49 +1,49 @@
-# Constitución de seguridad
+# Security constitution
 
-Aplica a todo cambio del proyecto, lo haga una persona o un agente. La idea de fondo: el agente no
-decide qué es seguro; la spec declara lo permitido y el entorno impide lo demás.
+It applies to every change in the project, whether a person or an agent makes it. The underlying
+idea: the agent doesn't decide what is safe; the spec declares what is allowed and the environment
+blocks everything else.
 
-## Los 6 principios de TGD
+## The 6 TGD principles
 
-1. **Restricción antes que instrucción.** Si una regla importa, es un hook, una prueba o un check
-   de CI, no una línea en el prompt.
-2. **Abuso primero.** Cada historia empieza con un caso de abuso y una prueba que falla.
-3. **Superficie declarada.** Dependencias, endpoints, datos sensibles y permisos van en el plan
-   antes de escribir código.
-4. **Menor privilegio del agente.** No lee secretos, no publica y no toca los controles.
-5. **Evidencia para cerrar.** "Listo" significa checks en verde, no la palabra del modelo.
-6. **Excepción explícita.** Solo una persona salta una compuerta, con el motivo por escrito.
+1. **Restriction over instruction.** If a rule matters, it's a hook, a test or a CI check, not a
+   line in the prompt.
+2. **Abuse first.** Every story starts with an abuse case and a failing test.
+3. **Declared surface.** Dependencies, endpoints, sensitive data and permissions go in the plan
+   before any code is written.
+4. **Least privilege for the agent.** It doesn't read secrets, publish, or touch the controls.
+5. **Evidence to close.** "Done" means green checks, not the model's word.
+6. **Explicit exceptions.** Only a person skips a gate, with the reason in writing.
 
-## Lo que Vigía bloquea
+## What Vigía blocks
 
-| Tema | Qué se bloquea | Reglas |
+| Area | What is blocked | Rules |
 | --- | --- | --- |
-| Paquetes | Inexistentes, con nombre parecido a uno popular, recién publicados o con vulnerabilidades graves | `pkg/*`, `typosquat/near-popular` |
-| Secretos | Llaves, tokens y contraseñas escritos en el código | `secret/*` |
-| Rutas protegidas | Leer `.env` y llaves; editar `.vigia/`, hooks, CI y `.npmrc` | `path/*` |
-| Comandos | `curl \| sh`, `chmod 777`, `git push --force` a main, borrar la raíz, cambiar el registro | `cmd/*` |
-| Código | SQL concatenado, `eval`, comandos o HTML con datos externos, TLS desactivado, hash débil | `js/*`, `py/sql-concat` |
-| Fase | Editar `src/` sin ningún `specs/<feature>/plan.md` | `phase/no-plan` |
+| Packages | Nonexistent, named like a popular one, just published, or with serious vulnerabilities | `pkg/*`, `typosquat/near-popular` |
+| Secrets | Keys, tokens and passwords written in the code | `secret/*` |
+| Protected paths | Reading `.env` and keys; editing `.vigia/`, hooks, `.git/`, CI and registry configuration | `path/*` |
+| Commands | `curl \| sh`, `chmod 777`, `git push --force` to main, `--no-verify`, deleting the root, changing the registry | `cmd/*` |
+| Code | Concatenated SQL, `eval`, commands or HTML built from external data, disabled TLS, weak hashing | `js/*`, `py/sql-concat` |
+| Phase | Editing `src/` without any `specs/<feature>/plan.md` | `phase/no-plan` |
 
-## Reglas que cumple el equipo
+## Rules the team follows
 
-Vigía no las verifica solo: se revisan en el PR.
+Vigía doesn't check these on its own: they're reviewed in the PR.
 
-- Se instala únicamente lo que el plan de la feature declara como dependencia aprobada.
-- Toda entrada externa se valida antes de usarse.
-- Cada historia de nivel medio o alto tiene al menos una prueba de abuso.
-- Las historias de nivel alto las revisa una persona.
+- Only install what the feature's plan declares as an approved dependency.
+- Validate all external input before using it.
+- Every medium or high level story has at least one abuse test.
+- A person reviews every high level story.
 
-## Excepciones
+## Exceptions
 
-Las hace una persona, en `.vigia/config.yaml`, siempre con motivo. El agente no puede editar ese
-archivo.
+A person makes them, in `.vigia/config.yaml`, always with a reason. The agent can't edit that file.
 
 ```yaml
 packages:
   allow:
-    - name: nombre-del-paquete
-      reason: Quién lo aprobó y por qué
+    - name: package-name
+      reason: Who approved it and why
 ```
 
-<!-- Ajusta las reglas del equipo a este proyecto. -->
+<!-- Adjust the team rules to this project. -->

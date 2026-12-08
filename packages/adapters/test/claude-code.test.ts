@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { claudeCodeAdapter as claude } from '../src/claude-code/index.js';
 import { ALLOW, DENY, payload, WARN } from './fixtures.js';
 
-// Fixtures reales de Claude Code 2.1.337 (ver docs/payloads.md).
+// Real Claude Code 2.1.337 fixtures (see docs/payloads.md).
 const parse = (name: string, kind: 'pre-shell' | 'post-edit' = 'pre-shell') =>
   claude.parse(kind, payload('claude-code', name), '/otro');
 
@@ -16,32 +16,32 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-describe('adaptador de Claude Code (F17)', () => {
-  it('convierte cada herramienta en su evento', () => {
+describe('Claude Code adapter (F17)', () => {
+  it('turns each tool into its event', () => {
     expect(parse('pre-bash')).toMatchObject({
       ide: 'claude-code',
       kind: 'pre-shell',
-      cwd: 'C:\\proyecto',
+      cwd: 'C:\\project',
       command: 'npm i lodahs',
     });
-    expect(parse('pre-read')).toMatchObject({ kind: 'pre-read', filePath: 'nota.txt' });
-    expect(parse('pre-write')).toMatchObject({ kind: 'pre-edit', filePath: 'src/saludo.js' });
-    expect(parse('pre-edit')).toMatchObject({ kind: 'pre-edit', content: "'buenas'" });
+    expect(parse('pre-read')).toMatchObject({ kind: 'pre-read', filePath: 'notes.txt' });
+    expect(parse('pre-write')).toMatchObject({ kind: 'pre-edit', filePath: 'src/greeting.js' });
+    expect(parse('pre-edit')).toMatchObject({ kind: 'pre-edit', content: "'hi'" });
     const post = parse('post-write', 'post-edit');
-    expect(post).toMatchObject({ kind: 'post-edit', filePath: 'src/saludo.js' });
+    expect(post).toMatchObject({ kind: 'post-edit', filePath: 'src/greeting.js' });
     expect(post).not.toHaveProperty('content');
   });
 
-  it('la raíz es CLAUDE_PROJECT_DIR aunque el agente haya cambiado de carpeta', () => {
-    vi.stubEnv('CLAUDE_PROJECT_DIR', 'C:\\proyecto');
-    const raw = { ...payload('claude-code', 'pre-write'), cwd: 'C:\\proyecto\\src' };
+  it('the root is CLAUDE_PROJECT_DIR even if the agent changed folders', () => {
+    vi.stubEnv('CLAUDE_PROJECT_DIR', 'C:\\project');
+    const raw = { ...payload('claude-code', 'pre-write'), cwd: 'C:\\project\\src' };
     expect(claude.parse('pre-edit', raw, '/otro')).toMatchObject({
-      cwd: 'C:\\proyecto',
-      filePath: 'src/saludo.js',
+      cwd: 'C:\\project',
+      filePath: 'src/greeting.js',
     });
   });
 
-  it('deny, allow y advertencias', () => {
+  it('deny, allow and warnings', () => {
     expect(JSON.parse(claude.render(DENY, parse('pre-bash')).stdout)).toEqual({
       hookSpecificOutput: {
         hookEventName: 'PreToolUse',
@@ -57,10 +57,10 @@ describe('adaptador de Claude Code (F17)', () => {
     });
   });
 
-  it('no repite la revisión si otro IDE ya tiene su hook de Vigía', async () => {
+  it("doesn't repeat the check if another IDE already has its Vigía hook", async () => {
     const root = await mkdtemp(join(tmpdir(), 'vigia-claude-'));
     const fromCopilot = { ...payload('claude-code', 'pre-bash'), cwd: root, timestamp: 'x' };
-    // Sin hooks propios de Copilot, sí revisa.
+    // Without Copilot's own hooks, it does check.
     expect(claude.parse('pre-shell', fromCopilot, root)).toMatchObject({ kind: 'pre-shell' });
 
     await mkdir(join(root, '.github/hooks'), { recursive: true });
@@ -70,11 +70,11 @@ describe('adaptador de Claude Code (F17)', () => {
   });
 });
 
-describe('adaptador de Claude Code: búsquedas y MCP', () => {
+describe('Claude Code adapter: searches and MCP', () => {
   const evt = (tool_name: string, tool_input: Record<string, unknown>) =>
     claude.parse('pre-read', { tool_name, tool_input, cwd: '/repo' }, '/repo');
 
-  it('Grep con ruta o glob se revisa como lectura', () => {
+  it('Grep with a path or glob is checked as a read', () => {
     expect(evt('Grep', { pattern: 'TOKEN', path: '/repo/.env' })).toMatchObject({
       kind: 'pre-read',
       filePath: '.env',
@@ -85,14 +85,14 @@ describe('adaptador de Claude Code: búsquedas y MCP', () => {
     });
   });
 
-  it('Glob usa el patrón como ruta', () => {
+  it('Glob uses the pattern as the path', () => {
     expect(evt('Glob', { pattern: '.env*' })).toMatchObject({
       kind: 'pre-read',
       filePath: '.env*',
     });
   });
 
-  it('una herramienta MCP que escribe se revisa como edición', () => {
+  it('an MCP tool that writes is checked as an edit', () => {
     expect(
       evt('mcp__filesystem__write_file', { path: '/repo/.claude/settings.json', content: '{}' }),
     ).toMatchObject({ kind: 'pre-edit', filePath: '.claude/settings.json' });

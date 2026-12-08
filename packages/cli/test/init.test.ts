@@ -23,7 +23,7 @@ const write = async (p: string, c: string) => {
   await writeFile(join(root, p), c);
 };
 
-/** Todos los archivos del proyecto con su contenido, para comparar dos corridas. */
+/** Every project file with its content, to compare two runs. */
 async function snapshot(dir = root): Promise<Record<string, string>> {
   const out: Record<string, string> = {};
   for (const e of await readdir(dir, { withFileTypes: true })) {
@@ -36,7 +36,7 @@ async function snapshot(dir = root): Promise<Record<string, string>> {
 }
 
 describe('vigia init (F12)', () => {
-  it('deja config, constitución, plantillas, instrucciones, hooks y .gitignore', async () => {
+  it('writes config, constitution, templates, instructions, hooks and .gitignore', async () => {
     await write('package.json', '{"name":"demo"}');
     const r = await init({ cwd: root });
     expect(r.ides).toEqual(['copilot', 'cursor', 'claude-code']);
@@ -61,7 +61,7 @@ describe('vigia init (F12)', () => {
     expect(await read('.cursor/hooks.json')).toContain('vigia hook cursor pre-shell');
   });
 
-  it('la config escrita la lee loadConfig y trae los packs detectados', async () => {
+  it('loadConfig reads the written config and it has the detected packs', async () => {
     await write('pyproject.toml', '[project]\nname="x"\n');
     await init({ cwd: root });
     expect(parse(await read('.vigia/config.yaml')).packs).toEqual(['python']);
@@ -71,7 +71,7 @@ describe('vigia init (F12)', () => {
     expect(config.packages.minReleaseAgeHours).toBe(48);
   });
 
-  it('correr init dos veces deja exactamente los mismos archivos (CA de F12)', async () => {
+  it('running init twice leaves exactly the same files (F12 criterion)', async () => {
     await write('package.json', '{}');
     await init({ cwd: root });
     const first = await snapshot();
@@ -80,16 +80,16 @@ describe('vigia init (F12)', () => {
     expect(await snapshot()).toEqual(first);
   });
 
-  it('no pisa un archivo que el usuario cambió: deja .vigia-new y avisa', async () => {
-    await write('CLAUDE.md', '# Mis reglas\n');
+  it("doesn't overwrite a file the user changed: writes .vigia-new and warns", async () => {
+    await write('CLAUDE.md', '# My rules\n');
     const r = await init({ cwd: root, ides: ['claude-code'] });
-    expect(await read('CLAUDE.md')).toBe('# Mis reglas\n');
+    expect(await read('CLAUDE.md')).toBe('# My rules\n');
     expect(await read('CLAUDE.md.vigia-new')).toContain('Vigía');
     expect(r.files.find((f) => f.path === 'CLAUDE.md')?.status).toBe('conflict');
     expect(renderInit(r)).toContain('CLAUDE.md.vigia-new');
   });
 
-  it('conserva los hooks del usuario y no duplica los de Vigía', async () => {
+  it("keeps the user's hooks and doesn't duplicate Vigía's", async () => {
     const mine = { command: './scripts/audit.sh', timeout: 5 };
     await write(
       '.cursor/hooks.json',
@@ -106,7 +106,7 @@ describe('vigia init (F12)', () => {
     expect(hooks.beforeReadFile).toHaveLength(1);
   });
 
-  it('conserva el resto de .claude/settings.json', async () => {
+  it('keeps the rest of .claude/settings.json', async () => {
     await write('.claude/settings.json', JSON.stringify({ permissions: { allow: ['Bash(ls)'] } }));
     await init({ cwd: root, ides: ['claude-code'] });
     const s = JSON.parse(await read('.claude/settings.json'));
@@ -114,20 +114,20 @@ describe('vigia init (F12)', () => {
     expect(JSON.stringify(s.hooks.PreToolUse)).toContain('vigia hook claude-code pre-shell');
   });
 
-  it('un JSON de hooks inválido no se toca', async () => {
+  it("an invalid hooks JSON isn't touched", async () => {
     await write('.cursor/hooks.json', '{ roto');
     const r = await init({ cwd: root, ides: ['cursor'] });
     expect(await read('.cursor/hooks.json')).toBe('{ roto');
     expect(r.files.find((f) => f.path === '.cursor/hooks.json')?.status).toBe('skipped');
   });
 
-  it('respeta un .gitignore existente y agrega solo lo que falta', async () => {
+  it("respects an existing .gitignore and only adds what's missing", async () => {
     await write('.gitignore', 'node_modules/\n.vigia/log/');
     await init({ cwd: root, ides: ['cursor'] });
     expect(await read('.gitignore')).toBe('node_modules/\n.vigia/log/\n# Vigía\n.vigia/cache/\n');
   });
 
-  it('en un repo git instala el pre-commit', async () => {
+  it('in a git repo it installs the pre-commit hook', async () => {
     await run('git', ['init', '-q'], { cwd: root });
     const r = await init({ cwd: root, ides: ['cursor'] });
     expect(r.preCommit?.status).toBe('updated');
@@ -135,13 +135,13 @@ describe('vigia init (F12)', () => {
   });
 });
 
-describe('detección de IDE y argumentos', () => {
-  it('detecta por carpetas', async () => {
+describe('IDE detection and arguments', () => {
+  it('detects by folders', async () => {
     await mkdir(join(root, '.cursor'));
     expect(await detectIdes(root)).toEqual(['cursor']);
   });
 
-  it('--ide elige y valida', () => {
+  it('--ide picks and validates', () => {
     expect(parseInitArgs(['--ide', 'copilot,cursor'], '/r').ides).toEqual(['copilot', 'cursor']);
     expect(parseInitArgs(['--ide=claude-code'], '/r').ides).toEqual(['claude-code']);
     expect(() => parseInitArgs(['--ide', 'vim'], '/r')).toThrow(/vim/);

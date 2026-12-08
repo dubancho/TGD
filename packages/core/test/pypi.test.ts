@@ -29,7 +29,7 @@ const respond = (status: number, body: unknown = {}) =>
   }));
 
 describe('PyPiRegistry', () => {
-  it('lee versiones con la fecha del primer archivo y omite las retiradas o vacías', async () => {
+  it('reads versions with the date of the first file and skips yanked or empty ones', async () => {
     const fetch = respond(200, doc);
     const info = await new PyPiRegistry({ fetch }).lookup('pypi', 'requests');
     expect(fetch).toHaveBeenCalledWith('https://pypi.org/pypi/requests/json', expect.anything());
@@ -39,23 +39,23 @@ describe('PyPiRegistry', () => {
     expect(info.versions['2.31.0']?.hasInstallScripts).toBe(false);
   });
 
-  it('404 es un paquete inexistente', async () => {
+  it('404 is a nonexistent package', async () => {
     const info = await new PyPiRegistry({ fetch: respond(404) }).lookup('pypi', 'no-existe-xyz');
     expect(info).toEqual({ ecosystem: 'pypi', name: 'no-existe-xyz', exists: false, versions: {} });
   });
 
-  it('otro error se propaga (el check falla cerrado)', async () => {
+  it('another error propagates (the check fails closed)', async () => {
     await expect(new PyPiRegistry({ fetch: respond(503) }).lookup('pypi', 'x')).rejects.toThrow(
       '503',
     );
   });
 
-  it('no atiende npm', async () => {
+  it("doesn't serve npm", async () => {
     await expect(new PyPiRegistry({ fetch: respond(200) }).lookup('npm', 'x')).rejects.toThrow();
   });
 });
 
-describe('resolveVersion con versiones de PyPI', () => {
+describe('resolveVersion with PyPI versions', () => {
   const info: PackageInfo = toPypiPackageInfo('django', {
     info: { version: '5.1' },
     releases: {
@@ -66,19 +66,19 @@ describe('resolveVersion con versiones de PyPI', () => {
     },
   });
 
-  it('una versión de dos partes publicada tal cual se encuentra', () => {
+  it('a two-part version published as is is found', () => {
     expect(resolveVersion(info, '5.1')?.version).toBe('5.1');
   });
 
-  it('un rango no soportado cae en latest', () => {
+  it('an unsupported range falls back to latest', () => {
     expect(resolveVersion(info, '>=4.2')?.version).toBe('5.1');
   });
 
-  it('una prerelease con letras no cuenta como la más reciente de la serie', () => {
+  it("a prerelease with letters doesn't count as the latest of the series", () => {
     expect(resolveVersion(info, '5')?.version).toBe('5.1.1');
   });
 
-  it('una exacta que no existe sigue siendo undefined', () => {
+  it('a nonexistent exact version is still undefined', () => {
     expect(resolveVersion(info, '5.1.9')).toBeUndefined();
   });
 });
@@ -93,14 +93,14 @@ describe('RegistryByEcosystem', () => {
     }),
   });
 
-  it('enruta cada ecosistema a su registro', async () => {
+  it('routes each ecosystem to its registry', async () => {
     const r = new RegistryByEcosystem({ npm: fake('npm'), pypi: fake('pypi') });
     expect((await r.lookup('npm', 'a')).exists).toBe(true);
     expect((await r.lookup('pypi', 'a')).exists).toBe(true);
     expect(r.ecosystems).toEqual(['npm', 'pypi']);
   });
 
-  it('un ecosistema sin registro falla', async () => {
+  it('an ecosystem without a registry fails', async () => {
     await expect(
       new RegistryByEcosystem({ npm: fake('npm') }).lookup('pypi', 'a'),
     ).rejects.toThrow();

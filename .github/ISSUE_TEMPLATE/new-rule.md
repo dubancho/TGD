@@ -1,7 +1,7 @@
 ---
 name: New rule or false positive
 about: Propose a rule, or report one that blocks something legitimate
-labels: reglas
+labels: enhancement
 ---
 
 **Language / framework:**

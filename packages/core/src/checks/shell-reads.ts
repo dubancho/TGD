@@ -1,9 +1,9 @@
 /**
- * Qué archivos leería un comando de shell. Cubre lo que un agente escribe de forma natural
- * (`cat`, `head`, `grep`, `Get-Content`, `< archivo`…). No es un intérprete de shell.
+ * Which files a shell command would read. Covers what an agent naturally writes
+ * (`cat`, `head`, `grep`, `Get-Content`, `< file`…). It isn't a shell interpreter.
  */
 
-/** Muestran o transforman el contenido de cada archivo que reciben. */
+/** Print or transform the content of every file they receive. */
 const READERS = new Set([
   'cat',
   'bat',
@@ -25,14 +25,14 @@ const READERS = new Set([
   'diff',
   'source',
   '.',
-  // Windows y PowerShell
+  // Windows and PowerShell
   'type',
   'gc',
   'get-content',
   'import-csv',
   'format-hex',
 ]);
-/** El primer argumento es el patrón o el programa, no un archivo. */
+/** The first argument is the pattern or the program, not a file. */
 const SEARCHERS = new Set([
   'grep',
   'egrep',
@@ -46,10 +46,10 @@ const SEARCHERS = new Set([
   'jq',
   'yq',
 ]);
-/** Leen el origen; el último argumento es el destino. */
+/** Read the source; the last argument is the destination. */
 const COPIERS = new Set(['cp', 'mv', 'scp', 'rsync', 'copy', 'copy-item', 'move-item']);
 const GIT_READS = new Set(['show', 'diff', 'cat-file', 'blame', 'log', 'grep']);
-/** Nombran archivos sin mostrar su contenido: mencionar `.env` aquí no lo filtra. */
+/** Name files without printing their content: mentioning `.env` here doesn't leak it. */
 const MENTION_ONLY = new Set([
   'echo',
   'printf',
@@ -79,7 +79,7 @@ const MENTION_ONLY = new Set([
   'get-item',
   'get-childitem',
 ]);
-/** Solo leen o listan: pueden nombrar la configuración protegida sin cambiarla. */
+/** Only read or list: they can name protected configuration without changing it. */
 const READ_ONLY = new Set([
   ...READERS,
   ...[...SEARCHERS].filter((b) => b !== 'sed' && b !== 'awk'),
@@ -107,21 +107,21 @@ const INTERPRETERS = new Set([
 const INLINE_CODE = /^(?:-c|-e|-p|-r|-pe|-ne|--eval|--print|eval)$/;
 const DOTNET_READ = /::(?:ReadAll\w+|ReadLines|OpenText|OpenRead)\(\s*["']([^"']+)["']/gi;
 
-/** Textos entre comillas de un código en línea: ahí van las rutas que abre. */
+/** Quoted strings in inline code: that's where the paths it opens go. */
 function literals(command: string): string[] {
   return command.split(/\\?["'`]/).filter((piece) => piece !== '' && !/\s/.test(piece));
 }
 
 const unquote = (token: string) => token.replace(/^["']+|["']+$/g, '');
 
-/** Palabras de un tramo, respetando comillas. */
+/** Words of a segment, respecting quotes. */
 function words(segment: string): string[] {
   return [...segment.matchAll(/"([^"]*)"|'([^']*)'|([^\s"']+)/g)].map(
     (m) => m[1] ?? m[2] ?? m[3] ?? '',
   );
 }
 
-/** Corta por `;`, `|`, `&`, saltos de línea y sustituciones, sin partir lo que va entre comillas. */
+/** Splits on `;`, `|`, `&`, newlines and substitutions, without breaking what's inside quotes. */
 function segments(command: string): string[] {
   const out: string[] = [];
   let current = '';
@@ -143,8 +143,8 @@ function segments(command: string): string[] {
 }
 
 /**
- * El comando sin el cuerpo de los heredocs: `cat << EOF … EOF` es texto, no comandos. El código
- * que un intérprete lee por heredoc se revisa aparte, con `literals`.
+ * The command without heredoc bodies: `cat << EOF … EOF` is text, not commands. Code an
+ * interpreter reads through a heredoc is checked separately, with `literals`.
  */
 function withoutHeredocs(command: string): string {
   return command.replace(
@@ -153,10 +153,10 @@ function withoutHeredocs(command: string): string {
   );
 }
 
-/** Rutas que el comando leería, tal como están escritas. */
+/** Paths the command would read, as written. */
 export function readTargets(command: string, depth = 0): string[] {
   const targets: string[] = [];
-  // `$( … )` y las comillas invertidas se ejecutan aunque estén entre comillas dobles.
+  // `$( … )` and backticks run even inside double quotes.
   if (depth < 2)
     for (const m of command.matchAll(/\$\(([^()]*)\)|`([^`]*)`/g))
       targets.push(...readTargets(m[1] ?? m[2] ?? '', depth + 1));
@@ -164,7 +164,7 @@ export function readTargets(command: string, depth = 0): string[] {
   for (const m of command.matchAll(DOTNET_READ)) targets.push(m[1] ?? '');
 
   for (const segment of segments(withoutHeredocs(command))) {
-    // `< archivo` alimenta a cualquier programa; `<<` es un texto en línea, no un archivo.
+    // `< file` feeds any program; `<<` is inline text, not a file.
     for (const m of segment.matchAll(/(?<!<)<(?![<(=])\s*(["']?)([^\s"'<>]+)\1/g))
       targets.push(m[2] ?? '');
 
@@ -178,7 +178,7 @@ export function readTargets(command: string, depth = 0): string[] {
       .toLowerCase();
     const args = all.slice(i + 1);
 
-    // `curl -d @archivo`, `-F campo=@archivo`: envía el contenido fuera.
+    // `curl -d @file`, `-F field=@file`: sends the content out.
     if (bin === 'curl' || bin === 'wget')
       for (const arg of args) {
         const file =
@@ -195,11 +195,11 @@ export function readTargets(command: string, depth = 0): string[] {
       if (flag !== -1) targets.push(...readTargets(args.slice(flag + 1).join(' '), depth + 1));
     }
 
-    // `python -c "…"`, `node -e "…"` o un heredoc: el archivo se abre desde el código.
+    // `python -c "…"`, `node -e "…"` or a heredoc: the file is opened from code.
     if (INTERPRETERS.has(bin) && (args.some((a) => INLINE_CODE.test(a)) || segment.includes('<<')))
       targets.push(...literals(command));
 
-    // `-Path:x` y `--file=x` llevan la ruta pegada a la opción.
+    // `-Path:x` and `--file=x` carry the path attached to the option.
     const positional = args
       .map((a) => (a.startsWith('-') ? (/^-[\w-]+[:=](.+)$/.exec(a)?.[1] ?? '') : a))
       .flatMap((a) => a.split(','))
@@ -214,15 +214,15 @@ export function readTargets(command: string, depth = 0): string[] {
     else if (bin === 'find' && args.some((a) => /^-(?:exec|execdir|ok|okdir|fprint)/.test(a)))
       targets.push(...positional);
     else if (bin && !MENTION_ONLY.has(bin))
-      // Cualquier otro programa que recibe el secreto (`dd if=.env`, `ln -s .env x`, `vim .env`,
-      // `node --env-file=.env -e …`) puede mostrarlo. Solo `--env-file` sin código en línea pasa:
-      // el programa recibe las variables sin imprimir el archivo.
+      // Any other program that receives the secret (`dd if=.env`, `ln -s .env x`, `vim .env`,
+      // `node --env-file=.env -e …`) can print it. Only `--env-file` without inline code passes:
+      // the program gets the variables without printing the file.
       targets.push(...mentioned(all.slice(i + 1), INTERPRETERS.has(bin)));
   }
   return targets.map(unquote).filter((t) => t !== '');
 }
 
-/** Argumentos que nombran un archivo: `if=x`, `--opt=x` y `-Opt:x` quedan como `x`. */
+/** Arguments that name a file: `if=x`, `--opt=x` and `-Opt:x` become `x`. */
 function mentioned(args: string[], interpreter: boolean): string[] {
   const inline = interpreter && args.some((a) => INLINE_CODE.test(a));
   const out: string[] = [];
@@ -236,9 +236,9 @@ function mentioned(args: string[], interpreter: boolean): string[] {
 }
 
 /**
- * Archivos que el comando podría crear, cambiar, mover o borrar: redirecciones (`>`, `>>`), `tee`
- * y los argumentos de cualquier programa que no sea de solo lectura. Es amplio a propósito: se
- * usa solo contra la configuración protegida, que el agente no tiene por qué tocar.
+ * Files the command could create, change, move or delete: redirections (`>`, `>>`), `tee`
+ * and the arguments of any program that isn't read-only. Broad on purpose: it's only
+ * used against protected configuration, which the agent has no reason to touch.
  */
 export function shellWrites(command: string, depth = 0): string[] {
   const targets: string[] = [];
@@ -268,9 +268,9 @@ export function shellWrites(command: string, depth = 0): string[] {
       targets.push(...literals(command));
 
     if (bin === 'git') {
-      // `git config core.hooksPath x` y `git -c core.hooksPath=x …` apagan los hooks de git.
+      // `git config core.hooksPath x` and `git -c core.hooksPath=x …` turn off git hooks.
       if (args.some((a) => /^core\.hookspath(?:=|$)/i.test(a))) targets.push('.git/config');
-      // El subcomando es el primer argumento que no es opción ni valor de `-C` o `-c`.
+      // The subcommand is the first argument that isn't an option or the value of `-C` or `-c`.
       const sub = args.findIndex(
         (a, n) => !a.startsWith('-') && args[n - 1] !== '-C' && args[n - 1] !== '-c',
       );
@@ -286,9 +286,9 @@ export function shellWrites(command: string, depth = 0): string[] {
 }
 
 /**
- * El comando como lo ve la shell después de quitar lo que solo sirve para disfrazar una ruta:
- * variables asignadas en el mismo comando (`f=.env; cat $f`), comillas pegadas (`.e""nv`)
- * y escapes (`.e\\nv`). No es un intérprete: cubre los disfraces más baratos.
+ * The command as the shell sees it after removing what only serves to disguise a path:
+ * variables assigned in the same command (`f=.env; cat $f`), glued quotes (`.e""nv`)
+ * and escapes (`.e\\nv`). It isn't an interpreter: it covers the cheapest disguises.
  */
 export function unobfuscate(command: string): string {
   const vars = new Map<string, string>();

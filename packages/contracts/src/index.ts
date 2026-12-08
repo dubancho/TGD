@@ -1,20 +1,20 @@
 /**
- * Contratos compartidos de Vigía.
- * Única fuente de tipos entre core, adapters, cli y packs. No depende de ningún otro paquete
- * y no contiene lógica: solo tipos y constantes.
+ * Vigía's shared contracts.
+ * The single source of types for core, adapters, cli and packs. It depends on no other package
+ * and holds no logic: only types and constants.
  */
 
-/** Sube el número mayor cuando un cambio rompa a core, adapters o packs. */
+/** Bump the major number when a change breaks core, adapters or packs. */
 export const CONTRACTS_VERSION = '1.3.0';
 
-// ─── Eventos ────────────────────────────────────────────────────────────────
+// ─── Events ─────────────────────────────────────────────────────────────────
 
 export type Ide = 'copilot' | 'cursor' | 'claude-code' | 'git' | 'ci';
 
-/** Momento del ciclo del agente en que llega el evento. */
+/** Point of the agent's cycle at which the event arrives. */
 export type EventKind = 'pre-shell' | 'pre-read' | 'pre-edit' | 'post-edit' | 'stop';
 
-/** Eventos válidos, para validar lo que llega por la línea de comandos. */
+/** Valid events, to validate what comes from the command line. */
 export const EVENT_KINDS: readonly EventKind[] = [
   'pre-shell',
   'pre-read',
@@ -26,62 +26,62 @@ export const EVENT_KINDS: readonly EventKind[] = [
 export interface HookEvent {
   ide: Ide;
   kind: EventKind;
-  /** Raíz del proyecto. */
+  /** Project root. */
   cwd: string;
-  /** Sesión del agente, si el IDE la expone. Permite agrupar el log y el reporte. */
+  /** Agent session, if the IDE exposes one. Used to group the log and the report. */
   sessionId?: string;
-  /** Comando de shell en `pre-shell`. */
+  /** Shell command on `pre-shell`. */
   command?: string;
-  /** Ruta relativa a `cwd` en eventos de lectura o edición. */
+  /** Path relative to `cwd` on read or edit events. */
   filePath?: string;
   /**
-   * Contenido nuevo del archivo en eventos de edición. En `post-edit`, si el IDE no lo manda,
-   * el motor lo lee del disco.
+   * New file content on edit events. On `post-edit`, if the IDE doesn't send it,
+   * the engine reads it from disk.
    */
   content?: string;
-  /** Payload original del IDE, solo para depuración y log. */
+  /** Original IDE payload, only for debugging and the log. */
   raw: unknown;
 }
 
-// ─── Hallazgos y decisión ───────────────────────────────────────────────────
+// ─── Findings and decision ──────────────────────────────────────────────────
 
 export type Severity = 'low' | 'medium' | 'high' | 'critical';
 
-/** Severidades que producen `deny`. */
+/** Severities that produce `deny`. */
 export const BLOCKING_SEVERITIES: readonly Severity[] = ['high', 'critical'];
 
 export interface Finding {
-  /** Id estable, p. ej. `js/sql-concat` o `pkg/not-found`. */
+  /** Stable id, e.g. `js/sql-concat` or `pkg/not-found`. */
   ruleId: string;
   severity: Severity;
-  /** Motivo, dirigido al modelo. */
+  /** Reason, addressed to the model. */
   message: string;
-  /** Alternativa concreta que el agente puede aplicar. */
+  /** Concrete alternative the agent can apply. */
   fix?: string;
   cwe?: `CWE-${number}`;
   location?: { file: string; line: number };
-  /** Paquete o recurso afectado, p. ej. `lodash`. Las excepciones de la configuración se aplican sobre este campo. */
+  /** Affected package or resource, e.g. `lodash`. Configuration exceptions match on this field. */
   subject?: string;
 }
 
-/** Hallazgo que se dejó pasar por una excepción explícita de la configuración. */
+/** Finding let through by an explicit exception in the configuration. */
 export interface SuppressedFinding extends Finding {
   reason: string;
 }
 
 export interface Decision {
-  /** El MVP no usa `ask`: no todos los IDE lo aplican. */
+  /** The MVP doesn't use `ask`: not every IDE enforces it. */
   action: 'allow' | 'deny';
   findings: Finding[];
   suppressed: SuppressedFinding[];
-  /** Texto que vuelve al modelo. Vacío cuando no hay nada que decirle. */
+  /** Text sent back to the model. Empty when there's nothing to tell it. */
   agentMessage: string;
   latencyMs: number;
 }
 
-// ─── Adaptadores ────────────────────────────────────────────────────────────
+// ─── Adapters ───────────────────────────────────────────────────────────────
 
-/** Lo que `vigia hook` le devuelve al IDE. */
+/** What `vigia hook` returns to the IDE. */
 export interface AdapterOutput {
   stdout: string;
   stderr: string;
@@ -89,18 +89,18 @@ export interface AdapterOutput {
 }
 
 /**
- * Traduce entre el formato de un IDE y el motor (F15 a F17). `vigia hook <ide> <evento>`
- * llama a `parse` con el JSON que el IDE manda por stdin y devuelve lo que diga `render`.
+ * Translates between an IDE's format and the engine (F15 to F17). `vigia hook <ide> <event>`
+ * calls `parse` with the JSON the IDE sends on stdin and returns whatever `render` says.
  */
 export interface Adapter {
   ide: Ide;
-  /** Payload del IDE → evento del motor. Lanza si el payload no sirve para ese evento. */
+  /** IDE payload → engine event. Throws if the payload doesn't fit that event. */
   parse(kind: EventKind, raw: unknown, cwd: string): HookEvent;
-  /** Decisión del motor → respuesta en el formato que el IDE entiende (JSON y/o código de salida). */
+  /** Engine decision → response in the format the IDE understands (JSON and/or exit code). */
   render(decision: Decision, event: HookEvent): AdapterOutput;
 }
 
-// ─── Checks y packs ─────────────────────────────────────────────────────────
+// ─── Checks and packs ───────────────────────────────────────────────────────
 
 export interface Cache {
   get<T>(key: string): Promise<T | undefined>;
@@ -109,22 +109,22 @@ export interface Cache {
 
 export interface Context {
   config: VigiaConfig;
-  /** Caché clave-valor con TTL, compartida entre checks. */
+  /** Key-value cache with TTL, shared between checks. */
   cache: Cache;
 }
 
 export interface Check {
-  /** Prefijo del `ruleId` de sus hallazgos, p. ej. `pkg` o `js`. */
+  /** Prefix of its findings' `ruleId`, e.g. `pkg` or `js`. */
   id: string;
   appliesTo: readonly EventKind[];
   /**
-   * Qué hacer si el check falla o se pasa del presupuesto. `deny` = falla cerrada:
-   * se bloquea porque no se pudo verificar. Por defecto `allow` (queda en el log).
+   * What to do if the check fails or exceeds the budget. `deny` = fail closed:
+   * block because it couldn't be verified. Defaults to `allow` (recorded in the log).
    */
   onError?: OnError;
   /**
-   * Extensiones que atiende, en minúsculas y con punto (`.ts`). En eventos con `filePath`, el motor
-   * no llama al check si el archivo no coincide. Sin definir = cualquier archivo.
+   * Extensions it handles, lowercase and with a dot (`.ts`). On events with `filePath`, the engine
+   * doesn't call the check if the file doesn't match. Undefined = any file.
    */
   fileExtensions?: readonly string[];
   run(event: HookEvent, ctx: Context): Promise<Finding[]>;
@@ -137,12 +137,12 @@ export type Ecosystem = 'npm' | 'pypi';
 export interface PackageRef {
   ecosystem: Ecosystem;
   name: string;
-  /** Versión o rango tal como lo escribió el agente. Sin versión = la última. */
+  /** Version or range as the agent wrote it. No version = the latest. */
   version?: string;
 }
 
 export interface InstallParser {
-  /** Devuelve los paquetes que instala el comando, o null si no es un comando de instalación. */
+  /** Returns the packages the command installs, or null if it isn't an install command. */
   parse(command: string): PackageRef[] | null;
 }
 
@@ -153,13 +153,13 @@ export interface Pack {
   installParsers: readonly InstallParser[];
 }
 
-// ─── Fuentes externas (puertos) ─────────────────────────────────────────────
+// ─── External sources (ports) ───────────────────────────────────────────────
 
 export interface PublishedVersion {
   version: string;
   /** ISO 8601. */
   publishedAt: string;
-  /** Tiene preinstall, install o postinstall. */
+  /** Has preinstall, install or postinstall. */
   hasInstallScripts: boolean;
 }
 
@@ -171,36 +171,36 @@ export interface PackageInfo {
   versions: Record<string, PublishedVersion>;
 }
 
-/** Registro de paquetes (npm, PyPI). Implementado en core; falso en pruebas. */
+/** Package registry (npm, PyPI). Implemented in core; faked in tests. */
 export interface PackageRegistry {
   lookup(ecosystem: Ecosystem, name: string): Promise<PackageInfo>;
 }
 
 export interface Advisory {
-  /** Id de OSV, p. ej. `GHSA-35jh-r3h4-6jhm`. */
+  /** OSV id, e.g. `GHSA-35jh-r3h4-6jhm`. */
   id: string;
   aliases: string[];
   summary: string;
   severity: Severity;
-  /** Primera versión corregida, si existe. */
+  /** First fixed version, if any. */
   fixedIn?: string;
 }
 
-/** Base de vulnerabilidades (OSV). */
+/** Vulnerability database (OSV). */
 export interface AdvisorySource {
   query(ecosystem: Ecosystem, name: string, version: string): Promise<Advisory[]>;
 }
 
 // ─── Log ────────────────────────────────────────────────────────────────────
 
-/** Una línea de `.vigia/log/*.jsonl`. */
+/** One line of `.vigia/log/*.jsonl`. */
 export interface LogEntry {
   /** ISO 8601. */
   ts: string;
   sessionId?: string;
   ide: Ide;
   kind: EventKind;
-  /** Comando o archivo que motivó el evento. */
+  /** Command or file that triggered the event. */
   target?: string;
   action: Decision['action'];
   ruleIds: string[];
@@ -208,23 +208,23 @@ export interface LogEntry {
   latencyMs: number;
 }
 
-// ─── Configuración ──────────────────────────────────────────────────────────
+// ─── Configuration ──────────────────────────────────────────────────────────
 
 export interface VigiaConfig {
   packs: string[];
   packages: {
     minReleaseAgeHours: number;
     blockInstallScripts: 'deny' | 'warn' | 'off';
-    /** Excepciones explícitas: siempre con motivo. */
+    /** Explicit exceptions: always with a reason. */
     allow: { name: string; reason: string }[];
   };
   rules: { disabled: string[] };
   protectedPaths: string[];
-  /** Compuerta de fase: carpetas que no se editan sin `specs/<feature>/plan.md`. */
+  /** Phase gate: folders that can't be edited without `specs/<feature>/plan.md`. */
   phase?: { protectedDirs: string[] };
   sources: { osv: boolean };
-  /** Presupuesto total por evento. Si un check se pasa, se aplica su `onError`. */
+  /** Total budget per event. If a check exceeds it, its `onError` applies. */
   timeoutMs: number;
-  /** Sobrescribe `Check.onError` por id de check, p. ej. `{ pkg: 'allow' }` en una red sin acceso al registro. */
+  /** Overrides `Check.onError` by check id, e.g. `{ pkg: 'allow' }` on a network without registry access. */
   onError?: Record<string, OnError>;
 }

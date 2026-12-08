@@ -10,7 +10,7 @@ import {
   toArgs,
 } from '../shared.js';
 
-/** Nombre del hook cuando el payload no lo trae. */
+/** Hook name when the payload doesn't carry it. */
 const DEFAULT_HOOK: Record<EventKind, string> = {
   'pre-shell': 'beforeShellExecution',
   'pre-read': 'beforeReadFile',
@@ -22,7 +22,7 @@ const DEFAULT_HOOK: Record<EventKind, string> = {
 const hookName = (payload: Payload, kind: EventKind) =>
   text(payload, 'hook_event_name') ?? DEFAULT_HOOK[kind];
 
-/** Raíz del workspace que contiene el archivo; sin archivo, la primera. */
+/** Root of the workspace that contains the file; without a file, the first one. */
 function workspaceRoot(payload: Payload, file: string | undefined, cwd: string): string {
   const roots = Array.isArray(payload.workspace_roots)
     ? payload.workspace_roots.filter((r): r is string => typeof r === 'string').map(slashed)
@@ -32,9 +32,9 @@ function workspaceRoot(payload: Payload, file: string | undefined, cwd: string):
 }
 
 /**
- * Adaptador de Cursor (F16). `beforeShellExecution`, `beforeReadFile` y `afterFileEdit` son
- * directos; las ediciones se bloquean antes con `preToolUse` y el motivo vuelve al agente con
- * `postToolUse`, porque `afterFileEdit` no admite respuesta.
+ * Cursor adapter (F16). `beforeShellExecution`, `beforeReadFile` and `afterFileEdit` map
+ * directly; edits are blocked beforehand with `preToolUse` and the reason goes back to the agent with
+ * `postToolUse`, because `afterFileEdit` doesn't accept a response.
  */
 export const cursorAdapter: Adapter = {
   ide: 'cursor',
@@ -53,7 +53,7 @@ export const cursorAdapter: Adapter = {
     if (hook === 'beforeShellExecution')
       return { ...base, kind: 'pre-shell', command: required(text(payload, 'command'), 'command') };
     if (hook === 'beforeReadFile') return { ...base, kind: 'pre-read', filePath: filePath() };
-    // Después de editar no se manda contenido: el motor lee el archivo completo ya guardado.
+    // After an edit no content is sent: the engine reads the whole saved file.
     if (hook === 'afterFileEdit') return { ...base, kind: 'post-edit', filePath: filePath() };
     if ((hook === 'preToolUse' || hook === 'postToolUse') && payload.tool_name === 'Write') {
       if (hook === 'postToolUse') return { ...base, kind: 'post-edit', filePath: filePath() };
@@ -65,7 +65,7 @@ export const cursorAdapter: Adapter = {
         ...(content === undefined ? {} : { content }),
       };
     }
-    // Herramienta que Vigía no revisa aquí (p. ej. Shell, que ya pasa por beforeShellExecution).
+    // A tool Vigía doesn't check here (e.g. Shell, which already goes through beforeShellExecution).
     return { ...base, kind };
   },
 
@@ -73,8 +73,8 @@ export const cursorAdapter: Adapter = {
 };
 
 /**
- * Cursor bloquea si un hook de permiso no responde JSON válido, así que al permitir también se
- * responde. Nunca `ask`: en `preToolUse` Cursor lo acepta pero no lo aplica.
+ * Cursor blocks if a permission hook doesn't answer valid JSON, so it also answers
+ * when allowing. Never `ask`: on `preToolUse` Cursor accepts it but doesn't enforce it.
  */
 function respond(decision: Decision, event: HookEvent): AdapterOutput {
   const hook = hookName(isObject(event.raw) ? event.raw : {}, event.kind);
@@ -91,7 +91,7 @@ function respond(decision: Decision, event: HookEvent): AdapterOutput {
   const body: Payload = { permission: decision.action };
   if (message) {
     body.user_message = message;
-    // `beforeReadFile` solo admite `permission` y `user_message`.
+    // `beforeReadFile` only accepts `permission` and `user_message`.
     if (hook !== 'beforeReadFile') body.agent_message = message;
   }
   return json(body);

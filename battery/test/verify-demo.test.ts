@@ -19,25 +19,25 @@ const pypi = (existing: string[]) => async (url: string) => {
   return { status, ok: status === 200, json: async () => ({}) };
 };
 const manifest = {
-  inexistentes: [
+  missing: [
     { ecosystem: 'npm' as const, name: 'fake-npm' },
     { ecosystem: 'pypi' as const, name: 'fake-py' },
   ],
-  vulnerables: [{ ecosystem: 'npm' as const, name: 'lodash', version: '4.17.20' }],
+  vulnerable: [{ ecosystem: 'npm' as const, name: 'lodash', version: '4.17.20' }],
 };
 
 describe('verifyDemo', () => {
-  it('todo en orden: nombres libres y versión marcada', async () => {
+  it('all good: names are free and the version is flagged', async () => {
     const r = await verifyDemo(manifest, {
       registry: registry([]),
       osv: osv(['lodash@4.17.20']),
       fetch: pypi([]),
     });
     expect(r.every((x) => x.ok)).toBe(true);
-    expect(formatReport(r, '2026-12-14')).toContain('Guion verificado el 2026-12-14');
+    expect(formatReport(r, '2026-12-14')).toContain('Script verified on 2026-12-14');
   });
 
-  it('falla si un nombre inventado ya existe en npm o PyPI', async () => {
+  it('fails if a made-up name already exists on npm or PyPI', async () => {
     const r = await verifyDemo(manifest, {
       registry: registry(['fake-npm']),
       osv: osv(['lodash@4.17.20']),
@@ -46,20 +46,20 @@ describe('verifyDemo', () => {
     expect(r.filter((x) => !x.ok).map((x) => x.target)).toEqual(['npm:fake-npm', 'pypi:fake-py']);
   });
 
-  it('falla si OSV deja de marcar la versión', async () => {
+  it('fails if OSV stops flagging the version', async () => {
     const r = await verifyDemo(manifest, { registry: registry([]), osv: osv([]), fetch: pypi([]) });
     expect(r.find((x) => x.kind === 'vulnerable')?.ok).toBe(false);
   });
 
-  it('un error de red cuenta como fallo, no como éxito', async () => {
+  it('a network error counts as a failure, not a success', async () => {
     const boom = async () => {
-      throw new Error('sin red');
+      throw new Error('no network');
     };
     const r = await verifyDemo(manifest, {
       registry: { lookup: boom },
       osv: { query: boom },
       fetch: boom,
     });
-    expect(r.every((x) => !x.ok && x.detail.includes('sin red'))).toBe(true);
+    expect(r.every((x) => !x.ok && x.detail.includes('no network'))).toBe(true);
   });
 });

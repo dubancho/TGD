@@ -1,7 +1,7 @@
 {
   "session_id": "00000000-0000-0000-0000-000000000001",
-  "transcript_path": "C:\\Users\\usuario\\.claude\\projects\\proyecto\\sesion.jsonl",
-  "cwd": "C:\\proyecto",
+  "transcript_path": "C:\\Users\\user\\.claude\\projects\\project\\session.jsonl",
+  "cwd": "C:\\project",
   "prompt_id": "00000000-0000-0000-0000-000000000002",
   "permission_mode": "default",
   "effort": {

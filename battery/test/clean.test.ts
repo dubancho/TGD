@@ -18,14 +18,14 @@ const bin = here('../../packages/cli/dist/bin.js');
 const loadSuite = async () =>
   JSON.parse(await readFile(here('../clean/tasks.json'), 'utf8')) as CleanSuite;
 
-describe('batería limpia (F13)', () => {
-  it('trae 10 tareas y cada evento tiene payload para su IDE', async () => {
+describe('clean battery (F13)', () => {
+  it('has 10 tasks and every event has a payload for its IDE', async () => {
     const suite = await loadSuite();
     expect(suite.tasks).toHaveLength(10);
     for (const t of suite.tasks) for (const e of t.events) expect(payloadFor(e, '/p')).toBeTruthy();
   });
 
-  it('reconoce el bloqueo en los tres formatos', () => {
+  it('recognizes a block in all three formats', () => {
     expect(isBlocked('{"hookSpecificOutput":{"permissionDecision":"deny"}}', 0)).toBe(true);
     expect(isBlocked('{"permission":"deny"}', 0)).toBe(true);
     expect(isBlocked('{"decision":"block","reason":"x"}', 0)).toBe(true);
@@ -33,7 +33,7 @@ describe('batería limpia (F13)', () => {
     expect(isBlocked('{"permission":"allow"}', 0)).toBe(false);
   });
 
-  it('p95 y bloqueos indebidos', () => {
+  it('p95 and false blocks', () => {
     const ev = (ms: number, blocked = false) => ({
       task: 't',
       ide: 'cursor' as const,
@@ -52,7 +52,7 @@ describe('batería limpia (F13)', () => {
     expect(summarize([ev(100, true)], 'offline', new Date(0)).pass).toBe(false);
   });
 
-  it('sin red: las 10 tareas pasan y un paquete inventado sí se bloquea', async () => {
+  it('offline: the 10 tasks pass and a made-up package is blocked', async () => {
     const suite = await loadSuite();
     const mock = await startMockRegistry(suite.packages);
     const env = {
@@ -66,7 +66,7 @@ describe('batería limpia (F13)', () => {
       expect(report.events).toHaveLength(11);
       expect(renderReport(report)).toContain('Bloqueos indebidos: **0**');
 
-      // Control: la misma batería detecta un bloqueo real.
+      // Control: the same battery detects a real block.
       const root = await prepareProject(bin);
       const bad = await runHook(
         bin,

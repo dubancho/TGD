@@ -42,12 +42,12 @@ Great scanners already exist (OSV, Socket, Snyk, Aikido), but the agent only use
 | <img src="docs/assets/icons/lock.svg" width="28" alt=""> | Edit, move or delete `.vigia/`, the IDE hooks, `.git/` or CI | Turning the protection off |
 | <img src="docs/assets/icons/plan.svg" width="28" alt=""> | Edit `src/` before a `specs/<feature>/plan.md` exists | Skipping the spec |
 
-When Vigía blocks an action, the agent gets a reason and a concrete way forward (messages are in Spanish today, with English planned):
+When Vigía blocks an action, the agent gets a reason and a concrete way forward:
 
 ```text
-Vigía blocked: npm install expresss
-"expresss" is 1 letter away from "express", a popular package.
-Use: npm install express
+Vigía (TGD) blocked this action. Don't repeat it as is; apply the alternative:
+[typosquat/near-popular] "expresss" looks like "express", a widely used package. It may be a
+typo or a malicious package. → If you meant express, install express.
 ```
 
 ## How it works
@@ -139,7 +139,7 @@ sources:
 | Evidence to close | "Done" means green checks, not the model's word |
 | Explicit exceptions | Only a person can skip a gate, and the reason is logged |
 
-Read the 5-minute guide in [`docs/guia-tgd.md`](docs/guia-tgd.md) and the full reference in [`docs/tgd.md`](docs/tgd.md). The detailed docs are in Spanish for now; English versions are on the roadmap.
+Read the 5-minute guide in [`docs/tgd-guide.md`](docs/tgd-guide.md) and the full reference in [`docs/tgd.md`](docs/tgd.md).
 
 ## Project structure
 
@@ -181,7 +181,7 @@ pnpm battery        # clean battery: latency and false blocks
 
 To add a language, create a pack in `packs/<language>` that implements `Pack` from `@vigia/contracts`: a detector, its rules and an install-command parser. Every rule needs at least 3 vulnerable and 3 clean fixtures.
 
-Rules are our own and run on each language's AST: `oxc-parser` for JS/TS and `web-tree-sitter` for Python (see [ADR 0001](docs/adr/0001-opengrep-o-ast.md)). We don't copy rules from the Semgrep registry, because its license doesn't allow it in products like this one.
+Rules are our own and run on each language's AST: `oxc-parser` for JS/TS and `web-tree-sitter` for Python (see [ADR 0001](docs/adr/0001-opengrep-or-ast.md)). We don't copy rules from the Semgrep registry, because its license doesn't allow it in products like this one.
 
 ## Roadmap
 

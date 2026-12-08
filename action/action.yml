@@ -1,5 +1,5 @@
 name: Vigía
-description: Revisa el diff del PR con las reglas de Vigía y anota los hallazgos.
+description: Checks the PR diff with Vigía's rules and annotates the findings.
 runs:
   using: composite
   steps:
