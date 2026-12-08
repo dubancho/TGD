@@ -132,6 +132,7 @@ phase:
 protectedPaths: [.env, .env.*, "**/*.pem", "**/id_rsa*", .vigia/**]
 sources:
   osv: true
+  osvCacheHours: 24          # how long an OSV answer is reused; 0 = always ask
 ```
 
 ## The methodology: TGD

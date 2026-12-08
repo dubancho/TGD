@@ -6,6 +6,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and sem
 
 ### Added
 - `pnpm gen:popular` regenerates the popular npm list used by the typosquat check from the latest npm-high-impact. A weekly workflow (`popular-npm.yml`) runs it and opens a PR when the list changes. Part of #49.
+- `sources.osvCacheHours` in `.vigia/config.yaml`: how long an OSV answer is reused (default 24 h, `0` asks OSV every time). Contracts 1.4.0. Part of #49.
 
 ### Fixed
 - Clean battery: CLEAN-01 installs `zod@4.6.7`. `zod@3.23.8` is now affected by GHSA-mrhx-c7xc-m3w5 (high, memory exhaustion on unbounded arrays, fixed in 4.6.6), so Vigía was right to block it.
