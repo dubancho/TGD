@@ -116,7 +116,7 @@ npx vigia report    # resumen de lo que se bloqueó en la sesión
 | Cursor | `.cursor/hooks.json` | MVP |
 | Claude Code | `.claude/settings.json` | MVP |
 
-Las sesiones de agente en la nube no siempre cargan hooks locales. Para esos casos, el pre-commit y la GitHub Action son la red de seguridad.
+Las sesiones de agente en la nube no siempre cargan hooks locales. Para esos casos, el pre-commit y la GitHub Action son la red de seguridad: la Action revisa cada PR, anota cada hallazgo en su línea y falla con `high` o `critical`. Para usarla, copia [`docs/examples/github-action.yml`](docs/examples/github-action.yml) a `.github/workflows/vigia.yml`.
 
 ## Configuración
 

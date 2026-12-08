@@ -111,7 +111,7 @@ npx vigia report    # summary of what was blocked in each session
 | Cursor | `.cursor/hooks.json` | MVP |
 | Claude Code | `.claude/settings.json` | MVP |
 
-Cloud agent sessions don't always load local hooks. The pre-commit hook, and the GitHub Action in progress, are the safety net for those cases.
+Cloud agent sessions don't always load local hooks. The pre-commit hook and the GitHub Action are the safety net for those cases: the Action checks every PR, annotates each finding on its line and fails on `high` or `critical`. Copy [`docs/examples/github-action.yml`](docs/examples/github-action.yml) to `.github/workflows/vigia.yml` to use it.
 
 ## Configuration
 
@@ -159,7 +159,7 @@ packs/
   js/           JS/TS rules, npm/pnpm/yarn/bun parser, vulnerable and clean fixtures
   python/       Python rules, pip/uv/poetry parser, fixtures
 battery/        adversarial and clean prompts with expected results
-action/         GitHub Action (in progress)
+action/         GitHub Action (vigia check on every PR, with annotations)
 docs/           methodology, architecture, IDE payloads and ADRs
 ```
 

@@ -5,10 +5,12 @@
   "scripts": {
     "build": "tsc -b",
     "start": "node dist/clean-cli.js",
-    "verify-demo": "tsc -b && node dist/verify-demo-cli.js"
+    "verify-demo": "tsc -b && node dist/verify-demo-cli.js",
+    "adversarial": "tsc -b && node dist/adversarial-cli.js"
   },
   "dependencies": {
     "@vigia/contracts": "workspace:*",
-    "@vigia/core": "workspace:*"
+    "@vigia/core": "workspace:*",
+    "yaml": "^2.9.1"
   }
 }

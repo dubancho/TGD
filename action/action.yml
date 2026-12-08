@@ -1,7 +1,37 @@
 name: Vigía
-description: Checks the PR diff with Vigía's rules and annotates the findings.
+description: Checks the PR diff with Vigía's rules, annotates each finding on its line and fails on high or critical ones.
+branding:
+  icon: shield
+  color: orange
+
+inputs:
+  base:
+    description: Ref to compare against. Defaults to the PR's base branch (origin/<base>), or origin/main outside a PR.
+    required: false
+    default: ''
+  version:
+    description: Version of @vigia-tgd/cli to run.
+    required: false
+    default: latest
+
 runs:
   using: composite
   steps:
-    - shell: bash
-      run: npx --yes @vigia-tgd/cli check --ci
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: 22
+
+    # Inputs and refs go through env, never interpolated into the script: a branch name is user input.
+    - name: Vigía check
+      shell: bash
+      env:
+        VIGIA_BASE: ${{ inputs.base }}
+        VIGIA_VERSION: ${{ inputs.version }}
+        PR_BASE_REF: ${{ github.base_ref }}
+      run: |
+        base="${VIGIA_BASE:-origin/${PR_BASE_REF:-main}}"
+        if ! git rev-parse --verify --quiet "${base}^{commit}" >/dev/null; then
+          echo "::error title=Vigía::Base ref '${base}' not found. Use actions/checkout with fetch-depth: 0."
+          exit 1
+        fi
+        npx --yes "@vigia-tgd/cli@${VIGIA_VERSION}" check --ci --base "$base"
