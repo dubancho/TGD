@@ -64,7 +64,8 @@ export function packageCheck(options: PackageCheckOptions): Check {
       options.advisories.query(ref.ecosystem, ref.name, version),
       deadline,
     );
-    await ctx.cache.set(key, found, 24 * 3600);
+    const hours = osvCacheHours(ctx.config.sources.osvCacheHours);
+    if (hours > 0) await ctx.cache.set(key, found, hours * 3600);
     return found;
   }
 
@@ -211,4 +212,9 @@ function dedupe(refs: PackageRef[]): PackageRef[] {
   const seen = new Map<string, PackageRef>();
   for (const r of refs) seen.set(`${r.ecosystem}:${r.name}@${r.version ?? ''}`, r);
   return [...seen.values()];
+}
+
+/** `sources.osvCacheHours` from the config; anything that isn't a number ≥ 0 falls back to 24 h. */
+export function osvCacheHours(value: unknown): number {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : 24;
 }
