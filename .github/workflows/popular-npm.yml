@@ -1,0 +1,55 @@
+name: Popular npm list
+# Every Monday: regenerates the list the typosquat check compares against (npm-high-impact, MIT)
+# and opens a PR if it changed. Tests run here before the PR opens, because a PR opened with
+# GITHUB_TOKEN doesn't start the CI workflow on its own.
+on:
+  schedule:
+    - cron: '0 12 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: popular-npm
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm gen:popular
+      - name: Stop if nothing changed
+        id: diff
+        run: |
+          if git diff --quiet -- packages/core/src/data/popular-npm.ts; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.diff.outputs.changed == 'true'
+        run: pnpm typecheck && pnpm test
+      - name: Open or update the PR
+        if: steps.diff.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          branch=chore/popular-npm
+          source=$(grep -o "npm-high-impact@[0-9.]*" packages/core/src/data/popular-npm.ts | head -1)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C "$branch"
+          git commit -am "chore(data): refresh popular npm list from ${source}"
+          git push --force origin "$branch"
+          open=$(gh api "repos/${REPO}/pulls?head=${REPO%%/*}:${branch}&state=open" --jq length)
+          if [ "$open" = "0" ]; then
+            gh api "repos/${REPO}/pulls" -f title="chore(data): refresh popular npm list" \
+              -f head="$branch" -f base=main \
+              -f body="Weekly refresh of \`packages/core/src/data/popular-npm.ts\` from ${source}. Typecheck and tests passed in the workflow run. Review the names that were added: a new name close to a popular one changes what the typosquat check flags."
+          fi

@@ -6,6 +6,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and sem
 
 ### Added
 - Rules freshness: the published package records the date its rules were cut. `vigia check` and `vigia report` print a note when they're older than `rules.maxAgeDays` (default 30, `0` turns it off). It never blocks. Part of #49.
+- `pnpm gen:popular` regenerates the popular npm list used by the typosquat check from the latest npm-high-impact. A weekly workflow (`popular-npm.yml`) runs it and opens a PR when the list changes. Part of #49.
 - `sources.osvCacheHours` in `.vigia/config.yaml`: how long an OSV answer is reused (default 24 h, `0` asks OSV every time). Contracts 1.4.0. Part of #49.
 
 ### Fixed
