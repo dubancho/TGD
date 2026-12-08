@@ -23,6 +23,11 @@ export async function loadConfig(projectRoot: string): Promise<LoadedConfig> {
   } catch {
     return { config: DEFAULT_CONFIG };
   }
+  return parseConfig(text);
+}
+
+/** Parses the text of `.vigia/config.yaml`, wherever it came from (disk or a git ref). */
+export function parseConfig(text: string): LoadedConfig {
   let data: unknown;
   try {
     data = parse(text);

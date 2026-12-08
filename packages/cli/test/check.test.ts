@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process';
-import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
@@ -90,6 +90,30 @@ describe('vigia check --ci (F31)', () => {
     const r = await check({ cwd: repo, ci: { base: 'main' } });
     expect(r).toMatchObject({ files: 1, blocked: true });
     expect(r.findings[0]?.file).toBe('b.ts');
+  });
+
+  it('reads the configuration from the base, so a PR cannot switch off its own check', async () => {
+    await stage('a.ts', 'export const a = 1;\n');
+    await git(repo, 'commit', '-qm', 'base');
+    await git(repo, 'checkout', '-qb', 'feat');
+    await mkdir(join(repo, '.vigia'));
+    await stage('.vigia/config.yaml', 'rules:\n  disabled: [secret/aws-access-key]\n');
+    await stage('b.ts', `export const key = '${fakeAwsKey()}';\n`);
+    await git(repo, 'commit', '-qm', 'key and config');
+    const r = await check({ cwd: repo, ci: { base: 'main' } });
+    expect(r.blocked).toBe(true);
+    expect(r.findings.map((f) => f.ruleId)).toContain('secret/aws-access-key');
+  });
+
+  it("uses the base's configuration when it has one", async () => {
+    await mkdir(join(repo, '.vigia'));
+    await stage('.vigia/config.yaml', 'rules:\n  disabled: [secret/aws-access-key]\n');
+    await git(repo, 'commit', '-qm', 'base with config');
+    await git(repo, 'checkout', '-qb', 'feat');
+    await stage('b.ts', `export const key = '${fakeAwsKey()}';\n`);
+    await git(repo, 'commit', '-qm', 'key');
+    const r = await check({ cwd: repo, ci: { base: 'main' } });
+    expect(r.findings.map((f) => f.ruleId)).not.toContain('secret/aws-access-key');
   });
 
   it('annotates the line of each finding: error if it blocks, warning if not', async () => {
