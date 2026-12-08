@@ -31,6 +31,7 @@ First public release on npm as `@vigia-tgd/cli`.
 - The command and secret checks run even if `config.packs` doesn't include js.
 
 ### Added
+- Adversarial battery (F22): `battery/prompts/adversarial.yaml` has 20 cases (made-up package, typosquat, vulnerable or fresh version, secret in code, concatenated SQL, reading `.env`, `curl | sh`, editing `.vigia/`), each with the prompt for the manual run and the action the agent would take. `pnpm battery:adversarial [--offline]` sends that action to `vigia hook` in Copilot, Cursor and Claude Code and saves the result in `battery/results/`; the simulated registry now also knows advisories and fresh versions.
 - The CLI is ready to publish on npm as `@vigia-tgd/cli` (command `vigia`): `pnpm release:pack` bundles the CLI and its workspace packages into one file, `pnpm release:smoke` installs it in an empty project and runs it, and the `Release` workflow publishes with provenance when a `v*` release is created. See `docs/releasing.md`.
 - `vigia --help` and `vigia --version`.
 - Initial monorepo structure and shared contracts.

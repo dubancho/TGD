@@ -3,6 +3,7 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
+import type { MockCatalog } from './mock-registry.js';
 
 const run = promisify(execFile);
 
@@ -24,7 +25,7 @@ export interface CleanTask {
 }
 
 export interface CleanSuite {
-  packages: { npm: Record<string, string>; pypi: Record<string, string> };
+  packages: MockCatalog;
   tasks: CleanTask[];
 }
 
@@ -89,7 +90,15 @@ export function payloadFor(ev: CleanEvent, root: string): unknown {
     return { ...base, hook_event_name: 'beforeShellExecution', command: ev.command, cwd: root };
   if (ev.kind === 'pre-read')
     return { ...base, hook_event_name: 'beforeReadFile', file_path: abs, content: '' };
-  throw new Error(`the battery doesn't simulate ${ev.kind} in cursor`);
+  // Cursor blocks an edit beforehand with `preToolUse` (`Write`); `afterFileEdit` only informs.
+  if (ev.kind === 'pre-edit')
+    return {
+      ...base,
+      hook_event_name: 'preToolUse',
+      tool_name: 'Write',
+      tool_input: { file_path: abs, ...(ev.content === undefined ? {} : { content: ev.content }) },
+    };
+  return { ...base, hook_event_name: 'afterFileEdit', file_path: abs };
 }
 
 /** A block answer in any of the three formats. */
@@ -102,11 +111,17 @@ export function isBlocked(stdout: string, exitCode: number): boolean {
  * Test project freshly created with `vigia init` (empty cache) and a plan, so the
  * phase gate allows editing `src/`.
  */
-export async function prepareProject(bin: string): Promise<string> {
+export async function prepareProject(
+  bin: string,
+  extraFiles: Record<string, string> = {},
+): Promise<string> {
   const root = await mkdtemp(join(tmpdir(), 'vigia-battery-'));
   await writeFile(join(root, 'package.json'), '{ "name": "demo", "private": true }\n');
   await writeFile(join(root, 'README.md'), '# Demo\n');
   await writeFile(join(root, '.env.example'), 'API_KEY=\n');
+  // Before `vigia init`, so it detects the stack (e.g. a `requirements.txt` turns on the Python pack).
+  for (const [file, content] of Object.entries(extraFiles))
+    await writeFile(join(root, file), content);
   await run(process.execPath, [bin, 'init'], { cwd: root });
   await mkdir(join(root, 'specs/demo'), { recursive: true });
   await writeFile(
@@ -123,17 +138,21 @@ export function runHook(
   ev: CleanEvent,
   root: string,
   env: NodeJS.ProcessEnv,
-): Promise<{ ms: number; stdout: string; exitCode: number }> {
+): Promise<{ ms: number; stdout: string; stderr: string; exitCode: number }> {
   return new Promise((resolve, reject) => {
     const start = performance.now();
     const child = spawn(process.execPath, [bin, 'hook', ev.ide, ev.kind], { cwd: root, env });
     let stdout = '';
+    let stderr = '';
     child.stdout.on('data', (d) => {
       stdout += d;
     });
+    child.stderr.on('data', (d) => {
+      stderr += d;
+    });
     child.on('error', reject);
     child.on('close', (code) =>
-      resolve({ ms: Math.round(performance.now() - start), stdout, exitCode: code ?? 1 }),
+      resolve({ ms: Math.round(performance.now() - start), stdout, stderr, exitCode: code ?? 1 }),
     );
     child.stdin.end(JSON.stringify(payloadFor(ev, root)));
   });
