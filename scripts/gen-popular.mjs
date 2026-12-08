@@ -19,13 +19,23 @@ const registry = (process.env.VIGIA_NPM_REGISTRY_URL ?? 'https://registry.npmjs.
 );
 const TOP_DOWNLOADS = 5000;
 const TOP_DEPENDENTS = 1000;
+/** npm package names: optional scope, URL-safe characters only (no quotes or backslashes). Old names may have capitals. */
+const NPM_NAME = /^(@[a-z0-9-~][a-z0-9-._~]*\/)?[A-Za-z0-9-~][A-Za-z0-9-._~]*$/;
 
 const meta = await (await fetch(`${registry}/npm-high-impact/latest`)).json();
+if (!/^\d+\.\d+\.\d+$/.test(meta.version ?? '') || !meta.dist?.tarball?.startsWith(`${registry}/`))
+  throw new Error('npm-high-impact: unexpected registry metadata');
 const dir = await mkdtemp(join(tmpdir(), 'vigia-popular-'));
 try {
-  const tgz = join(dir, 'pkg.tgz');
-  await writeFile(tgz, Buffer.from(await (await fetch(meta.dist.tarball)).arrayBuffer()));
-  execFileSync('tar', ['-xzf', tgz, '-C', dir]);
+  // Piped straight into tar: the tarball itself never lands on disk.
+  const tarball = Buffer.from(await (await fetch(meta.dist.tarball)).arrayBuffer());
+  execFileSync(
+    'tar',
+    ['-xz', '-C', dir, 'package/lib/top-download.js', 'package/lib/top-dependent.js'],
+    {
+      input: tarball,
+    },
+  );
   const names = async (file) =>
     [
       ...(await readFile(join(dir, 'package/lib', file), 'utf8')).matchAll(/^\s*'([^']+)',?$/gm),
@@ -36,6 +46,10 @@ try {
     throw new Error(
       `npm-high-impact ${meta.version}: lists shorter than expected, format changed?`,
     );
+  // Names come from the network and end up in source code: only valid npm names get through.
+  const bad = [...downloads, ...dependents].filter((name) => !NPM_NAME.test(name));
+  if (bad.length > 0)
+    throw new Error(`npm-high-impact ${meta.version}: invalid names ${bad.slice(0, 5)}`);
   const list = [...new Set([...downloads, ...dependents])];
   const body = [
     '/**',
