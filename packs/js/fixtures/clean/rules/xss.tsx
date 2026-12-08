@@ -4,7 +4,7 @@ export function render(el: HTMLElement, comment: { body: string }) {
   el.textContent = comment.body;
   el.innerHTML = '';
   el.innerHTML = DOMPurify.sanitize(comment.body);
-  el.insertAdjacentHTML('beforeend', '<li class="empty">Sin resultados</li>');
+  el.insertAdjacentHTML('beforeend', '<li class="empty">No results</li>');
 }
 
 export const Comment = ({ html, text }: { html: string; text: string }) => (

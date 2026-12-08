@@ -49,7 +49,7 @@ const session: LogEntry[] = [
 describe('buildReport', () => {
   const r = buildReport(session);
 
-  it('lista bloqueos, autocorrecciones y excepciones de la sesión', () => {
+  it("lists the session's blocks, self-corrections and exceptions", () => {
     expect(r.totals).toEqual({
       events: 8,
       blocks: 3,
@@ -60,9 +60,9 @@ describe('buildReport', () => {
     const [s] = r.sessions;
     expect(s?.blocks.map((b) => [b.ruleIds[0], b.correctedBy])).toEqual([
       ['typosquat/near-popular', 'npm i lodash'],
-      // Pasó media hora: fuera de la ventana, no cuenta como autocorrección.
+      // Half an hour passed: outside the window, it doesn't count as a self-correction.
       ['pkg/too-new', undefined],
-      // Misma ruta: el agente reescribió el archivo; no se puede afirmar que corrigió desde el log.
+      // Same path: the agent rewrote the file; the log can't prove it was a correction.
       ['js/sql-concat', undefined],
     ]);
     expect(s?.exceptions).toEqual([
@@ -71,11 +71,11 @@ describe('buildReport', () => {
     expect(s?.warnings).toEqual({ 'pkg/install-scripts': 1 });
   });
 
-  it('calcula latencia por sesión', () => {
+  it('computes latency per session', () => {
     expect(r.sessions[0]?.latency).toEqual({ p50: 10, p95: 900, max: 900 });
   });
 
-  it('sin sessionId agrupa por IDE y día', () => {
+  it('without sessionId it groups by IDE and day', () => {
     const rr = buildReport([
       e({ ts: '2026-12-07T10:00:00Z', sessionId: undefined, ide: 'cursor' }),
       e({ ts: '2026-12-08T10:00:00Z', sessionId: undefined, ide: 'cursor' }),
@@ -96,14 +96,14 @@ describe('vigia report', () => {
     await rm(root, { recursive: true, force: true });
   });
 
-  it('imprime un resumen legible', async () => {
+  it('prints a readable summary', async () => {
     const text = await report({ cwd: root });
-    expect(text).toContain('Bloqueos: 3 · Autocorregidos: 1 (33 %) · Excepciones: 1');
-    expect(text).toContain('✓ corrigió con: npm i lodash');
-    expect(text).toContain('## Sesión s2');
+    expect(text).toContain('Blocks: 3 · Self-corrected: 1 (33 %) · Exceptions: 1');
+    expect(text).toContain('✓ fixed with: npm i lodash');
+    expect(text).toContain('## Session s2');
   });
 
-  it('filtra por sesión y por fecha, y exporta JSON', async () => {
+  it('filters by session and date, and exports JSON', async () => {
     expect(
       JSON.parse(await report({ cwd: root, json: true, session: 's2' })).sessions,
     ).toHaveLength(1);
@@ -112,17 +112,17 @@ describe('vigia report', () => {
     ).toBe(1);
   });
 
-  it('sin log no falla', async () => {
-    expect(await report({ cwd: join(root, 'vacio') })).toContain('Eventos: 0');
+  it("without a log it doesn't fail", async () => {
+    expect(await report({ cwd: join(root, 'empty') })).toContain('Events: 0');
   });
 
-  it('parsea argumentos', () => {
+  it('parses arguments', () => {
     expect(parseReportArgs(['--json', '--session', 'x', '--since', '2026-12-01'], '/p')).toEqual({
       cwd: '/p',
       json: true,
       session: 'x',
       since: '2026-12-01',
     });
-    expect(() => parseReportArgs(['--nope'], '/p')).toThrow(/desconocida/);
+    expect(() => parseReportArgs(['--nope'], '/p')).toThrow(/Unknown option/);
   });
 });

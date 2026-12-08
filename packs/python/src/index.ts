@@ -8,7 +8,7 @@ export { pythonCodeCheck, SQL_CONCAT_RULE, scanPython } from './rules/index.js';
 
 const MARKERS = /^(?:pyproject\.toml|setup\.py|setup\.cfg|Pipfile|requirements[\w.-]*\.txt)$/;
 
-/** Hay un proyecto Python en la raíz: `pyproject.toml`, `setup.py`, `requirements*.txt`… */
+/** There's a Python project at the root: `pyproject.toml`, `setup.py`, `requirements*.txt`… */
 export async function detectPython(projectRoot: string): Promise<boolean> {
   try {
     return (await readdir(projectRoot)).some((f) => MARKERS.test(f));
@@ -17,7 +17,7 @@ export async function detectPython(projectRoot: string): Promise<boolean> {
   }
 }
 
-/** Pack python: detector, parser de instalación y regla de SQL concatenado. */
+/** python pack: detector, install parser and the concatenated SQL rule. */
 export const pack: Pack = {
   id: 'python',
   detect: detectPython,

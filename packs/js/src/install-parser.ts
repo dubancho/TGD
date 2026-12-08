@@ -2,11 +2,11 @@ import type { InstallParser, PackageRef } from '@vigia/contracts';
 import { splitSegments, stripPrefixes, tokenize } from './shell.js';
 
 /**
- * Parser de comandos que instalan o ejecutan paquetes npm:
- * npm, pnpm, yarn, bun, npx, pnpx, bunx, `pnpm dlx`, `yarn dlx`, `bun x` y `npm exec`.
+ * Parser for commands that install or run npm packages:
+ * npm, pnpm, yarn, bun, npx, pnpx, bunx, `pnpm dlx`, `yarn dlx`, `bun x` and `npm exec`.
  *
- * Devuelve null si ninguna parte del comando instala nada, y [] si instala
- * solo desde el lockfile (`npm ci`, `pnpm install` sin argumentos).
+ * Returns null if no part of the command installs anything, and [] if it only installs
+ * from the lockfile (`npm ci`, `pnpm install` without arguments).
  */
 export const npmInstallParser: InstallParser = {
   parse(command) {
@@ -24,7 +24,7 @@ export const npmInstallParser: InstallParser = {
 
 type Mode = 'install' | 'exec';
 
-/** Flags que consumen el siguiente token como valor. */
+/** Flags that take the next token as their value. */
 const VALUE_FLAGS: Record<string, ReadonlySet<string>> = {
   npm: new Set([
     '--registry',
@@ -92,7 +92,7 @@ function parseSegment(tokens: string[]): PackageRef[] | null {
   const verb = verbIndex === -1 ? undefined : rest[verbIndex];
   const args = verbIndex === -1 ? [] : rest.slice(verbIndex + 1);
 
-  // `yarn` y `bun` sin verbo instalan desde el lockfile.
+  // `yarn` and `bun` without a verb install from the lockfile.
   if (verb === undefined) return tool === 'yarn' ? [] : null;
   if (INSTALL_VERBS[tool]?.has(verb)) return parseArgs(args, 'install', tool);
   if ((tool === 'pnpm' || tool === 'yarn') && verb === 'dlx') return parseArgs(args, 'exec', tool);
@@ -112,7 +112,7 @@ function parseArgs(args: string[], mode: Mode, tool: string): PackageRef[] {
       if (mode === 'exec' && !explicitPackages) pushSpec(refs, args[i + 1]);
       break;
     }
-    // `--package=foo`, `--package foo`, `-p foo`: el paquete a instalar en modo exec.
+    // `--package=foo`, `--package foo`, `-p foo`: the package to install in exec mode.
     const pkgFlag = /^--package=(.+)$/.exec(token);
     if (pkgFlag) {
       explicitPackages = true;
@@ -129,7 +129,7 @@ function parseArgs(args: string[], mode: Mode, tool: string): PackageRef[] {
       continue;
     }
     if (mode === 'exec') {
-      // El primer posicional es el paquete (o el binario si ya se dio --package); lo demás son argumentos.
+      // The first positional is the package (or the binary if --package was given); the rest are arguments.
       if (!explicitPackages) pushSpec(refs, token);
       break;
     }
@@ -138,16 +138,16 @@ function parseArgs(args: string[], mode: Mode, tool: string): PackageRef[] {
   return refs;
 }
 
-/** Ignora rutas, URLs, tarballs y repos git: no se pueden verificar contra el registro. */
+/** Ignores paths, URLs, tarballs and git repos: they can't be verified against the registry. */
 const NON_REGISTRY =
   /^(?:\.{0,2}\/|~|file:|link:|workspace:|portal:|git[+:]|https?:|github:|gitlab:|bitbucket:)|\.(?:tgz|tar\.gz)$/;
 
 function pushSpec(refs: PackageRef[], spec: string | undefined): void {
   if (spec === undefined || spec === '' || NON_REGISTRY.test(spec)) return;
-  // `usuario/repo` sin scope es atajo de GitHub.
+  // `user/repo` without a scope is a GitHub shorthand.
   if (!spec.startsWith('@') && spec.includes('/')) return;
 
-  // Alias: `nombre@npm:real@1.2.3` instala `real`.
+  // Alias: `name@npm:real@1.2.3` installs `real`.
   const alias = /^(?:@[^/@]+\/)?[^@]+@npm:(.+)$/.exec(spec);
   if (alias?.[1]) {
     pushSpec(refs, alias[1]);

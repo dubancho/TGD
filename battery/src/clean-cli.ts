@@ -4,8 +4,8 @@ import { type CleanSuite, renderReport, runSuite } from './clean.js';
 import { startMockRegistry } from './mock-registry.js';
 
 /**
- * `pnpm battery [--offline]` (F13): corre las 10 tareas limpias contra la CLI compilada y guarda
- * el resultado en `battery/results/`. Sin `--offline` usa el registro, PyPI y OSV reales.
+ * `pnpm battery [--offline]` (F13): runs the 10 clean tasks against the built CLI and saves
+ * the result in `battery/results/`. Without `--offline` it uses the real registry, PyPI and OSV.
  */
 const here = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 const offline = process.argv.includes('--offline');

@@ -1,4 +1,4 @@
-// Regla js/sql-concat sobre el AST del compilador de TypeScript 5.
+// js/sql-concat rule on the TypeScript 5 compiler AST.
 import ts from 'typescript';
 import { readFileSync } from 'node:fs';
 

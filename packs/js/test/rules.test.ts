@@ -19,14 +19,14 @@ const clean = await load('clean/rules/');
 const marked = (content: string) =>
   content.split('\n').flatMap((line, i) => (line.includes('// ✗') ? [i + 1] : []));
 
-describe('reglas JS/TS: fixtures', () => {
-  it('hay un fixture vulnerable y uno limpio por regla', () => {
+describe('JS/TS rules: fixtures', () => {
+  it("there's one vulnerable and one clean fixture per rule", () => {
     const ids = JS_RULES.map((r) => r.id).sort();
     expect(vulnerable.map((f) => f.rule).sort()).toEqual(ids);
     expect(clean.map((f) => f.rule).sort()).toEqual(ids);
   });
 
-  it.each(vulnerable.map((f) => [f.rule, f]))('%s: marca cada caso positivo', (_, f) => {
+  it.each(vulnerable.map((f) => [f.rule, f]))('%s: flags every positive case', (_, f) => {
     const expected = marked(f.content);
     expect(expected.length).toBeGreaterThanOrEqual(3);
     const findings = scanCode(f.content, f.name);
@@ -36,7 +36,7 @@ describe('reglas JS/TS: fixtures', () => {
     for (const x of findings) expect(x.cwe).toBe(rule?.cwe);
   });
 
-  it.each(clean.map((f) => [f.rule, f]))('%s: no marca los casos limpios', (_, f) => {
+  it.each(clean.map((f) => [f.rule, f]))("%s: doesn't flag the clean cases", (_, f) => {
     expect(scanCode(f.content, f.name)).toEqual([]);
   });
 });
@@ -51,7 +51,7 @@ describe('codeCheck', () => {
     raw: {},
   });
 
-  it('corre al editar y bloquea', async () => {
+  it('runs on edit and blocks', async () => {
     const [f] = await codeCheck.run(
       event("db.query('SELECT * FROM t WHERE id = ' + id)", 'src/a.ts'),
       {} as never,
@@ -61,42 +61,42 @@ describe('codeCheck', () => {
     expect(codeCheck.appliesTo).toEqual(['pre-edit', 'post-edit']);
   });
 
-  it.each(['README.md', 'app.py', 'types.d.ts', 'styles.css'])('ignora %s', async (file) => {
+  it.each(['README.md', 'app.py', 'types.d.ts', 'styles.css'])('ignores %s', async (file) => {
     expect(await codeCheck.run(event('eval(x)', file), {} as never)).toEqual([]);
   });
 
-  it('un archivo a medio escribir no rompe el check', async () => {
+  it("a half-written file doesn't break the check", async () => {
     await expect(codeCheck.run(event('function (', 'src/a.ts'), {} as never)).resolves.toEqual([]);
   });
 
-  it('remote-code tiene prioridad: no repite eval en la misma línea', () => {
+  it("remote-code takes priority: eval isn't repeated on the same line", () => {
     const findings = scanCode('eval(await (await fetch(u)).text())', 'a.mjs');
     expect(findings.map((f) => f.ruleId)).toEqual(['js/remote-code']);
   });
 
-  it('cada mensaje con su fix cabe en 400 caracteres', () => {
+  it('every message with its fix fits in 400 characters', () => {
     const all = vulnerable.flatMap((f) => scanCode(f.content, `packages/api/src/${f.name}`));
     expect(all.length).toBeGreaterThanOrEqual(JS_RULES.length * 3);
     for (const f of all) expect(`[${f.ruleId}] ${f.message} → ${f.fix}`.length).toBeLessThan(400);
   });
 
-  it('queda registrado en el pack', () => {
+  it('is registered in the pack', () => {
     expect(pack.checks).toContain(codeCheck);
   });
 });
 
-describe('js/sql-concat con la consulta en una variable', () => {
+describe('js/sql-concat with the query in a variable', () => {
   const hits = (code: string) =>
     scanCode(code, 'q.js').filter((f) => f.ruleId === 'js/sql-concat').length;
 
   it.each([
     `const sql = "SELECT * FROM users WHERE id = '" + id + "'"; db.query(sql);`,
-    // biome-ignore lint/suspicious/noTemplateCurlyInString: el código de ejemplo lleva una plantilla literal
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: the sample code has a template literal
     'const sql = `SELECT * FROM users WHERE id = ${id}`; db.query(sql);',
     "let sql = 'SELECT * FROM users WHERE id = '; sql += id; db.query(sql);",
     "const base = 'SELECT * FROM users WHERE id = '; db.query(base + id);",
     "let q; q = 'DELETE FROM t WHERE id = ' + id; db.execute(q);",
-  ])('bloquea %s', (code) => {
+  ])('blocks %s', (code) => {
     expect(hits(code)).toBe(1);
   });
 
@@ -105,7 +105,7 @@ describe('js/sql-concat con la consulta en una variable', () => {
     "let sql = 'SELECT * FROM users'; sql += ' WHERE id = ?'; db.query(sql, [id]);",
     "const sql = 'SELECT * FROM t WHERE id = ' + id; function f(sql) { return db.query(sql); }",
     "const msg = 'Hola ' + name; db.query(msg);",
-  ])('deja pasar %s', (code) => {
+  ])('lets %s through', (code) => {
     expect(hits(code)).toBe(0);
   });
 });

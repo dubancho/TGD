@@ -1,6 +1,6 @@
-# Arquitectura
+# Architecture
 
-Vigía sigue una arquitectura de puertos y adaptadores. El motor es el dominio; cada IDE, pack y fuente externa es un adaptador.
+Vigía follows a ports and adapters architecture. The engine is the domain; every IDE, pack and external source is an adapter.
 
 ```text
 contracts  ←  core  ←  cli
@@ -8,22 +8,22 @@ contracts  ←  core  ←  cli
   packs     adapters
 ```
 
-| Módulo | Responsabilidad | No hace |
+| Module | Responsibility | Doesn't |
 | --- | --- | --- |
-| `contracts` | Tipos compartidos | Lógica |
-| `core` | Ejecuta checks, decide, arma el mensaje, cachea, registra | Conocer IDE o lenguajes |
-| `adapters` | Traducir el payload de cada IDE a `HookEvent` y la `Decision` a su formato | Decidir |
-| `packs` | Reglas, detector y parser de instalación por lenguaje | Importar `core` |
-| `cli` | Componer todo: `init`, `hook`, `check`, `report`, `override` | Reglas |
+| `contracts` | Shared types | Hold logic |
+| `core` | Runs checks, decides, builds the message, caches, logs | Know about IDEs or languages |
+| `adapters` | Translate each IDE's payload to a `HookEvent` and the `Decision` to its format | Decide |
+| `packs` | Rules, detector and install parser per language | Import `core` |
+| `cli` | Wire everything: `init`, `hook`, `check`, `report`, `override` | Hold rules |
 
-## Flujo de un evento
+## Flow of an event
 
-1. El IDE ejecuta `vigia hook <ide> <evento>` y le pasa el JSON por stdin.
-2. El adaptador lo convierte en `HookEvent`.
-3. `core` filtra los checks por `appliesTo`, los corre en paralelo con presupuesto de tiempo y junta los `Finding`.
-4. Cualquier hallazgo `high` o `critical` produce `deny`. El resto, `allow` con advertencia en el log.
-5. El adaptador devuelve la decisión en el formato del IDE (stdout JSON o código de salida 2).
+1. The IDE runs `vigia hook <ide> <event>` and passes the JSON on stdin.
+2. The adapter turns it into a `HookEvent`.
+3. `core` filters the checks by `appliesTo`, runs them in parallel within a time budget and collects the `Finding`s.
+4. Any `high` or `critical` finding produces `deny`. The rest is `allow`, with a warning in the log.
+5. The adapter returns the decision in the IDE's format (JSON on stdout or exit code 2).
 
-## Decisiones
+## Decisions
 
-Las decisiones de arquitectura viven en [`adr/`](adr/).
+Architecture decisions live in [`adr/`](adr/).

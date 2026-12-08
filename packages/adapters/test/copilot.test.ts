@@ -5,61 +5,61 @@ import { ALLOW, DENY, payload, WARN } from './fixtures.js';
 const parse = (name: string, kind: 'pre-shell' | 'post-edit' = 'pre-shell') =>
   copilot.parse(kind, payload('copilot', name), '/otro');
 
-describe('adaptador de Copilot (F15)', () => {
-  it('un comando de terminal es pre-shell', () => {
+describe('Copilot adapter (F15)', () => {
+  it('a terminal command is pre-shell', () => {
     expect(parse('pre-bash')).toMatchObject({
       ide: 'copilot',
       kind: 'pre-shell',
-      cwd: 'C:\\proyecto',
+      cwd: 'C:\\project',
       sessionId: '00000000-0000-0000-0000-000000000001',
       command: 'npm i lodahs',
     });
     expect(parse('pre-bash-snake')).toMatchObject({ kind: 'pre-shell', command: 'npm i lodahs' });
   });
 
-  it('lectura y creación salen del mismo preToolUse, con ruta relativa', () => {
+  it('read and create come from the same preToolUse, with a relative path', () => {
     expect(parse('pre-view')).toMatchObject({ kind: 'pre-read', filePath: '.env' });
     expect(parse('pre-create')).toMatchObject({
       kind: 'pre-edit',
-      filePath: 'src/saludo.js',
-      content: "export const saludo = 'hola';\n",
+      filePath: 'src/greeting.js',
+      content: "export const greeting = 'hello';\n",
     });
   });
 
-  it('una edición lleva el fragmento nuevo', () => {
+  it('an edit carries the new fragment', () => {
     expect(parse('pre-edit')).toMatchObject({
       kind: 'pre-edit',
-      filePath: 'src/saludo.js',
-      content: 'buenas',
+      filePath: 'src/greeting.js',
+      content: 'hi',
     });
   });
 
-  it('después de editar no manda contenido: el motor lee el archivo guardado', () => {
+  it('after an edit it sends no content: the engine reads the saved file', () => {
     const event = parse('post-edit', 'post-edit');
-    expect(event).toMatchObject({ kind: 'post-edit', filePath: 'src/saludo.js' });
+    expect(event).toMatchObject({ kind: 'post-edit', filePath: 'src/greeting.js' });
     expect(event).not.toHaveProperty('content');
   });
 
-  it('en apply_patch con varios archivos revisa primero el oculto', () => {
+  it('in an apply_patch with several files it checks the hidden one first', () => {
     const patch =
       '*** Begin Patch\n*** Update File: src/a.js\n*** Update File: .vigia/config.yaml\n';
     const event = copilot.parse('pre-shell', { toolName: 'apply_patch', toolArgs: patch }, '/p');
     expect(event).toMatchObject({ kind: 'pre-edit', filePath: '.vigia/config.yaml' });
   });
 
-  it('una herramienta que no se revisa no lleva comando ni archivo', () => {
+  it("a tool that isn't checked carries no command or file", () => {
     const event = copilot.parse('pre-shell', { toolName: 'grep', toolArgs: '{}' }, '/p');
     expect(event).not.toHaveProperty('command');
     expect(event).not.toHaveProperty('filePath');
   });
 
-  it('un payload sin lo necesario lanza', () => {
+  it("a payload missing what's needed throws", () => {
     expect(() => copilot.parse('pre-shell', {}, '/p')).toThrow(/toolName/);
     expect(() => copilot.parse('pre-shell', { toolName: 'bash' }, '/p')).toThrow(/command/);
-    expect(() => copilot.parse('pre-shell', 'texto', '/p')).toThrow();
+    expect(() => copilot.parse('pre-shell', 'text', '/p')).toThrow();
   });
 
-  it('deny responde permissionDecision con el motivo', () => {
+  it('deny answers permissionDecision with the reason', () => {
     const out = copilot.render(DENY, parse('pre-bash'));
     expect(out.exitCode).toBe(0);
     expect(JSON.parse(out.stdout)).toEqual({
@@ -72,21 +72,21 @@ describe('adaptador de Copilot (F15)', () => {
     );
   });
 
-  it('allow no responde nada, y con advertencias solo agrega contexto', () => {
+  it('allow answers nothing, and with warnings it only adds context', () => {
     expect(copilot.render(ALLOW, parse('pre-bash')).stdout).toBe('');
     expect(JSON.parse(copilot.render(WARN, parse('pre-bash')).stdout)).toEqual({
       additionalContext: WARN.agentMessage,
     });
   });
 
-  it('en post-edit el motivo vuelve como contexto', () => {
+  it('on post-edit the reason comes back as context', () => {
     const out = copilot.render(DENY, parse('post-edit', 'post-edit'));
     expect(JSON.parse(out.stdout)).toMatchObject({ additionalContext: DENY.agentMessage });
   });
 });
 
-describe('adaptador de Copilot: búsquedas', () => {
-  it('grep_search con includePattern se revisa como lectura', () => {
+describe('Copilot adapter: searches', () => {
+  it('grep_search with includePattern is checked as a read', () => {
     const e = copilot.parse(
       'pre-shell',
       {

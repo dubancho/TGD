@@ -1,6 +1,6 @@
 import type { Ecosystem, PackageInfo, PackageRegistry, PublishedVersion } from '@vigia/contracts';
 
-/** Subconjunto de `fetch` que usan los clientes; se inyecta en pruebas. */
+/** Subset of `fetch` the clients use; injected in tests. */
 export type Fetch = (
   url: string,
   init?: { method?: string; headers?: Record<string, string>; body?: string; signal?: AbortSignal },
@@ -18,7 +18,7 @@ interface Packument {
 
 const INSTALL_SCRIPTS = ['preinstall', 'install', 'postinstall'];
 
-/** Cliente del registro npm. Usa el packument completo porque es el único que trae fechas de publicación. */
+/** npm registry client. Uses the full packument because it's the only one with publish dates. */
 export class NpmRegistry implements PackageRegistry {
   readonly #base: string;
   readonly #fetch: Fetch;
@@ -29,12 +29,12 @@ export class NpmRegistry implements PackageRegistry {
   }
 
   async lookup(ecosystem: Ecosystem, name: string): Promise<PackageInfo> {
-    if (ecosystem !== 'npm') throw new Error(`NpmRegistry no atiende ${ecosystem}`);
+    if (ecosystem !== 'npm') throw new Error(`NpmRegistry doesn't serve ${ecosystem}`);
     const res = await this.#fetch(`${this.#base}/${name.replace('/', '%2F')}`, {
       headers: { accept: 'application/json' },
     });
     if (res.status === 404) return { ecosystem, name, exists: false, versions: {} };
-    if (!res.ok) throw new Error(`registro npm respondió ${res.status} para ${name}`);
+    if (!res.ok) throw new Error(`npm registry answered ${res.status} for ${name}`);
     return toPackageInfo(name, (await res.json()) as Packument);
   }
 }

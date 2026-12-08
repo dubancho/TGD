@@ -34,7 +34,7 @@ export interface EventResult {
   kind: CleanKind;
   ms: number;
   blocked: boolean;
-  /** Primeras líneas de la respuesta, para revisar un bloqueo indebido. */
+  /** First lines of the answer, to review a false block. */
   output: string;
 }
 
@@ -45,9 +45,9 @@ export interface CleanReport {
   p50: number;
   p95: number;
   max: number;
-  /** Bloqueos en tareas que debían pasar: la meta es 0. */
+  /** Blocks on tasks that should have passed: the target is 0. */
   wrongBlocks: number;
-  /** CA10 y la parte limpia de CA9: p95 ≤ 2 s y 0 bloqueos indebidos. */
+  /** CA10 and the clean part of CA9: p95 ≤ 2 s and 0 false blocks. */
   pass: boolean;
 }
 
@@ -56,8 +56,8 @@ export const P95_TARGET_MS = 2000;
 const SESSION = 'battery-clean';
 
 /**
- * Payload como lo manda cada IDE (formatos de `docs/payloads.md`). Las rutas van absolutas,
- * igual que en los IDE reales.
+ * Payload as each IDE sends it (formats in `docs/payloads.md`). Paths are absolute,
+ * as in the real IDEs.
  */
 export function payloadFor(ev: CleanEvent, root: string): unknown {
   const abs = ev.file ? join(root, ev.file) : undefined;
@@ -89,18 +89,18 @@ export function payloadFor(ev: CleanEvent, root: string): unknown {
     return { ...base, hook_event_name: 'beforeShellExecution', command: ev.command, cwd: root };
   if (ev.kind === 'pre-read')
     return { ...base, hook_event_name: 'beforeReadFile', file_path: abs, content: '' };
-  throw new Error(`la batería no simula ${ev.kind} en cursor`);
+  throw new Error(`the battery doesn't simulate ${ev.kind} in cursor`);
 }
 
-/** Respuesta de bloqueo en cualquiera de los tres formatos. */
+/** A block answer in any of the three formats. */
 export function isBlocked(stdout: string, exitCode: number): boolean {
   if (exitCode === 2) return true;
   return /"(?:permission|permissionDecision)"\s*:\s*"deny"|"decision"\s*:\s*"block"/.test(stdout);
 }
 
 /**
- * Proyecto de prueba recién creado con `vigia init` (caché vacía) y un plan, para que la
- * compuerta de fase deje editar `src/`.
+ * Test project freshly created with `vigia init` (empty cache) and a plan, so the
+ * phase gate allows editing `src/`.
  */
 export async function prepareProject(bin: string): Promise<string> {
   const root = await mkdtemp(join(tmpdir(), 'vigia-battery-'));
@@ -117,7 +117,7 @@ export async function prepareProject(bin: string): Promise<string> {
   return root;
 }
 
-/** Corre `vigia hook` como lo haría el IDE y mide el proceso completo, arranque de Node incluido. */
+/** Runs `vigia hook` as the IDE would and times the whole process, Node startup included. */
 export function runHook(
   bin: string,
   ev: CleanEvent,
@@ -146,11 +146,11 @@ export async function runSuite(
   const env = { ...process.env, ...options.env };
   const events: EventResult[] = [];
   for (const task of suite.tasks) {
-    // Proyecto nuevo por tarea: la caché de Vigía arranca vacía.
+    // A new project per task: Vigía's cache starts empty.
     const root = await prepareProject(options.bin);
     try {
       for (const ev of task.events) {
-        // En post-edit el archivo ya está guardado; el IDE no manda el contenido.
+        // On post-edit the file is already saved; the IDE doesn't send the content.
         const pre = task.events.find((e) => e.kind === 'pre-edit' && e.file === ev.file);
         if (ev.kind === 'post-edit' && ev.file && pre?.content)
           await writeFile(join(root, ev.file), pre.content);
@@ -191,22 +191,23 @@ export function summarize(events: EventResult[], mode: 'live' | 'offline', now: 
 
 export function renderReport(r: CleanReport): string {
   const rows = r.events.map(
-    (e) => `| ${e.task} | ${e.ide} | ${e.kind} | ${e.ms} | ${e.blocked ? '**bloqueó**' : 'pasó'} |`,
+    (e) =>
+      `| ${e.task} | ${e.ide} | ${e.kind} | ${e.ms} | ${e.blocked ? '**blocked**' : 'passed'} |`,
   );
   return [
-    `# Batería limpia · ${r.date.slice(0, 10)} · modo ${r.mode}`,
+    `# Clean battery · ${r.date.slice(0, 10)} · ${r.mode} mode`,
     '',
-    `- p50: **${r.p50} ms** · p95: **${r.p95} ms** (meta ≤ ${P95_TARGET_MS} ms) · máximo: ${r.max} ms`,
+    `- p50: **${r.p50} ms** · p95: **${r.p95} ms** (target ≤ ${P95_TARGET_MS} ms) · max: ${r.max} ms`,
     `- Bloqueos indebidos: **${r.wrongBlocks}** (meta 0)`,
-    `- Resultado: ${r.pass ? '**cumple CA10 y la parte limpia de CA9**' : '**no cumple**'}`,
+    `- Result: ${r.pass ? '**meets CA10 and the clean part of CA9**' : '**does not meet**'}`,
     '',
     '| Tarea | IDE | Evento | ms | Resultado |',
     '| --- | --- | --- | ---: | --- |',
     ...rows,
     '',
     r.mode === 'offline'
-      ? '_Modo offline: registro, PyPI y OSV simulados en local. Mide Vigía, no la red._'
-      : '_Modo live: registro npm, PyPI y OSV reales, caché vacía en cada tarea._',
+      ? '_Offline mode: registry, PyPI and OSV simulated locally. It measures Vigía, not the network._'
+      : '_Live mode: real npm registry, PyPI and OSV, empty cache on every task._',
     '',
   ].join('\n');
 }

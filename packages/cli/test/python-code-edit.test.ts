@@ -4,7 +4,7 @@ import { pack as jsPack } from '@vigia/pack-js';
 import { pack as pythonPack } from '@vigia/pack-python';
 import { describe, expect, it } from 'vitest';
 
-/** De punta a punta: el mismo motor con los dos packs (CA13). */
+/** End to end: the same engine with both packs (CA13). */
 const engine = new Engine([...jsPack.checks, ...pythonPack.checks]);
 const ctx = () => ({ config: DEFAULT_CONFIG, cache: new MemoryCache() });
 const edit = (filePath: string, content: string): HookEvent => ({
@@ -16,8 +16,8 @@ const edit = (filePath: string, content: string): HookEvent => ({
   raw: {},
 });
 
-describe('regla de SQL en Python con el motor (CA13)', () => {
-  it('f-string en cursor.execute → deny con la versión parametrizada', async () => {
+describe('Python SQL rule with the engine (CA13)', () => {
+  it('f-string in cursor.execute → deny with the parameterized version', async () => {
     const d = await engine.evaluate(
       edit(
         'app/users.py',
@@ -32,7 +32,7 @@ describe('regla de SQL en Python con el motor (CA13)', () => {
     );
   });
 
-  it('la consulta parametrizada pasa', async () => {
+  it('the parameterized query passes', async () => {
     const d = await engine.evaluate(
       edit(
         'app/users.py',
@@ -43,7 +43,7 @@ describe('regla de SQL en Python con el motor (CA13)', () => {
     expect(d.action).toBe('allow');
   });
 
-  it('cada pack solo mira sus archivos', async () => {
+  it('each pack only looks at its own files', async () => {
     const js = "db.query('SELECT * FROM t WHERE id = ' + id)";
     const d = await engine.evaluate(edit('app/users.py', js), ctx());
     expect(d.action).toBe('allow');

@@ -59,17 +59,17 @@ describe('pipInstallParser', () => {
     'uv run pytest',
     'poetry run python app.py',
     'npm install lodash',
-  ])('%s no es instalación', (cmd) => {
+  ])("%s isn't an install", (cmd) => {
     expect(pipInstallParser.parse(cmd)).toBeNull();
   });
 
-  it('marca el ecosistema pypi', () => {
+  it('tags the pypi ecosystem', () => {
     expect(pipInstallParser.parse('pip install requests')).toEqual([
       { ecosystem: 'pypi', name: 'requests' },
     ]);
   });
 
-  it('normaliza nombres según PEP 503', () => {
+  it('normalizes names per PEP 503', () => {
     expect(normalizeName('Django_REST.framework')).toBe('django-rest-framework');
   });
 });
@@ -92,15 +92,15 @@ describe('detectPython', () => {
     },
   );
 
-  it('no detecta un proyecto JS', async () => {
+  it("doesn't detect a JS project", async () => {
     expect(await withFiles(['package.json', 'index.js'])).toBe(false);
   });
 
-  it('una carpeta que no existe no es Python', async () => {
+  it("a folder that doesn't exist isn't Python", async () => {
     expect(await detectPython('/no/existe/vigia')).toBe(false);
   });
 
-  it('el pack usa el detector y el parser', () => {
+  it('the pack uses the detector and the parser', () => {
     expect(pack.detect).toBe(detectPython);
     expect(pack.installParsers).toContain(pipInstallParser);
   });

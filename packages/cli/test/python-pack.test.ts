@@ -10,7 +10,7 @@ import { pack as jsPack } from '@vigia/pack-js';
 import { pack as pythonPack } from '@vigia/pack-python';
 import { describe, expect, it } from 'vitest';
 
-/** Registro falso: solo existen los paquetes listados, publicados hace un año. */
+/** Fake registry: only the listed packages exist, published a year ago. */
 const fakeRegistry = (known: string[]): PackageRegistry => ({
   lookup: async (ecosystem, name) =>
     known.includes(name)
@@ -51,21 +51,21 @@ const shell = (command: string): HookEvent => ({
 });
 const ctx = () => ({ config: DEFAULT_CONFIG, cache: new MemoryCache() });
 
-describe('pack Python con el motor (CA13)', () => {
-  it('pip install de un paquete inexistente se bloquea', async () => {
+describe('Python pack with the engine (CA13)', () => {
+  it('pip install of a nonexistent package is blocked', async () => {
     const d = await engine.evaluate(shell('pip install requests-super-pro-xyz'), ctx());
     expect(d.action).toBe('deny');
     expect(d.findings).toMatchObject([
       { ruleId: 'pkg/not-found', subject: 'requests-super-pro-xyz' },
     ]);
-    expect(d.agentMessage).toContain('registro pypi');
+    expect(d.agentMessage).toContain('pypi registry');
   });
 
-  it('pip install de un paquete existente pasa', async () => {
+  it('pip install of an existing package passes', async () => {
     expect((await engine.evaluate(shell('pip install requests'), ctx())).action).toBe('allow');
   });
 
-  it('el mismo check atiende npm y PyPI en un solo comando', async () => {
+  it('the same check handles npm and PyPI in a single command', async () => {
     const d = await engine.evaluate(shell('npm i lodash && uv add no-existe-py'), ctx());
     expect(d.findings.map((f) => f.subject)).toEqual(['no-existe-py']);
   });

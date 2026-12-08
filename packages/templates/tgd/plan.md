@@ -1,48 +1,48 @@
 # Plan: <feature>
 
-<!-- Guárdalo como specs/<feature>/plan.md. Sin ningún plan, Vigía no deja editar src/. -->
+<!-- Save it as specs/<feature>/plan.md. Without any plan, Vigía doesn't allow editing src/. -->
 
-Spec: [spec.md](spec.md) · Nivel de exposición: bajo | medio | alto
+Spec: [spec.md](spec.md) · Exposure level: low | medium | high
 
-## Superficie declarada
+## Declared surface
 
-### Dependencias aprobadas
+### Approved dependencies
 
-<!-- Solo se instala lo que esté aquí. Si no hay ninguna, escribe "Ninguna". -->
+<!-- Only what's listed here gets installed. If there are none, write "None". -->
 
-| Paquete | Versión o rango | Motivo |
+| Package | Version or range | Reason |
 | --- | --- | --- |
 |  |  |  |
 
-### Endpoints nuevos
+### New endpoints
 
-| Método y ruta | Quién puede llamarlo | Entrada que recibe |
+| Method and route | Who can call it | Input it receives |
 | --- | --- | --- |
 |  |  |  |
 
-### Permisos y secretos
+### Permissions and secrets
 
-<!-- Variables de entorno (solo el nombre, nunca el valor), permisos de base de datos o de la nube. -->
+<!-- Environment variables (the name only, never the value), database or cloud permissions. -->
 
-## Amenazas (STRIDE, solo nivel alto)
+## Threats (STRIDE, high level only)
 
-<!-- Si el nivel no es alto, borra esta sección. -->
+<!-- If the level isn't high, delete this section. -->
 
-| Amenaza | Cómo podría pasar aquí | Qué lo impide |
+| Threat | How it could happen here | What prevents it |
 | --- | --- | --- |
-| Suplantación |  |  |
-| Manipulación |  |  |
-| Repudio |  |  |
-| Divulgación de información |  |  |
-| Denegación de servicio |  |  |
-| Elevación de privilegios |  |  |
+| Spoofing |  |  |
+| Tampering |  |  |
+| Repudiation |  |  |
+| Information disclosure |  |  |
+| Denial of service |  |  |
+| Elevation of privilege |  |  |
 
-## Diseño
+## Design
 
-<!-- Piezas que cambian y cómo se conectan. Corto. -->
+<!-- The pieces that change and how they connect. Keep it short. -->
 
-## Evidencia para cerrar
+## Evidence to close
 
-- [ ] Las pruebas de abuso fallaban antes del cambio y ahora pasan
-- [ ] `vigia check` sin hallazgos
-- [ ] Revisión humana (solo nivel alto)
+- [ ] The abuse tests failed before the change and pass now
+- [ ] `vigia check` with no findings
+- [ ] Human review (high level only)

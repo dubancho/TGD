@@ -2,12 +2,12 @@ import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import type { CleanSuite } from './clean.js';
 
-/** Fecha vieja: ninguna versión simulada cae en la regla de las 48 h. */
+/** An old date: no simulated version falls under the 48 h rule. */
 const OLD = '2024-01-01T00:00:00.000Z';
 
 /**
- * Registro npm, PyPI y OSV simulados para correr la batería sin red (CI). Solo conocen los
- * paquetes del catálogo de la batería; cualquier otro nombre responde 404.
+ * Simulated npm registry, PyPI and OSV to run the battery without network (CI). They only know the
+ * packages in the battery catalog; any other name answers 404.
  */
 export async function startMockRegistry(
   catalog: CleanSuite['packages'],

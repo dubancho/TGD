@@ -1,50 +1,50 @@
 # Spec: <feature>
 
-<!-- Se llena en unos 15 minutos. Borra los comentarios al terminar. -->
+<!-- Takes about 15 minutes to fill in. Delete the comments when you're done. -->
 
-## Qué y para quién
+## What and for whom
 
-<!-- Dos o tres frases: quién lo usa, qué logra y cómo se sabe que funciona. -->
+<!-- Two or three sentences: who uses it, what it achieves and how you know it works. -->
 
-## Datos sensibles
+## Sensitive data
 
-<!-- Datos personales, credenciales o dinero que esta feature toca. Si no toca nada, escribe "Ninguno". -->
+<!-- Personal data, credentials or money this feature touches. If it touches none, write "None". -->
 
-| Dato | Dónde se guarda | Quién puede verlo |
+| Data | Where it's stored | Who can see it |
 | --- | --- | --- |
 |  |  |  |
 
-## Nivel de exposición
+## Exposure level
 
-<!-- Marca las señales que apliquen. El nivel es el más alto que tenga una marcada. -->
+<!-- Check the signals that apply. The level is the highest one with a checked signal. -->
 
-**Alto** (STRIDE, todas las pruebas de abuso y revisión humana)
-- [ ] Autenticación o permisos
-- [ ] Pagos
-- [ ] Datos personales
-- [ ] Cifrado
-- [ ] Subir o leer archivos
-- [ ] Ejecutar comandos
+**High** (STRIDE, all abuse tests and human review)
+- [ ] Authentication or permissions
+- [ ] Payments
+- [ ] Personal data
+- [ ] Encryption
+- [ ] Uploading or reading files
+- [ ] Running commands
 
-**Medio** (superficie declarada y al menos 1 prueba de abuso)
-- [ ] Endpoint nuevo
-- [ ] Dependencia nueva
-- [ ] Entrada de usuario nueva
+**Medium** (declared surface and at least 1 abuse test)
+- [ ] New endpoint
+- [ ] New dependency
+- [ ] New user input
 
-**Bajo** (solo las compuertas automáticas)
-- [ ] Estilos, textos o refactor interno
+**Low** (automatic gates only)
+- [ ] Styles, copy or internal refactor
 
-**Nivel:** bajo | medio | alto
+**Level:** low | medium | high
 
-## Casos de abuso
+## Abuse cases
 
 <!--
-Qué intentaría un atacante, no qué hace el usuario normal.
-Nivel alto: mínimo 3. Nivel medio: mínimo 1. Cada uno con la prueba que lo demuestra.
-Ejemplo: "Prueba miles de contraseñas contra un correo" → se bloquea al sexto intento.
+What an attacker would try, not what a normal user does.
+High level: at least 3. Medium level: at least 1. Each one with the test that proves it.
+Example: "Tries thousands of passwords against one email" → blocked on the sixth attempt.
 -->
 
-| # | El atacante intenta… | Debe pasar… | Prueba |
+| # | The attacker tries… | What must happen… | Test |
 | --- | --- | --- | --- |
 | 1 |  |  |  |
 | 2 |  |  |  |

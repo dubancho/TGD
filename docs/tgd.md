@@ -1,40 +1,40 @@
 # TGD: Threat-Gated Development
 
-TGD es una capa de seguridad para trabajar con agentes de código. No reemplaza tu metodología (SDD, FTD, ODD): agrega compuertas en puntos fijos y exige que cada regla importante sea ejecutable.
+TGD is a security layer for working with coding agents. It doesn't replace your methodology (SDD, FTD, ODD): it adds gates at fixed points and requires every important rule to be executable.
 
-**Tesis:** el agente no decide qué es seguro. La spec declara lo permitido y el entorno impide lo demás.
+**Thesis:** the agent doesn't decide what is safe. The spec declares what is allowed and the environment prevents the rest.
 
-## Principios
+## Principles
 
-1. **Restricción antes que instrucción.** Una regla que solo vive en el prompt es una recomendación.
-2. **Abuso primero.** Cada historia empieza con un caso de abuso y una prueba que falla.
-3. **Superficie declarada.** Dependencias, endpoints, datos sensibles y permisos van en el plan. Lo no declarado se bloquea.
-4. **Menor privilegio del agente.** No lee secretos, no publica, no toca los controles.
-5. **Evidencia para cerrar.** "Listo" son checks en verde.
-6. **Excepción explícita.** Solo una persona salta una compuerta, con motivo registrado.
+1. **Restriction before instruction.** A rule that only lives in the prompt is a suggestion.
+2. **Abuse first.** Every story starts with an abuse case and a failing test.
+3. **Declared surface.** Dependencies, endpoints, sensitive data and permissions go in the plan. Anything undeclared is blocked.
+4. **Least privilege for the agent.** It doesn't read secrets, doesn't publish and doesn't touch the controls.
+5. **Evidence to close.** "Done" means green checks.
+6. **Explicit exception.** Only a person skips a gate, and the reason is recorded.
 
-## Niveles de exposición
+## Exposure levels
 
-| Nivel | Señales | Qué exige |
+| Level | Signals | What it requires |
 | --- | --- | --- |
-| Bajo | Estilos, textos, refactor interno | Compuertas automáticas |
-| Medio | Endpoint, dependencia o entrada de usuario nueva | + superficie declarada + 1 prueba de abuso |
-| Alto | Auth, pagos, datos personales, cifrado, archivos, comandos | + STRIDE + todas las pruebas de abuso + revisión humana |
+| Low | Styles, copy, internal refactor | Automatic gates |
+| Medium | New endpoint, dependency or user input | + declared surface + 1 abuse test |
+| High | Auth, payments, personal data, encryption, files, commands | + STRIDE + every abuse test + human review |
 
-## Ciclo por cambio
+## Cycle per change
 
-1. Clasificar la exposición.
-2. Modelar el abuso.
-3. Declarar la superficie en el plan.
-4. Escribir la prueba de abuso y verla fallar.
-5. Implementar con los hooks activos.
-6. Verificar: abuso en verde, dependencias, secretos, patrones.
-7. Cerrar con evidencia en el PR.
+1. Classify the exposure.
+2. Model the abuse.
+3. Declare the surface in the plan.
+4. Write the abuse test and watch it fail.
+5. Implement with the hooks on.
+6. Verify: abuse tests green, dependencies, secrets, patterns.
+7. Close with evidence in the PR.
 
-## Sobre otras metodologías
+## On top of other methodologies
 
-| Base | Dónde entra TGD |
+| Base | Where TGD fits |
 | --- | --- |
-| SDD | Secciones de abuso y superficie en spec y plan; compuertas entre fases |
-| FTD | Superficie y prueba de abuso como ítems obligatorios del checklist |
-| ODD | Solo compuertas automáticas; si las señales suben, escala de nivel |
+| SDD | Abuse and surface sections in the spec and plan; gates between phases |
+| FTD | Surface and abuse test as required checklist items |
+| ODD | Automatic gates only; if the signals rise, move up a level |

@@ -9,7 +9,7 @@
   "session_id": "00000000-0000-0000-0000-000000000001",
   "hook_event_name": "beforeShellExecution",
   "cursor_version": "3.33.23",
-  "workspace_roots": ["/C:/proyecto"],
-  "user_email": "usuario@example.com",
-  "transcript_path": "C:\\Users\\usuario\\.cursor\\sesion.jsonl"
+  "workspace_roots": ["/C:/project"],
+  "user_email": "user@example.com",
+  "transcript_path": "C:\\Users\\user\\.cursor\\session.jsonl"
 }

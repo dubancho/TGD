@@ -25,14 +25,14 @@ const vulnerable = await load('vulnerable/secrets/');
 const clean = await load('clean/secrets/');
 
 describe('secretsCheck: fixtures', () => {
-  it.each(vulnerable.map((f) => [f.name, f.content]))('%s se marca', (name, content) => {
+  it.each(vulnerable.map((f) => [f.name, f.content]))('%s is flagged', (name, content) => {
     const rule = `secret/${name.replace(/\.[^.]+$/, '')}`;
     const findings = scanSecrets(content, name);
     expect(findings.map((f) => f.ruleId)).toEqual([rule]);
     expect(findings[0]).toMatchObject({ severity: 'critical', cwe: 'CWE-798' });
   });
 
-  it.each(clean.map((f) => [f.name, f.content]))('%s no se marca', (name, content) => {
+  it.each(clean.map((f) => [f.name, f.content]))("%s isn't flagged", (name, content) => {
     expect(scanSecrets(content, name)).toEqual([]);
   });
 });
@@ -47,7 +47,7 @@ describe('secretsCheck', () => {
     raw: {},
   });
 
-  it('reporta la línea y no incluye el valor en el mensaje', async () => {
+  it("reports the line and doesn't include the value in the message", async () => {
     const value = 'ghp_R8kq2LmZ7xVt4NbW9cJh3PsY6dFg1QaE5uKo';
     const [f] = await secretsCheck.run(event(`const a = 1;\nconst t = '${value}';`), {} as never);
     expect(f?.location).toEqual({ file: 'src/app.ts', line: 2 });
@@ -55,37 +55,37 @@ describe('secretsCheck', () => {
     expect(f?.fix).toContain('process.env.GITHUB_TOKEN');
   });
 
-  it('el fix nombra la variable de entorno a partir del nombre de la variable', () => {
+  it('the fix names the environment variable after the variable name', () => {
     const [f] = scanSecrets(`const stripeApiKey = "Tz8mQ2vN7rK4pW9sXc3B";`, 'src/pay.ts');
     expect(f?.fix).toContain('process.env.STRIPE_API_KEY');
-    expect(f?.fix).toContain('agrega STRIPE_API_KEY a .env.example sin valor');
+    expect(f?.fix).toContain('add STRIPE_API_KEY to .env.example without a value');
   });
 
-  it('un token con prefijo no se duplica como secreto genérico', () => {
+  it("a prefixed token isn't duplicated as a generic secret", () => {
     const findings = scanSecrets(`token: "ghp_R8kq2LmZ7xVt4NbW9cJh3PsY6dFg1QaE5uKo"`, 'a.ts');
     expect(findings.map((f) => f.ruleId)).toEqual(['secret/github-token']);
   });
 
-  it('en documentación solo cuenta un valor claramente aleatorio', () => {
+  it('in documentation only a clearly random value counts', () => {
     expect(scanSecrets('API_SECRET=abcdefabcdefabcd', 'README.md')).toEqual([]);
     expect(scanSecrets('API_SECRET=Tz8mQ2vN7rK4pW9sXc3B', 'README.md')).toHaveLength(1);
   });
 
-  it('sin contenido no hay hallazgos', async () => {
+  it('without content there are no findings', async () => {
     expect(await secretsCheck.run(event(''), {} as never)).toEqual([]);
   });
 
-  it('mensaje y fix caben en 400 caracteres', () => {
+  it('message and fix fit in 400 characters', () => {
     const all = vulnerable.flatMap((f) => scanSecrets(f.content, `packs/js/src/${f.name}`));
     for (const f of all) expect(`[${f.ruleId}] ${f.message} → ${f.fix}`.length).toBeLessThan(400);
   });
 
-  it('queda registrado en el pack', () => {
+  it('is registered in the pack', () => {
     expect(pack.checks).toContain(secretsCheck);
   });
 });
 
-describe('utilidades', () => {
+describe('helpers', () => {
   it.each([
     ['dbPassword', 'DB_PASSWORD'],
     ['api-key', 'API_KEY'],
@@ -94,14 +94,14 @@ describe('utilidades', () => {
     expect(toEnvVar(name)).toBe(expected);
   });
 
-  it('entropía: relleno bajo, aleatorio alto', () => {
+  it('entropy: filler low, random high', () => {
     expect(entropy('aaaaaaaa')).toBe(0);
     expect(entropy('Tz8mQ2vN7rK4pW9sXc3B')).toBeGreaterThan(4);
   });
 });
 
-describe('secretos escritos desde la terminal', () => {
-  // Armados en partes para que el propio repo no tenga nada con forma de secreto.
+describe('secrets written from the terminal', () => {
+  // Built in parts so the repo itself has nothing shaped like a secret.
   const aws = ['AKIA', 'Q3EGWNPLTF7XKZ2M'].join('');
   const password = ['Zq8#vLp2', 'xR9!mTf4'].join('');
   const rules = (command: string) => scanShellWrite(command).map((f) => f.ruleId);
@@ -113,7 +113,7 @@ describe('secretos escritos desde la terminal', () => {
     [`Set-Content src/aws.js "const k = '${aws}'"`, 'secret/aws-access-key'],
     [`printf '%s' '${aws}' | tee config.txt`, 'secret/aws-access-key'],
     [`node -e "require('fs').writeFileSync('a.js', '${aws}')"`, 'secret/aws-access-key'],
-  ])('bloquea %#', (command, rule) => {
+  ])('blocks %#', (command, rule) => {
     expect(rules(command)).toContain(rule);
   });
 
@@ -122,7 +122,7 @@ describe('secretos escritos desde la terminal', () => {
     'echo API_TOKEN= > .env.example',
     `curl -H "x-key: ${aws}" https://example.test 2>/dev/null`,
     'npm test > salida.txt 2>&1',
-  ])('deja pasar %#', (command) => {
+  ])('lets %# through', (command) => {
     expect(rules(command)).toEqual([]);
   });
 });

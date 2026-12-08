@@ -23,7 +23,7 @@ const event: HookEvent = {
 };
 
 describe('log JSONL', () => {
-  it('escribe un evento por línea con IDE, evento, decisión y latencia', async () => {
+  it('writes one event per line with IDE, event, decision and latency', async () => {
     const log = new JsonlLog(root);
     const deny = decide([{ ruleId: 'pkg/typosquat', severity: 'critical', message: 'x' }], 42);
     await log.append(toLogEntry(event, deny, new Date('2026-12-07T15:00:00Z')));
@@ -52,7 +52,7 @@ describe('log JSONL', () => {
     });
   });
 
-  it('lee en orden y tolera líneas corruptas', async () => {
+  it('reads in order and tolerates corrupt lines', async () => {
     const log = new JsonlLog(root);
     await log.append(toLogEntry(event, decide([]), new Date('2026-12-08T00:00:00Z')));
     await log.append(toLogEntry(event, decide([]), new Date('2026-12-07T00:00:00Z')));
@@ -61,11 +61,11 @@ describe('log JSONL', () => {
     expect(all.map((e) => e.ts.slice(0, 10))).toEqual(['2026-12-07', '2026-12-08']);
   });
 
-  it('sin carpeta de log devuelve vacío', async () => {
+  it('without a log folder returns empty', async () => {
     expect(await new JsonlLog(root).readAll()).toEqual([]);
   });
 
-  it('no deja secretos en el target y nunca guarda el contenido', () => {
+  it('leaves no secrets in the target and never stores the content', () => {
     expect(redactTarget('GITHUB_TOKEN=ghp_abc123 npm publish')).toBe(
       'GITHUB_TOKEN=*** npm publish',
     );
@@ -79,8 +79,8 @@ describe('log JSONL', () => {
   });
 });
 
-describe('comandos con secretos', () => {
-  it('no deja el comando en el log', () => {
+describe('commands with secrets', () => {
+  it("doesn't leave the command in the log", () => {
     const entry = toLogEntry(
       { ide: 'cursor', kind: 'pre-shell', cwd: '/p', command: 'echo valor-privado > a', raw: {} },
       {

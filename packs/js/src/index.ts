@@ -14,7 +14,7 @@ export { entropy, scanSecrets, scanShellWrite, secretsCheck, toEnvVar } from './
 
 const MARKERS = /^(?:package\.json|tsconfig(?:\.[\w-]+)?\.json|deno\.jsonc?|bun\.lockb?)$/;
 
-/** Hay un proyecto JS/TS en la raíz: `package.json`, `tsconfig.json`, Deno o Bun. */
+/** There's a JS/TS project at the root: `package.json`, `tsconfig.json`, Deno or Bun. */
 export async function detectJs(projectRoot: string): Promise<boolean> {
   try {
     return (await readdir(projectRoot)).some((f) => MARKERS.test(f));
@@ -23,7 +23,7 @@ export async function detectJs(projectRoot: string): Promise<boolean> {
   }
 }
 
-/** Pack js: detector, parser de instalación npm/pnpm/yarn/bun, secretos, comandos y reglas de código. */
+/** js pack: detector, npm/pnpm/yarn/bun install parser, secrets, commands and code rules. */
 export const pack: Pack = {
   id: 'js',
   detect: detectJs,

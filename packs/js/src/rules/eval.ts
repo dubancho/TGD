@@ -17,8 +17,8 @@ export const evalRule: Rule = {
   severity: 'high',
   cwe: 'CWE-95',
   message:
-    'Ejecuta texto como código (eval, new Function, vm o un timer con string): permite inyección de código.',
-  fix: 'Para datos usa JSON.parse(texto); para diferir trabajo pasa una función: setTimeout(() => tarea(), ms).',
+    'Runs text as code (eval, new Function, vm or a timer with a string): it allows code injection.',
+  fix: 'For data use JSON.parse(text); to defer work pass a function: setTimeout(() => task(), ms).',
   visitor: (ctx) => {
     const check = (
       callee: string | undefined,
@@ -42,7 +42,7 @@ export const evalRule: Rule = {
     return {
       CallExpression(node) {
         check(nameOf(node.callee), node.arguments, node, node.arguments[0]);
-        // Solo las funciones del módulo vm reciben código; `script.runInContext(ctx)` recibe el contexto.
+        // Only the vm module functions take code; `script.runInContext(ctx)` takes the context.
         const target = resolveCallee(node, ctx);
         const first = node.arguments[0];
         if (

@@ -1,26 +1,31 @@
 # Changelog
 
-Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
+Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and semantic versioning.
 
-## [Sin publicar]
+## [Unreleased]
 
-### Seguridad
-- Auditoría de evasiones de los hooks (7 dic): se cerraron 27 de 30 formas de saltar la política que funcionaban en main; las 3 restantes quedan como límites conocidos o eran correctas. Detalle en `SECURITY.md`.
-- Las rutas protegidas se comparan también por su ruta real: un enlace simbólico a `.env` o a `.vigia/` ya no las esquiva.
-- Escribir, mover o borrar la configuración protegida desde la terminal (`rm`, `mv`, `sed -i`, `cp`, `git checkout`, código en línea) se bloquea con `path/protected-shell-write`.
-- Se protegen los hooks del usuario (`~/.claude`, `~/.cursor`, `~/.copilot`), `.git/`, `.yarnrc*`, `.pnpmfile.cjs` y `pip.conf`; `path/hooks-disabled` bloquea `disableAllHooks` y `chat.useHooks`.
-- Un parche de varios archivos (`apply_patch`) se revisa entero.
-- Leer un secreto con cualquier programa de la terminal (`dd`, `vim`, `ln -s`, `git log -p`) o con un disfraz simple se bloquea.
-- Claude Code revisa también `Grep`, `Glob` y las herramientas MCP; Copilot, `grep_search` y similares.
-- Nuevas reglas: `cmd/skip-hooks` (`--no-verify`, `core.hooksPath`), `cmd/unverified-source` (instalar desde git o URL) y `js/lifecycle-script` (`postinstall` que descarga o ejecuta).
-- `cmd/pipe-to-shell` detecta `sudo -E bash`, `busybox sh`, comillas dentro del nombre y `base64 -d | sh`.
-- Los checks de comandos y secretos corren aunque `config.packs` no incluya js.
+### Changed
+- English is now the project's language: code comments, agent messages, CLI output, templates, tests and docs. The Spanish README stays as `README.es.md`. Docs were renamed: `docs/guia-tgd.md` → `docs/tgd-guide.md`, `docs/ejemplos/login-con-correo/` → `docs/examples/email-login/`, `docs/adr/0001-opengrep-o-ast.md` → `docs/adr/0001-opengrep-or-ast.md`.
+- The IDE instructions template is now `packages/templates/ide/instructions.md`. `vigia check --install-hook` still recognizes the pre-commit hook written by earlier versions.
+- `battery/demo-names.json` uses the keys `missing` and `vulnerable`.
 
-### Agregado
-- Estructura inicial del monorepo y contratos compartidos.
-- Contratos 1.1.0: `Check.fileExtensions` (opcional). El motor salta los checks que no atienden el archivo editado y, en `post-edit` sin contenido, lee el archivo guardado.
-- Contratos 1.2.0: `Adapter`, `AdapterOutput` y `EVENT_KINDS` para `vigia hook` (F36). Los adaptadores se registran en `ADAPTERS` de `@vigia/adapters`.
-- `js/sql-concat` y `py/sql-concat` detectan también la consulta armada en una variable antes de ejecutarla.
-- El corte del hook pasa de 2 s a 5 s y, con versión exacta, registro y OSV se consultan en paralelo.
-- Vigía revisa también los secretos que se leen desde código en línea o se escriben desde la terminal, y deja leer `.vigia/constitution.md`.
-- Contratos 1.3.0: `VigiaConfig.phase.protectedDirs` (opcional) y compuerta de fase `phase/no-plan` (F18).
+### Security
+- Audit of hook bypasses (Dec 7): 27 of the 30 ways around the policy that worked on main were closed; the other 3 are known limits or were correct. Details in `SECURITY.md`.
+- Protected paths are also compared by their real path: a symbolic link to `.env` or `.vigia/` no longer gets around them.
+- Writing, moving or deleting protected configuration from the terminal (`rm`, `mv`, `sed -i`, `cp`, `git checkout`, inline code) is blocked with `path/protected-shell-write`.
+- The user's hooks (`~/.claude`, `~/.cursor`, `~/.copilot`), `.git/`, `.yarnrc*`, `.pnpmfile.cjs` and `pip.conf` are protected; `path/hooks-disabled` blocks `disableAllHooks` and `chat.useHooks`.
+- A multi-file patch (`apply_patch`) is checked in full.
+- Reading a secret with any terminal program (`dd`, `vim`, `ln -s`, `git log -p`) or with a simple disguise is blocked.
+- Claude Code also checks `Grep`, `Glob` and MCP tools; Copilot, `grep_search` and similar.
+- New rules: `cmd/skip-hooks` (`--no-verify`, `core.hooksPath`), `cmd/unverified-source` (installing from git or a URL) and `js/lifecycle-script` (a `postinstall` that downloads or runs code).
+- `cmd/pipe-to-shell` detects `sudo -E bash`, `busybox sh`, quotes inside the name and `base64 -d | sh`.
+- The command and secret checks run even if `config.packs` doesn't include js.
+
+### Added
+- Initial monorepo structure and shared contracts.
+- Contracts 1.1.0: `Check.fileExtensions` (optional). The engine skips checks that don't handle the edited file and, on `post-edit` without content, reads the saved file.
+- Contracts 1.2.0: `Adapter`, `AdapterOutput` and `EVENT_KINDS` for `vigia hook` (F36). Adapters register in `ADAPTERS` from `@vigia/adapters`.
+- `js/sql-concat` and `py/sql-concat` also detect a query built in a variable before it runs.
+- The hook timeout goes from 2 s to 5 s and, with an exact version, the registry and OSV are queried in parallel.
+- Vigía also checks secrets read from inline code or written from the terminal, and allows reading `.vigia/constitution.md`.
+- Contracts 1.3.0: `VigiaConfig.phase.protectedDirs` (optional) and the phase gate `phase/no-plan` (F18).

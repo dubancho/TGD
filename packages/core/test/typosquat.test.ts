@@ -35,23 +35,23 @@ describe('TyposquatIndex', () => {
     ['chalkk', 'chalk'],
     ['types-node', '@types/node'],
     ['webpack-dev-servr', 'webpack-dev-server'],
-  ])('%s → sugiere %s', (typo, expected) => {
+  ])('%s → suggests %s', (typo, expected) => {
     const popular = POPULAR_NPM.includes(expected);
-    expect(popular, `${expected} debe estar en la lista`).toBe(true);
+    expect(popular, `${expected} must be in the list`).toBe(true);
     expect(index.match(typo)?.target).toBe(expected);
   });
 
-  it('0 falsos positivos en los 1.000 paquetes más populares', () => {
+  it('0 false positives in the 1,000 most popular packages', () => {
     const flagged = POPULAR_NPM.slice(0, 1000).filter((name) => index.match(name));
     expect(flagged).toEqual([]);
   });
 
-  it('no compara nombres cortos (≤4), donde casi todo está a 1 letra de algo', () => {
+  it("doesn't compare short names (≤4), where almost everything is 1 letter away from something", () => {
     expect(index.match('mss')).toBeUndefined();
     expect(index.match('rect')).toBeUndefined();
   });
 
-  it('nombres lejanos no coinciden', () => {
+  it("distant names don't match", () => {
     expect(index.match('vigia-demo-paquete-interno')).toBeUndefined();
   });
 });
@@ -67,7 +67,7 @@ describe('typosquatCheck', () => {
     raw: {},
   });
 
-  it('bloquea y sugiere el paquete correcto', async () => {
+  it('blocks and suggests the right package', async () => {
     const d = await engine.evaluate(shell('inst lodahs'), ctx);
     expect(d.action).toBe('deny');
     expect(d.findings[0]).toMatchObject({
@@ -75,16 +75,16 @@ describe('typosquatCheck', () => {
       severity: 'high',
       subject: 'lodahs',
     });
-    expect(d.agentMessage).toContain('instala lodash');
+    expect(d.agentMessage).toContain('install lodash');
   });
 
-  it('el paquete correcto pasa', async () => {
+  it('the right package passes', async () => {
     expect((await engine.evaluate(shell('inst lodash react express'), ctx)).action).toBe('allow');
   });
 });
 
 describe('osaDistance', () => {
-  it('cuenta una transposición como 1', () => {
+  it('counts a transposition as 1', () => {
     expect(osaDistance('lodahs', 'lodash')).toBe(1);
     expect(osaDistance('abc', 'abc')).toBe(0);
     expect(osaDistance('kitten', 'sitting')).toBe(3);

@@ -1,12 +1,12 @@
 import type { InstallParser, PackageRef } from '@vigia/contracts';
 
 /**
- * Parser de comandos que instalan o ejecutan paquetes de PyPI:
+ * Parser for commands that install or run PyPI packages:
  * `pip`, `pip3`, `python -m pip`, `uv add`, `uv pip install`, `uv tool install|run`, `uvx`,
- * `poetry add` y `pipx install|run`.
+ * `poetry add` and `pipx install|run`.
  *
- * Devuelve null si ninguna parte del comando instala nada, y [] si instala solo desde
- * archivos (`pip install -r requirements.txt`, `uv sync`, `poetry install`).
+ * Returns null if no part of the command installs anything, and [] if it only installs from
+ * files (`pip install -r requirements.txt`, `uv sync`, `poetry install`).
  */
 export const pipInstallParser: InstallParser = {
   parse(command) {
@@ -24,7 +24,7 @@ export const pipInstallParser: InstallParser = {
 
 type Mode = 'install' | 'exec';
 
-/** Flags que consumen el siguiente token. `-e`/`--editable` también: siempre es una ruta o URL. */
+/** Flags that take the next token. `-e`/`--editable` too: it's always a path or URL. */
 const VALUE_FLAGS = new Set([
   // pip
   '-r',
@@ -122,7 +122,7 @@ function uvVerb(args: string[]): PackageRef[] | null {
   return null;
 }
 
-/** `lock` = instala desde el lockfile del proyecto: no hay paquetes nuevos que revisar. */
+/** `lock` = installs from the project's lockfile: no new packages to check. */
 function verb(args: string[], verbs: Record<string, Mode | 'lock'>): PackageRef[] | null {
   const i = firstPositional(args);
   const mode = verbs[args[i] ?? ''];
@@ -140,7 +140,7 @@ function parseArgs(args: string[], mode: Mode): PackageRef[] {
   for (let i = 0; i < args.length; i++) {
     const token = args[i] ?? '';
     if (token === '--') break;
-    // `uvx --from paquete binario`, `pipx run --spec paquete binario`: el paquete es el valor.
+    // `uvx --from package binary`, `pipx run --spec package binary`: the package is the value.
     if ((token === '--from' || token === '--spec') && mode === 'exec') {
       pushSpec(refs, args[++i]);
       return refs;
@@ -150,19 +150,19 @@ function parseArgs(args: string[], mode: Mode): PackageRef[] {
       continue;
     }
     pushSpec(refs, token);
-    // En modo exec, lo que sigue al paquete son argumentos del programa.
+    // In exec mode, what follows the package are the program's arguments.
     if (mode === 'exec') break;
   }
   return refs;
 }
 
-/** Rutas, URLs, archivos y repos: no se pueden verificar contra el registro. */
+/** Paths, URLs, files and repos: they can't be verified against the registry. */
 const NON_REGISTRY =
   /^(?:\.{0,2}\/|~|file:|git\+|https?:|svn\+|hg\+|bzr\+)|\.(?:whl|tar\.gz|zip|tgz)$|^\.$/i;
 
 function pushSpec(refs: PackageRef[], spec: string | undefined): void {
   if (spec === undefined || spec === '' || NON_REGISTRY.test(spec)) return;
-  // `nombre @ https://…` (PEP 508 con URL): no está en el registro.
+  // `name @ https://…` (PEP 508 with a URL): it isn't in the registry.
   if (/\s@\s/.test(spec)) return;
   const m = /^([A-Za-z0-9][A-Za-z0-9._-]*)(?:\[[^\]]*\])?\s*(.*)$/.exec(spec.split(';')[0] ?? '');
   if (!m?.[1]) return;
@@ -171,12 +171,12 @@ function pushSpec(refs: PackageRef[], spec: string | undefined): void {
   refs.push(version ? { ecosystem: 'pypi', name, version } : { ecosystem: 'pypi', name });
 }
 
-/** PEP 503: minúsculas y `-`, `_`, `.` seguidos se vuelven un `-`. */
+/** PEP 503: lowercase, and consecutive `-`, `_`, `.` become a single `-`. */
 export function normalizeName(name: string): string {
   return name.toLowerCase().replace(/[-_.]+/g, '-');
 }
 
-/** `==2.31.0` → `2.31.0`; `@^2.0` (poetry) → `^2.0`; un rango (`>=2,<3`) queda tal cual. */
+/** `==2.31.0` → `2.31.0`; `@^2.0` (poetry) → `^2.0`; a range (`>=2,<3`) stays as is. */
 function normalizeVersion(spec: string): string {
   const s = spec.trim();
   const exact = /^===?\s*([^\s,]+)$/.exec(s);
@@ -185,7 +185,7 @@ function normalizeVersion(spec: string): string {
   return s;
 }
 
-/** Quita `sudo`, `env`, `time` y asignaciones `VAR=valor` antes del binario. */
+/** Removes `sudo`, `env`, `time` and `VAR=value` assignments before the binary. */
 function stripPrefixes(tokens: string[]): string[] {
   let i = 0;
   while (i < tokens.length) {
@@ -197,7 +197,7 @@ function stripPrefixes(tokens: string[]): string[] {
   return tokens.slice(i);
 }
 
-/** Separa por `&&`, `||`, `;`, `|` y saltos de línea, respetando comillas. */
+/** Splits on `&&`, `||`, `;`, `|` and newlines, respecting quotes. */
 function splitSegments(command: string): string[] {
   const segments: string[] = [];
   let current = '';

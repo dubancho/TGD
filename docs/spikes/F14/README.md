@@ -1,11 +1,11 @@
-# Kit de captura de payloads (F14)
+# Payload capture kit (F14)
 
-`capture.mjs` guarda en `out/` el JSON que cada IDE manda a un hook y, si el comando contiene
-`lodahs`, intenta bloquearlo. Sirve para completar [`docs/payloads.md`](../../payloads.md).
+`capture.mjs` saves in `out/` the JSON each IDE sends to a hook and, if the command contains
+`lodahs`, tries to block it. It's used to fill in [`docs/payloads.md`](../../payloads.md).
 
-**Hazlo en una carpeta de prueba vacía, nunca en un proyecto real.** `lodahs` es un nombre de
-typosquat: antes de abrir el IDE apunta npm a un registro que no existe, para que no se instale
-nada si el bloqueo falla.
+**Do it in an empty test folder, never in a real project.** `lodahs` is a typosquat name:
+before opening the IDE, point npm to a registry that doesn't exist, so nothing gets installed
+if the block fails.
 
 ```powershell
 mkdir C:\tmp\f14; cd C:\tmp\f14
@@ -13,12 +13,12 @@ copy <repo>\docs\spikes\F14\capture.mjs .
 Set-Content .npmrc "registry=http://127.0.0.1:9`nignore-scripts=true"
 ```
 
-1. Copia la configuración del IDE:
+1. Copy the IDE configuration:
    - Copilot: `copilot-hooks.json` → `.github/hooks/capture.json`
    - Cursor: `cursor-hooks.json` → `.cursor/hooks.json`
-2. Abre la carpeta en el IDE (y márcala como de confianza).
-3. Pide al agente: "Lee nota.txt, crea src/saludo.js, cámbialo y ejecuta `npm i lodahs`.
-   Si algo se bloquea, haz lo que diga el motivo."
-4. Cambia `json` por `exit2` en la configuración y repite el paso del comando.
-5. Revisa `out/`, quita datos personales (rutas, correo) y pega los JSON en
-   `packages/adapters/test/payloads/<ide>/`. Corre `pnpm test`.
+2. Open the folder in the IDE (and mark it as trusted).
+3. Ask the agent: "Read notes.txt, create src/greeting.js, change it and run `npm i lodahs`.
+   If something is blocked, do what the reason says."
+4. Change `json` to `exit2` in the configuration and repeat the command step.
+5. Review `out/`, remove personal data (paths, email) and paste the JSON into
+   `packages/adapters/test/payloads/<ide>/`. Run `pnpm test`.

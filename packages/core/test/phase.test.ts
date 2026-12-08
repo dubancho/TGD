@@ -27,35 +27,35 @@ const plan = async (feature: string) => {
   await writeFile(join(root, 'specs', feature, 'plan.md'), '# Plan\n');
 };
 
-describe('compuerta de fase (F18)', () => {
-  it('sin plan, bloquea editar src/ y dice qué hacer', async () => {
+describe('phase gate (F18)', () => {
+  it('without a plan, blocks editing src/ and says what to do', async () => {
     const d = await edit('src/app.ts');
     expect(d.action).toBe('deny');
     expect(d.findings[0]?.ruleId).toBe('phase/no-plan');
     expect(d.agentMessage).toContain('specs/_templates/plan.md');
   });
 
-  it('no se esquiva con mayúsculas, .. ni rutas absolutas', async () => {
+  it("can't be bypassed with uppercase, .. or absolute paths", async () => {
     for (const path of ['SRC/app.ts', 'docs/../src/app.ts', join(root, 'src', 'app.ts')])
       expect((await edit(path)).action, path).toBe('deny');
   });
 
-  it('con plan, permite', async () => {
+  it('with a plan, allows', async () => {
     await plan('login');
     expect((await edit('src/app.ts')).action).toBe('allow');
   });
 
-  it('la plantilla en specs/_templates no cuenta como plan', async () => {
+  it("the template in specs/_templates doesn't count as a plan", async () => {
     await plan('_templates');
     expect((await edit('src/app.ts')).action).toBe('deny');
   });
 
-  it('fuera de las carpetas protegidas no aplica', async () => {
+  it("doesn't apply outside the protected folders", async () => {
     expect((await edit('README.md')).action).toBe('allow');
     expect((await edit('srcipt/app.ts')).action).toBe('allow');
   });
 
-  it('las carpetas protegidas salen de la configuración', async () => {
+  it('the protected folders come from the configuration', async () => {
     const config = { phase: { protectedDirs: ['app', 'lib/'] } };
     expect((await edit('app/x.py', config)).action).toBe('deny');
     expect((await edit('lib/x.py', config)).action).toBe('deny');

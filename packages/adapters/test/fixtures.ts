@@ -8,4 +8,4 @@ const base = { findings: [], suppressed: [], latencyMs: 1 };
 
 export const DENY: Decision = { ...base, action: 'deny', agentMessage: 'Usa: npm install lodash' };
 export const ALLOW: Decision = { ...base, action: 'allow', agentMessage: '' };
-export const WARN: Decision = { ...base, action: 'allow', agentMessage: 'Aviso de Vigía' };
+export const WARN: Decision = { ...base, action: 'allow', agentMessage: 'Vigía warning' };

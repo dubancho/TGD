@@ -9,16 +9,16 @@ import {
 } from '@vigia/contracts';
 import { describe, expect, expectTypeOf, it } from 'vitest';
 
-describe('contratos', () => {
-  it('expone versión semántica', () => {
+describe('contracts', () => {
+  it('exposes a semantic version', () => {
     expect(CONTRACTS_VERSION).toMatch(/^\d+\.\d+\.\d+$/);
   });
 
-  it('solo high y critical bloquean', () => {
+  it('only high and critical block', () => {
     expect([...BLOCKING_SEVERITIES].sort()).toEqual(['critical', 'high']);
   });
 
-  it('un check se puede declarar solo con los contratos', async () => {
+  it('a check can be declared with the contracts alone', async () => {
     const check: Check = {
       id: 'demo',
       appliesTo: ['pre-shell'],
@@ -54,7 +54,7 @@ describe('contratos', () => {
     expect(await pack.checks[0]?.run(event, ctx)).toHaveLength(1);
   });
 
-  it('LogEntry reutiliza la acción de Decision', () => {
+  it('LogEntry reuses the Decision action', () => {
     expectTypeOf<LogEntry['action']>().toEqualTypeOf<Decision['action']>();
   });
 });

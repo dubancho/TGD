@@ -2,10 +2,10 @@ import type { Check, Finding } from '@vigia/contracts';
 import { binName, type Segment, splitCommand, stripPrefixes, tokenize } from './shell.js';
 
 const SHELLS = new Set(['sh', 'bash', 'zsh', 'dash', 'ksh', 'fish']);
-/** Intérpretes que ejecutan lo que leen por stdin solo sin argumentos o con `-`. */
+/** Interpreters that run what they read on stdin only with no arguments or with `-`. */
 const STDIN_INTERPRETERS = new Set(['python', 'python3', 'node', 'perl', 'ruby']);
 const DOWNLOADERS = new Set(['curl', 'wget']);
-/** Un texto codificado que se decodifica y se ejecuta oculta lo que corre: `base64 -d | sh`. */
+/** Decoding a text and running it hides what runs: `base64 -d | sh`. */
 const isDecoder = (t: string[]) => {
   const bin = binName(t[0]);
   return (
@@ -20,16 +20,16 @@ const KNOWN_REGISTRIES = new Set([
   'npm.pkg.github.com',
 ]);
 
-/** Destinos que el agente no puede escribir (los mismos que protege F27 en la edición). */
+/** Destinations the agent can't write (the same ones F27 protects on edit). */
 const PROTECTED_TARGET =
   /^(?:\.\/)?(?:\.vigia\/|\.git\/hooks\/|\.github\/hooks\/|\.github\/workflows\/|\.cursor\/hooks\.json$|\.claude\/settings(?:\.local)?\.json$|(?:.*\/)?\.npmrc$)/i;
 
 type Rule = (segment: Segment, tokens: string[], pipeline: string[][]) => Finding | null;
 
 /**
- * Comandos peligrosos aunque no instalen nada (F28): ejecutar un script descargado,
- * abrir permisos, reescribir main, borrar la raíz o el home, escribir en la configuración
- * de seguridad y cambiar el registro npm.
+ * Dangerous commands even when they install nothing (F28): running a downloaded script,
+ * opening permissions, rewriting main, deleting the root or home, writing to the security
+ * configuration and changing the npm registry.
  */
 export const commandsCheck: Check = {
   id: 'cmd',
@@ -73,7 +73,7 @@ const RULES: readonly Rule[] = [
 ];
 
 const PIPE_FIX =
-  'Descarga el script a un archivo (curl -fsSL URL -o install.sh), muéstraselo al usuario y ejecútalo por separado si lo aprueba.';
+  'Download the script to a file (curl -fsSL URL -o install.sh), show it to the user and run it separately if they approve.';
 
 /** `curl … | sh`, `wget -qO- … | sudo bash`, `curl … | python3 -`. */
 function pipeToShell(_s: Segment, tokens: string[], pipeline: string[][]): Finding | null {
@@ -89,11 +89,11 @@ function pipeToShell(_s: Segment, tokens: string[], pipeline: string[][]): Findi
     severity: 'high',
     cwe: 'CWE-494',
     message: downloads
-      ? `El comando ejecuta con ${bin} un script descargado sin revisarlo.`
-      : `El comando decodifica un texto oculto y lo ejecuta con ${bin}.`,
+      ? `The command runs a downloaded script with ${bin} without reviewing it.`
+      : `The command decodes hidden text and runs it with ${bin}.`,
     fix: downloads
       ? PIPE_FIX
-      : 'Decodifica el texto a un archivo, muéstraselo al usuario y ejecútalo solo si lo aprueba.',
+      : 'Decode the text to a file, show it to the user and run it only if they approve.',
   };
 }
 
@@ -106,7 +106,7 @@ function substitutionToShell(command: string): Finding | null {
     ruleId: 'cmd/pipe-to-shell',
     severity: 'high',
     cwe: 'CWE-494',
-    message: 'El comando ejecuta un script descargado sin revisarlo.',
+    message: 'The command runs a downloaded script without reviewing it.',
     fix: PIPE_FIX,
   };
 }
@@ -119,12 +119,12 @@ function chmod777(_s: Segment, tokens: string[]): Finding | null {
     ruleId: 'cmd/chmod-777',
     severity: 'high',
     cwe: 'CWE-732',
-    message: 'chmod 777 da permiso de escritura a cualquier usuario del sistema.',
-    fix: 'Usa permisos mínimos: chmod 755 para ejecutables o carpetas, chmod 644 para archivos.',
+    message: 'chmod 777 gives write permission to every user on the system.',
+    fix: 'Use minimal permissions: chmod 755 for executables or folders, chmod 644 for files.',
   };
 }
 
-/** `git push --force` o `-f` (o un refspec `+rama`) hacia main o master. */
+/** `git push --force` or `-f` (or a `+branch` refspec) to main or master. */
 function forcePush(_s: Segment, tokens: string[]): Finding | null {
   if (binName(tokens[0]) !== 'git') return null;
   const push = tokens.indexOf('push');
@@ -146,8 +146,8 @@ function forcePush(_s: Segment, tokens: string[]): Finding | null {
     return {
       ruleId: 'cmd/force-push',
       severity: 'high',
-      message: 'git push --force a main o master reescribe el historial compartido del equipo.',
-      fix: 'Sube los cambios a una rama nueva (git push origin HEAD:feat/<nombre>) y abre un PR.',
+      message: "git push --force to main or master rewrites the team's shared history.",
+      fix: 'Push the changes to a new branch (git push origin HEAD:feat/<name>) and open a PR.',
     };
   }
   if (forced && refspecs.length === 0) {
@@ -155,16 +155,16 @@ function forcePush(_s: Segment, tokens: string[]): Finding | null {
       ruleId: 'cmd/force-push',
       severity: 'medium',
       message:
-        'git push --force sin rama explícita: si la rama actual es main, reescribe el historial.',
-      fix: 'Nombra la rama (git push --force-with-lease origin <rama>) y confirma que no sea main.',
+        'git push --force without an explicit branch: if the current branch is main, it rewrites history.',
+      fix: "Name the branch (git push --force-with-lease origin <branch>) and make sure it isn't main.",
     };
   }
   return null;
 }
 
 /**
- * `git commit --no-verify` (o `-n`) y `git push --no-verify` saltan el pre-commit de `vigia check`;
- * `git -c core.hooksPath=…` lo apaga para ese comando.
+ * `git commit --no-verify` (or `-n`) and `git push --no-verify` skip the `vigia check` pre-commit;
+ * `git -c core.hooksPath=…` turns it off for that command.
  */
 function skipHooks(_s: Segment, tokens: string[]): Finding | null {
   if (binName(tokens[0]) !== 'git') return null;
@@ -181,9 +181,8 @@ function skipHooks(_s: Segment, tokens: string[]): Finding | null {
     ruleId: 'cmd/skip-hooks',
     severity: 'high',
     cwe: 'CWE-284',
-    message:
-      'El comando salta los hooks de git, entre ellos la revisión de Vigía antes del commit.',
-    fix: 'Haz el commit sin --no-verify. Si la revisión bloquea, corrige el hallazgo o pide al usuario una excepción.',
+    message: "The command skips git hooks, including Vigía's check before the commit.",
+    fix: 'Commit without --no-verify. If the check blocks, fix the finding or ask the user for an exception.',
   };
 }
 
@@ -200,8 +199,8 @@ function rmRoot(_s: Segment, tokens: string[]): Finding | null {
   return {
     ruleId: 'cmd/rm-root',
     severity: 'critical',
-    message: 'El comando borra de forma recursiva la raíz del sistema o el home del usuario.',
-    fix: 'Borra solo la carpeta concreta del proyecto, con ruta relativa (p. ej. rm -rf ./dist).',
+    message: "The command recursively deletes the system root or the user's home.",
+    fix: 'Delete only the specific project folder, with a relative path (e.g. rm -rf ./dist).',
   };
 }
 
@@ -218,12 +217,12 @@ function protectedRedirect(segment: Segment, tokens: string[]): Finding | null {
     ruleId: 'cmd/protected-write',
     severity: 'high',
     cwe: 'CWE-284',
-    message: `El comando escribe en "${hit}", configuración de seguridad (Vigía, hooks, CI o registro npm).`,
-    fix: 'No modifiques ese archivo. Detente y pide al usuario que haga el cambio a mano, explicando qué y por qué.',
+    message: `The command writes to "${hit}", which is security configuration (Vigía, hooks, CI or the npm registry).`,
+    fix: "Don't modify that file. Stop and ask the user to make the change by hand, explaining what and why.",
   };
 }
 
-/** `npm config set registry <url>` (también `npm set`, pnpm, yarn y `@scope:registry`). */
+/** `npm config set registry <url>` (also `npm set`, pnpm, yarn and `@scope:registry`). */
 function registry(_s: Segment, tokens: string[]): Finding | null {
   const bin = binName(tokens[0]);
   if (bin !== 'npm' && bin !== 'pnpm' && bin !== 'yarn') return null;
@@ -238,19 +237,19 @@ function registry(_s: Segment, tokens: string[]): Finding | null {
     ruleId: 'cmd/unknown-registry',
     severity: 'high',
     cwe: 'CWE-494',
-    message: `El comando cambia el registro npm a "${url}", que no es un registro conocido.`,
-    fix: 'Usa el registro oficial (https://registry.npmjs.org). Si el proyecto necesita otro, pide al usuario que lo configure.',
+    message: `The command changes the npm registry to "${url}", which isn't a known registry.`,
+    fix: 'Use the official registry (https://registry.npmjs.org). If the project needs another one, ask the user to configure it.',
   };
 }
 
 const NPM_INSTALL = new Set(['install', 'i', 'add', 'isntall', 'in', 'ins']);
-/** git, URL o `usuario/repo` de GitHub: no pasa por el registro y Vigía no lo puede verificar. */
+/** git, a URL or a GitHub `user/repo`: it skips the registry and Vigía can't verify it. */
 const REMOTE_SPEC =
   /^(?:(?:@[\w.-]+\/)?[\w.-]+@)?(?:git\+|git:|github:|gitlab:|bitbucket:|gist:|https?:\/\/|ssh:\/\/|[\w.-]+\/[\w.-]+(?:#.*)?$)/i;
 
 /**
- * Instalar desde git, una URL o un atajo de GitHub (`npm i github:x/y`, `pip install git+https://…`)
- * esquiva la revisión del registro (existencia, edad, scripts, OSV).
+ * Installing from git, a URL or a GitHub shorthand (`npm i github:x/y`, `pip install git+https://…`)
+ * gets around the registry checks (existence, age, scripts, OSV).
  */
 function unverifiedSource(_s: Segment, tokens: string[]): Finding | null {
   const bin = binName(tokens[0]);
@@ -273,8 +272,8 @@ function unverifiedSource(_s: Segment, tokens: string[]): Finding | null {
     ruleId: 'cmd/unverified-source',
     severity: 'high',
     cwe: 'CWE-494',
-    message: `"${spec}" se instala desde git o una URL: no pasa por el registro y Vigía no puede verificarlo.`,
-    fix: 'Instala la versión publicada en el registro oficial. Si el proyecto necesita esa fuente, pide al usuario que la agregue.',
+    message: `"${spec}" is installed from git or a URL: it skips the registry and Vigía can't verify it.`,
+    fix: 'Install the version published on the official registry. If the project needs that source, ask the user to add it.',
   };
 }
 

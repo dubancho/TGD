@@ -5,12 +5,12 @@ import type { Decision, HookEvent, LogEntry } from '@vigia/contracts';
 export const LOG_DIR = join('.vigia', 'log');
 const MAX_TARGET = 200;
 
-/** Variables cuyo valor nunca debe quedar en el log: `TOKEN=…`, `--password …`, etc. */
+/** Variables whose value must never reach the log: `TOKEN=…`, `--password …`, etc. */
 const SECRET_ASSIGN =
   /\b([A-Z0-9_]*(?:TOKEN|SECRET|PASSWORD|PASSWD|API_?KEY|PRIVATE_?KEY)[A-Z0-9_]*)=\S+/gi;
 const SECRET_FLAG = /(--?(?:token|password|secret|api-?key)[= ])\S+/gi;
 
-/** Quita secretos evidentes y recorta. El contenido de archivos nunca se registra. */
+/** Removes obvious secrets and truncates. File contents are never logged. */
 export function redactTarget(target: string): string {
   const clean = target.replace(SECRET_ASSIGN, '$1=***').replace(SECRET_FLAG, '$1***');
   return clean.length > MAX_TARGET ? `${clean.slice(0, MAX_TARGET - 1)}…` : clean;
@@ -18,12 +18,12 @@ export function redactTarget(target: string): string {
 
 export function toLogEntry(event: HookEvent, decision: Decision, now: Date = new Date()): LogEntry {
   const raw = event.command ?? event.filePath;
-  // Si el hallazgo es un secreto, el comando entero se omite: el valor puede ir en cualquier forma.
+  // If the finding is a secret, the whole command is omitted: the value can come in any form.
   const hasSecret = [...decision.findings, ...decision.suppressed].some((f) =>
     f.ruleId.startsWith('secret/'),
   );
   const target =
-    hasSecret && event.command !== undefined ? '[comando con un secreto, omitido]' : raw;
+    hasSecret && event.command !== undefined ? '[command with a secret, omitted]' : raw;
   return {
     ts: now.toISOString(),
     ...(event.sessionId === undefined ? {} : { sessionId: event.sessionId }),
@@ -37,7 +37,7 @@ export function toLogEntry(event: HookEvent, decision: Decision, now: Date = new
   };
 }
 
-/** Escribe un evento por línea en `.vigia/log/AAAA-MM-DD.jsonl`, un archivo por día (UTC). */
+/** Writes one event per line to `.vigia/log/YYYY-MM-DD.jsonl`, one file per day (UTC). */
 export class JsonlLog {
   readonly #dir: string;
 
@@ -54,7 +54,7 @@ export class JsonlLog {
     );
   }
 
-  /** Lee todas las entradas en orden cronológico. Ignora líneas corruptas. */
+  /** Reads every entry in chronological order. Ignores corrupt lines. */
   async readAll(): Promise<LogEntry[]> {
     let files: string[];
     try {
@@ -69,7 +69,7 @@ export class JsonlLog {
         try {
           entries.push(JSON.parse(line) as LogEntry);
         } catch {
-          // Una línea a medio escribir no debe tumbar el reporte.
+          // A half-written line must not break the report.
         }
       }
     }

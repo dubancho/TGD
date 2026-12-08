@@ -9,7 +9,7 @@ import type {
   VisitorObject,
 } from 'oxc-parser';
 
-/** Una regla: metadatos fijos y un visitor de oxc que reporta nodos. */
+/** A rule: fixed metadata and an oxc visitor that reports nodes. */
 export interface Rule {
   id: `js/${string}`;
   severity: Finding['severity'];
@@ -21,18 +21,18 @@ export interface Rule {
 
 export interface ScanContext {
   code: string;
-  /** Nombre local → módulo y export (`*` = el módulo entero). */
+  /** Local name → module and export (`*` = the whole module). */
   bindings: Map<string, { module: string; name: string }>;
-  /** Variables inicializadas con un texto constante: `const cmd = 'npm test'`. */
+  /** Variables initialized with a constant string: `const cmd = 'npm test'`. */
   constants: Set<string>;
-  /** Variables inicializadas con algo leído de la red: `const code = await res.text()`. */
+  /** Variables initialized with something read from the network: `const code = await res.text()`. */
   network: Set<string>;
   report(rule: Rule, node: { start: number }): void;
 }
 
 type Wrapped = Expression | Argument | null | undefined;
 
-/** Quita paréntesis y aserciones de TypeScript (`as`, `satisfies`, `!`). */
+/** Removes parentheses and TypeScript assertions (`as`, `satisfies`, `!`). */
 export function unwrap(node: Wrapped): Wrapped {
   let n = node;
   while (
@@ -50,7 +50,7 @@ export function isStringLiteral(node: Wrapped): node is Extract<Expression, { va
   return node?.type === 'Literal' && typeof node.value === 'string';
 }
 
-/** Texto que no depende de nada en tiempo de ejecución. */
+/** Text that doesn't depend on anything at runtime. */
 export function isStaticString(node: Wrapped, ctx: ScanContext): boolean {
   const n = unwrap(node);
   if (!n) return false;
@@ -62,7 +62,7 @@ export function isStaticString(node: Wrapped, ctx: ScanContext): boolean {
   return false;
 }
 
-/** Valor que puede venir de fuera: no es un texto constante ni otro literal. */
+/** A value that may come from outside: not a constant string or another literal. */
 export function isDynamic(node: Wrapped, ctx: ScanContext): boolean {
   const n = unwrap(node);
   if (!n || n.type === 'SpreadElement') return false;
@@ -75,7 +75,7 @@ export function isDynamic(node: Wrapped, ctx: ScanContext): boolean {
   return !isStaticString(n, ctx);
 }
 
-/** Texto construido en tiempo de ejecución: template con `${}` o concatenación con algo variable. */
+/** Text built at runtime: a template with `${}` or a concatenation with something variable. */
 export function isBuiltString(node: Wrapped, ctx: ScanContext): boolean {
   const n = unwrap(node);
   if (!n) return false;
@@ -85,7 +85,7 @@ export function isBuiltString(node: Wrapped, ctx: ScanContext): boolean {
   return false;
 }
 
-/** Partes literales de un texto armado: quasis de un template o literales de una concatenación. */
+/** Literal parts of a built string: template quasis or the literals of a concatenation. */
 export function stringParts(node: Wrapped): string[] {
   const n = unwrap(node);
   if (!n) return [];
@@ -106,7 +106,7 @@ export function propertyName(key: PropertyKey | null | undefined): string | unde
   return key.type === 'Literal' && typeof key.value === 'string' ? key.value : undefined;
 }
 
-/** Nombre de una propiedad accedida: `a.b` o `a['b']`. */
+/** Name of an accessed property: `a.b` or `a['b']`. */
 export function memberName(node: Wrapped): string | undefined {
   const n = unwrap(node);
   if (n?.type !== 'MemberExpression') return undefined;
@@ -126,8 +126,8 @@ export function requiredModule(node: Wrapped): string | undefined {
 }
 
 /**
- * A qué export de qué módulo apunta lo que se llama: `exec` importado de `child_process`,
- * `cp.exec` con `cp = require('child_process')`, o `require('child_process').exec`.
+ * Which export of which module a call points to: `exec` imported from `child_process`,
+ * `cp.exec` with `cp = require('child_process')`, or `require('child_process').exec`.
  */
 export function resolveCallee(
   call: { callee: Expression },
@@ -155,7 +155,7 @@ export function resolveCallee(
 const NETWORK =
   /\b(?:fetch|axios(?:\.(?:get|post|request))?|got|request|needle|superagent)\s*\(|\.text\s*\(\s*\)|https?\.get\s*\(/;
 
-/** El valor viene de la red: `await res.text()`, `fetch(url)`, `axios.get(url)` o una variable así. */
+/** The value comes from the network: `await res.text()`, `fetch(url)`, `axios.get(url)` or a variable like that. */
 export function fromNetwork(node: Wrapped, ctx: ScanContext): boolean {
   const n = unwrap(node);
   if (!n) return false;
@@ -163,7 +163,7 @@ export function fromNetwork(node: Wrapped, ctx: ScanContext): boolean {
   return NETWORK.test(source(ctx, n));
 }
 
-/** Visitor que llena `bindings`, `constants` y `network`. Corre antes que las reglas. */
+/** Visitor that fills `bindings`, `constants` and `network`. Runs before the rules. */
 export function bindingsVisitor(ctx: ScanContext): VisitorObject {
   const bindPattern = (id: BindingPattern, module: string) => {
     if (id.type === 'Identifier') ctx.bindings.set(id.name, { module, name: '*' });
@@ -208,7 +208,7 @@ function boundNames(id: BindingPattern): string[] {
   return id.properties.flatMap((p) => (p.type === 'Property' ? boundNames(p.value) : []));
 }
 
-/** Une varios visitors: para cada tipo de nodo, llama a todos en orden. */
+/** Combines several visitors: for each node type, calls them all in order. */
 export function mergeVisitors(visitors: VisitorObject[]): VisitorObject {
   const merged: Record<string, (node: Node) => void> = {};
   for (const v of visitors) {

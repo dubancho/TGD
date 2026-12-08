@@ -43,12 +43,12 @@ flowchart LR
 4. Si bloquea, le devuelve al modelo un mensaje con el motivo y una alternativa concreta.
 5. El pre-commit y la GitHub Action repiten todo sobre el diff, por si algo pasó sin hook (por ejemplo, sesiones en la nube).
 
-Un ejemplo de lo que recibe el agente:
+Un ejemplo de lo que recibe el agente (los mensajes están en inglés):
 
 ```text
-Vigía bloqueó: npm install expresss
-El paquete "expresss" no es el que buscas; el nombre está a 1 letra de "express" (paquete popular).
-Usa: npm install express
+Vigía (TGD) blocked this action. Don't repeat it as is; apply the alternative:
+[typosquat/near-popular] "expresss" looks like "express", a widely used package. It may be a
+typo or a malicious package. → If you meant express, install express.
 ```
 
 ## La metodología: TGD
@@ -64,7 +64,7 @@ Vigía implementa **TGD (Threat-Gated Development)**, una capa de seguridad que 
 | Evidencia para cerrar | "Listo" significa checks en verde, no la palabra del modelo |
 | Excepción explícita | Solo una persona salta una compuerta, con motivo registrado |
 
-Para entenderla en 5 minutos, lee [`docs/guia-tgd.md`](docs/guia-tgd.md). La referencia completa está en [`docs/tgd.md`](docs/tgd.md).
+Para entenderla en 5 minutos, lee [`docs/tgd-guide.md`](docs/tgd-guide.md). La referencia completa está en [`docs/tgd.md`](docs/tgd.md). La documentación detallada está en inglés.
 
 ## Inicio rápido
 
@@ -188,7 +188,7 @@ pnpm battery        # batería limpia: latencia y bloqueos indebidos
 
 Para agregar un lenguaje, crea un pack en `packs/<lenguaje>` que implemente `Pack` de `@vigia/contracts`: un detector, sus reglas y un parser de comandos de instalación. Cada regla necesita al menos 3 fixtures vulnerables y 3 limpios.
 
-Las reglas son propias y corren sobre el AST de cada lenguaje: `oxc-parser` para JS/TS y `web-tree-sitter` para Python (ver [ADR 0001](docs/adr/0001-opengrep-o-ast.md)). No copiamos reglas del registro de Semgrep, porque su licencia no lo permite en productos de este tipo.
+Las reglas son propias y corren sobre el AST de cada lenguaje: `oxc-parser` para JS/TS y `web-tree-sitter` para Python (ver [ADR 0001](docs/adr/0001-opengrep-or-ast.md)). No copiamos reglas del registro de Semgrep, porque su licencia no lo permite en productos de este tipo.
 
 ## Roadmap
 

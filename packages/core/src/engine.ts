@@ -12,22 +12,22 @@ import type {
 import { decide } from './decide.js';
 
 export interface EngineOptions {
-  /** Reloj inyectable para medir latencia en pruebas. */
+  /** Injectable clock to measure latency in tests. */
   now?: () => number;
-  /** Lee el archivo editado en `post-edit` cuando el IDE no manda el contenido. */
+  /** Reads the edited file on `post-edit` when the IDE doesn't send the content. */
   readFile?: (absolutePath: string, cwd: string) => Promise<string>;
-  /** Tope del lector por defecto: un archivo más grande se evalúa sin contenido. */
+  /** Size limit for the default reader: a larger file is evaluated without content. */
   maxFileBytes?: number;
 }
 
-/** 1 MB: más que cualquier archivo de código que escriba un agente, y lejos del presupuesto. */
+/** 1 MB: more than any code file an agent writes, and far from the time budget. */
 export const MAX_EDITED_FILE_BYTES = 1_000_000;
 
 const TIMED_OUT = Symbol('timeout');
 
 /**
- * Motor de Vigía: registra checks, corre los que aplican a cada evento en paralelo
- * dentro del presupuesto de tiempo y devuelve una única decisión.
+ * Vigía engine: registers checks, runs the ones that apply to each event in parallel
+ * within the time budget and returns a single decision.
  */
 export class Engine {
   readonly #checks = new Map<string, Check>();
@@ -41,12 +41,11 @@ export class Engine {
     this.#readFile =
       options.readFile ??
       (async (path, cwd) => {
-        // Un enlace simbólico dentro del proyecto puede apuntar fuera (~/.ssh, /etc): se compara
-        // la ruta real, no la escrita.
+        // A symbolic link inside the project can point outside (~/.ssh, /etc): compare
+        // the real path, not the written one.
         const [root, real] = await Promise.all([realpath(cwd), realpath(path)]);
-        if (isOutside(root, real)) throw new Error('el archivo apunta fuera del proyecto');
-        if ((await stat(real)).size > this.#maxFileBytes)
-          throw new Error('archivo demasiado grande');
+        if (isOutside(root, real)) throw new Error('the file points outside the project');
+        if ((await stat(real)).size > this.#maxFileBytes) throw new Error('file too large');
         return readFile(real, 'utf8');
       });
     for (const check of checks) this.register(check);
@@ -82,8 +81,8 @@ export class Engine {
   }
 
   /**
-   * En `post-edit` el archivo ya está guardado: si el IDE solo manda la ruta (o el diff), se lee
-   * del disco. Solo dentro de `cwd`; si no se puede leer, los checks reciben el evento tal cual.
+   * On `post-edit` the file is already saved: if the IDE only sends the path (or the diff), it is read
+   * from disk. Only inside `cwd`; if it can't be read, the checks get the event as is.
    */
   async #withContent(event: HookEvent): Promise<HookEvent> {
     if (event.kind !== 'post-edit' || event.content !== undefined || !event.filePath) return event;
@@ -102,7 +101,7 @@ function isOutside(root: string, path: string): boolean {
   return rel === '..' || rel.startsWith(`..${sep}`) || rel.startsWith('../') || isAbsolute(rel);
 }
 
-/** Sin `fileExtensions` o sin archivo en el evento, el check aplica. */
+/** Without `fileExtensions` or without a file in the event, the check applies. */
 function matchesExtension(check: Check, filePath: string | undefined): boolean {
   if (!check.fileExtensions || !filePath) return true;
   const file = filePath.toLowerCase();
@@ -110,9 +109,9 @@ function matchesExtension(check: Check, filePath: string | undefined): boolean {
 }
 
 /**
- * Un check que falla o se pasa del presupuesto aplica su `onError`:
- * - `allow` (por defecto): no bloquea; deja un hallazgo `low` para el log.
- * - `deny` (falla cerrada): bloquea con `engine/unverified`, porque no se pudo verificar.
+ * A check that fails or exceeds the budget applies its `onError`:
+ * - `allow` (default): doesn't block; leaves a `low` finding for the log.
+ * - `deny` (fail closed): blocks with `engine/unverified`, because it couldn't be verified.
  */
 async function runWithBudget(
   check: Check,
@@ -127,12 +126,12 @@ async function runWithBudget(
   try {
     const result = await Promise.race([check.run(event, ctx), timeout]);
     if (result === TIMED_OUT) {
-      return [failure(check, ctx.config, 'engine/timeout', `superó ${timeoutMs} ms`)];
+      return [failure(check, ctx.config, 'engine/timeout', `exceeded ${timeoutMs} ms`)];
     }
     return result;
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
-    return [failure(check, ctx.config, 'engine/check-error', `falló: ${reason}`)];
+    return [failure(check, ctx.config, 'engine/check-error', `failed: ${reason}`)];
   } finally {
     clearTimeout(timer);
   }
@@ -144,12 +143,12 @@ function failure(check: Check, config: VigiaConfig, ruleId: string, reason: stri
   return {
     ruleId: 'engine/unverified',
     severity: 'high',
-    message: `Vigía no pudo verificar esta acción (${check.id} ${reason}) y la política es bloquear ante la duda.`,
-    fix: 'Reintenta en unos segundos. Si persiste, revisa la conexión al registro y no busques otra vía para instalar.',
+    message: `Vigía couldn't verify this action (${check.id} ${reason}) and the policy is to block when in doubt.`,
+    fix: "Retry in a few seconds. If it persists, check the connection to the registry and don't look for another way to install.",
   };
 }
 
-/** Acepta el id exacto o un prefijo con comodín: `js/*` desactiva todas las reglas del pack js. */
+/** Accepts the exact id or a wildcard prefix: `js/*` disables every rule of the js pack. */
 function isDisabled(id: string, config: VigiaConfig): boolean {
   return config.rules.disabled.some((rule) =>
     rule.endsWith('/*') ? id.startsWith(rule.slice(0, -1)) : id === rule,

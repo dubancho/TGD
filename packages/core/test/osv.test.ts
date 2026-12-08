@@ -24,7 +24,7 @@ afterEach(async () => {
 });
 
 describe('OsvClient', () => {
-  it('lodash@4.17.20 devuelve CVE-2021-23337 y la versión corregida', async () => {
+  it('lodash@4.17.20 returns CVE-2021-23337 and the fixed version', async () => {
     const fetch = osvFetch();
     const advisories = await new OsvClient({ fetch }).query('npm', 'lodash', '4.17.20');
     expect(advisories).toContainEqual({
@@ -43,7 +43,7 @@ describe('OsvClient', () => {
     });
   });
 
-  it('sigue la paginación', async () => {
+  it('follows pagination', async () => {
     const pages = [{ vulns: [{ id: 'A' }], next_page_token: 't' }, { vulns: [{ id: 'B' }] }];
     const fetch = vi.fn(async () => ({ status: 200, ok: true, json: async () => pages.shift() }));
     expect((await new OsvClient({ fetch }).query('pypi', 'x', '1.0.0')).map((a) => a.id)).toEqual([
@@ -52,13 +52,13 @@ describe('OsvClient', () => {
     ]);
   });
 
-  it('propaga errores para que el motor los registre', async () => {
+  it('propagates errors so the engine records them', async () => {
     const fetch = async () => ({ status: 500, ok: false, json: async () => ({}) });
     await expect(new OsvClient({ fetch }).query('npm', 'x', '1.0.0')).rejects.toThrow(/500/);
   });
 });
 
-describe('packageCheck con OSV', () => {
+describe('packageCheck with OSV', () => {
   const NOW = Date.parse('2026-12-09T00:00:00Z');
   const registry: PackageRegistry = {
     lookup: async (ecosystem, name) => ({
@@ -94,7 +94,7 @@ describe('packageCheck con OSV', () => {
     raw: {},
   });
 
-  it('bloquea la versión vulnerable, cita el CVE y propone la corregida', async () => {
+  it('blocks the vulnerable version, cites the CVE and suggests the fixed one', async () => {
     const engine = new Engine([
       packageCheck({
         registry,
@@ -115,7 +115,7 @@ describe('packageCheck con OSV', () => {
     expect(d.agentMessage).toContain('lodash@4.17.21');
   });
 
-  it('segunda consulta sale de la caché en disco en menos de 50 ms', async () => {
+  it('the second query comes from the disk cache in under 50 ms', async () => {
     const fetch = osvFetch();
     const engine = () =>
       new Engine([
@@ -126,7 +126,7 @@ describe('packageCheck con OSV', () => {
           now: () => NOW,
         }),
       ]);
-    // Procesos distintos: instancias nuevas de motor y caché, mismo directorio.
+    // Separate processes: new engine and cache instances, same directory.
     await engine().evaluate(shell('lodash@4.17.20'), {
       config: DEFAULT_CONFIG,
       cache: new FileCache(root),
@@ -139,7 +139,7 @@ describe('packageCheck con OSV', () => {
     expect(second.latencyMs).toBeLessThan(50);
   });
 
-  it('no consulta OSV si sources.osv está apagado', async () => {
+  it("doesn't query OSV if sources.osv is off", async () => {
     const fetch = osvFetch();
     const engine = new Engine([
       packageCheck({
@@ -158,7 +158,7 @@ describe('packageCheck con OSV', () => {
   });
 });
 
-describe('modo mixto ante fallas', () => {
+describe('mixed mode on failures', () => {
   const NOW = Date.parse('2026-12-09T00:00:00Z');
   const okRegistry: PackageRegistry = {
     lookup: async (ecosystem, name) => ({
@@ -188,9 +188,9 @@ describe('modo mixto ante fallas', () => {
     cache: new FileCache(root),
   });
 
-  it('registro caído = deny (falla cerrada)', async () => {
+  it('registry down = deny (fail closed)', async () => {
     const down: PackageRegistry = {
-      lookup: async () => Promise.reject(new Error('registro npm respondió 503')),
+      lookup: async () => Promise.reject(new Error('npm registry answered 503')),
     };
     const d = await new Engine([
       packageCheck({ registry: down, parsers: [parser], now: () => NOW }),
@@ -199,7 +199,7 @@ describe('modo mixto ante fallas', () => {
     expect(d.findings[0]?.ruleId).toBe('engine/unverified');
   });
 
-  it('OSV caído = allow con advertencia (falla abierta)', async () => {
+  it('OSV down = allow with a warning (fail open)', async () => {
     const advisories = new OsvClient({
       fetch: async () => Promise.reject(new Error('ECONNREFUSED')),
     });
@@ -210,18 +210,18 @@ describe('modo mixto ante fallas', () => {
     expect(d.findings[0]).toMatchObject({ ruleId: 'pkg/osv-unavailable', severity: 'medium' });
   });
 
-  it('OSV lento = allow con advertencia antes de que venza el evento', async () => {
+  it('slow OSV = allow with a warning before the event expires', async () => {
     const advisories = new OsvClient({ fetch: () => new Promise(() => {}) });
     const d = await new Engine([
       packageCheck({ registry: okRegistry, advisories, parsers: [parser], now: () => NOW }),
     ]).evaluate(shell('axios'), ctx());
     expect(d.action).toBe('allow');
-    expect(d.findings[0]?.message).toContain('sin respuesta en 60 ms');
+    expect(d.findings[0]?.message).toContain('no answer in 60 ms');
   });
 });
 
 describe('FileCache', () => {
-  it('persiste entre instancias y respeta el TTL', async () => {
+  it('persists between instances and respects the TTL', async () => {
     let now = 0;
     await new FileCache(root, () => now).set('k', { a: 1 }, 10);
     expect(await new FileCache(root, () => now).get('k')).toEqual({ a: 1 });
@@ -230,8 +230,8 @@ describe('FileCache', () => {
   });
 });
 
-describe.runIf(process.env.VIGIA_LIVE === '1')('OSV en vivo', () => {
-  it('lodash@4.17.20 trae CVE-2021-23337 corregido en 4.17.21', async () => {
+describe.runIf(process.env.VIGIA_LIVE === '1')('live OSV', () => {
+  it('lodash@4.17.20 has CVE-2021-23337, fixed in 4.17.21', async () => {
     const advisories = await new OsvClient().query('npm', 'lodash', '4.17.20');
     const hit = advisories.find((a) => a.aliases.includes('CVE-2021-23337'));
     expect(hit?.fixedIn).toBe('4.17.21');

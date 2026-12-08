@@ -34,7 +34,7 @@ describe('npmInstallParser', () => {
     ['bun add -d @biomejs/biome', ['@biomejs/biome']],
     ['bunx prisma init', ['prisma']],
     ['bun x tsx script.ts', ['tsx']],
-    // npx y npm exec
+    // npx and npm exec
     ['npx create-react-app mi-app', ['create-react-app']],
     ['npx -y shadcn@latest init', ['shadcn@latest']],
     ['npx --package=@nestjs/cli nest new api', ['@nestjs/cli']],
@@ -45,19 +45,19 @@ describe('npmInstallParser', () => {
     expect(names(cmd)).toEqual(expected);
   });
 
-  it('marca el ecosistema npm', () => {
+  it('tags the npm ecosystem', () => {
     expect(npmInstallParser.parse('npm i lodash')).toEqual([{ ecosystem: 'npm', name: 'lodash' }]);
   });
 
-  it('resuelve alias npm:', () => {
+  it('resolves npm: aliases', () => {
     expect(names('npm i my-lodash@npm:lodash@4.17.21')).toEqual(['lodash@4.17.21']);
   });
 
-  it('normaliza el nombre a minúsculas', () => {
+  it('lowercases the name', () => {
     expect(names('npm i Express')).toEqual(['express']);
   });
 
-  it('ignora rutas, URLs, tarballs y repos git', () => {
+  it('ignores paths, URLs, tarballs and git repos', () => {
     expect(
       names(
         'npm i ./local ../otro file:../x https://x.com/a.tgz git+https://github.com/a/b user/repo github:a/b pkg.tgz',
@@ -65,22 +65,22 @@ describe('npmInstallParser', () => {
     ).toEqual([]);
   });
 
-  it('encuentra instalaciones dentro de comandos encadenados', () => {
+  it('finds installs inside chained commands', () => {
     expect(names('cd app && npm i zod; pnpm add -D tsx || echo fallo')).toEqual(['zod', 'tsx']);
     expect(names('npm ci && npm run build')).toEqual([]);
   });
 
-  it('ignora prefijos sudo, env y variables', () => {
+  it('ignores sudo, env and variable prefixes', () => {
     expect(names('sudo npm i -g pm2')).toEqual(['pm2']);
     expect(names('NODE_ENV=production npm install dotenv')).toEqual(['dotenv']);
     expect(names('env CI=1 pnpm add ms')).toEqual(['ms']);
   });
 
-  it('respeta comillas al separar', () => {
+  it('respects quotes when splitting', () => {
     expect(names('echo "a && b" && npm i "lodash@^4"')).toEqual(['lodash@^4']);
   });
 
-  it('acepta binarios con ruta', () => {
+  it('accepts binaries with a path', () => {
     expect(names('/usr/local/bin/npm i debug')).toEqual(['debug']);
   });
 
@@ -94,7 +94,7 @@ describe('npmInstallParser', () => {
     'git commit -m "npm i lodash"',
     'ls -la',
     'echo npm install lodash',
-  ])('devuelve null si no instala nada: %s', (cmd) => {
+  ])('returns null if nothing is installed: %s', (cmd) => {
     expect(npmInstallParser.parse(cmd)).toBeNull();
   });
 });

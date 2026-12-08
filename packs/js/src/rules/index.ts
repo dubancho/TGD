@@ -12,7 +12,7 @@ import { xss } from './xss.js';
 
 export type { Rule } from './ast.js';
 
-/** Las 8 reglas de código JS/TS (F25). El motor sale del ADR 0001: AST de oxc-parser. */
+/** The 8 JS/TS code rules (F25). The engine comes from ADR 0001: oxc-parser AST. */
 export const JS_RULES: readonly Rule[] = [
   sqlConcat,
   evalRule,
@@ -35,15 +35,15 @@ const LANG: Record<string, 'js' | 'jsx' | 'ts' | 'tsx'> = {
   tsx: 'tsx',
 };
 
-/** Extensión que atiende el pack; `.d.ts` no tiene código ejecutable. */
+/** Extensions the pack handles; `.d.ts` has no executable code. */
 export function langOf(file: string): 'js' | 'jsx' | 'ts' | 'tsx' | undefined {
   if (/\.d\.[cm]?ts$/i.test(file)) return undefined;
   return LANG[/\.([a-z]+)$/i.exec(file)?.[1]?.toLowerCase() ?? ''];
 }
 
 /**
- * Corre las reglas sobre un archivo. Un solo parseo y un solo recorrido para todas.
- * `js/remote-code` es más específica: en su línea no se repiten `js/eval` ni `js/command-injection`.
+ * Runs the rules on a file. A single parse and a single walk for all of them.
+ * `js/remote-code` is more specific: on its line `js/eval` and `js/command-injection` aren't repeated.
  */
 export function scanCode(code: string, file: string, rules: readonly Rule[] = JS_RULES): Finding[] {
   const lang = langOf(file);
@@ -78,7 +78,7 @@ export function scanCode(code: string, file: string, rules: readonly Rule[] = JS
         severity: rule.severity,
         cwe: rule.cwe,
         location: { file, line },
-        message: `${rule.message} (${file || 'archivo'}:${line})`,
+        message: `${rule.message} (${file || 'file'}:${line})`,
         fix: rule.fix,
       });
     },
@@ -102,7 +102,7 @@ export function scanCode(code: string, file: string, rules: readonly Rule[] = JS
     .sort((a, b) => (a.location?.line ?? 0) - (b.location?.line ?? 0));
 }
 
-/** Check del pack: corre al editar (y antes, si el IDE manda el contenido nuevo). */
+/** The pack's check: runs on edit (and before, if the IDE sends the new content). */
 export const codeCheck: Check = {
   id: 'js',
   appliesTo: ['pre-edit', 'post-edit'],

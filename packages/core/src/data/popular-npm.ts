@@ -1,7 +1,7 @@
 /**
- * Paquetes npm más usados: primeros 5.000 por descargas y 1.000 por dependientes.
- * Fuente: npm-high-impact de Titus Wormer (MIT), https://github.com/wooorm/npm-high-impact
- * Regenerar con `pnpm --filter @vigia/core gen:popular` (pendiente) antes de cada release.
+ * Most used npm packages: top 5,000 by downloads and top 1,000 by dependents.
+ * Source: npm-high-impact by Titus Wormer (MIT), https://github.com/wooorm/npm-high-impact
+ * Regenerate with `pnpm --filter @vigia/core gen:popular` (pending) before each release.
  */
 export const POPULAR_NPM: readonly string[] = [
   'semver',

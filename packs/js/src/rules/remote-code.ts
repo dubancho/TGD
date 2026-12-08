@@ -24,8 +24,8 @@ export const remoteCode: Rule = {
   severity: 'critical',
   cwe: 'CWE-494',
   message:
-    'Descarga código de la red y lo ejecuta sin verificarlo (eval de una respuesta, import de una URL o curl | sh).',
-  fix: 'Agrega el código como dependencia (npm i <paquete>) o descárgalo, revísalo y guárdalo en el repo; nunca lo ejecutes directo.',
+    'Downloads code from the network and runs it without verifying it (eval of a response, import from a URL or curl | sh).',
+  fix: 'Add the code as a dependency (npm i <package>) or download it, review it and keep it in the repo; never run it directly.',
   visitor: (ctx) => {
     const nameOf = (callee: Parameters<typeof unwrap>[0]) => {
       const c = unwrap(callee);
@@ -35,7 +35,7 @@ export const remoteCode: Rule = {
       CallExpression(node) {
         const name = nameOf(node.callee);
         const target = resolveCallee(node, ctx);
-        // eval(await res.text()), vm.runInNewContext(body) con body de fetch
+        // eval(await res.text()), vm.runInNewContext(body) with body from fetch
         const sink =
           (name && CODE_SINKS.has(name)) || (target?.module === 'vm' && VM_SINKS.has(target.name));
         if (sink && node.arguments.some((a) => fromNetwork(a, ctx)))
@@ -52,7 +52,7 @@ export const remoteCode: Rule = {
         }
       },
       NewExpression(node) {
-        // new Function(await res.text()), new vm.Script(code) con code de la red
+        // new Function(await res.text()), new vm.Script(code) with code from the network
         const name = nameOf(node.callee);
         const target = resolveCallee(node, ctx);
         const sink = name === 'Function' || (target?.module === 'vm' && target.name === 'Script');

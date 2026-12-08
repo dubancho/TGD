@@ -20,7 +20,7 @@ import {
 const NOW = Date.parse('2026-12-08T12:00:00Z');
 const hoursAgo = (h: number) => new Date(NOW - h * 3_600_000).toISOString();
 
-/** Parser mínimo para no depender de packs/js: `inst nombre[@versión] ...`. */
+/** Minimal parser so it doesn't depend on packs/js: `inst name[@version] ...`. */
 const parser: InstallParser = {
   parse: (cmd) => {
     const [verb, ...specs] = cmd.split(' ');
@@ -88,7 +88,7 @@ const shell = (command: string): HookEvent => ({
 const engine = new Engine([packageCheck({ registry, parsers: [parser], now: () => NOW })]);
 
 describe('packageCheck', () => {
-  it('paquete inexistente = critical y deny', async () => {
+  it('nonexistent package = critical and deny', async () => {
     const d = await engine.evaluate(shell('inst react-super-forms-pro'), ctx());
     expect(d.action).toBe('deny');
     expect(d.findings[0]).toMatchObject({
@@ -98,19 +98,19 @@ describe('packageCheck', () => {
     });
   });
 
-  it('versión de menos de 48 h = high, con alternativa madura', async () => {
+  it('version under 48 h old = high, with a mature alternative', async () => {
     const d = await engine.evaluate(shell('inst fresco'), ctx());
     expect(d.action).toBe('deny');
     expect(d.findings[0]).toMatchObject({ ruleId: 'pkg/too-new', severity: 'high' });
     expect(d.findings[0]?.fix).toContain('fresco@1.9.0');
   });
 
-  it('respeta minReleaseAgeHours de la configuración', async () => {
+  it('respects minReleaseAgeHours from the configuration', async () => {
     const d = await engine.evaluate(shell('inst fresco'), ctx({ minReleaseAgeHours: 2 }));
     expect(d.action).toBe('allow');
   });
 
-  it('postinstall = medium por defecto, high con deny, nada con off', async () => {
+  it('postinstall = medium by default, high with deny, nothing with off', async () => {
     const warn = await engine.evaluate(shell('inst esbuild'), ctx());
     expect(warn.action).toBe('allow');
     expect(warn.findings[0]).toMatchObject({ ruleId: 'pkg/install-scripts', severity: 'medium' });
@@ -122,23 +122,23 @@ describe('packageCheck', () => {
     ).toEqual([]);
   });
 
-  it('paquete sano pasa limpio', async () => {
+  it('a healthy package passes clean', async () => {
     const d = await engine.evaluate(shell('inst lodash@4.17.21'), ctx());
     expect(d).toMatchObject({ action: 'allow', findings: [] });
   });
 
-  it('versión exacta inexistente = high', async () => {
+  it('nonexistent exact version = high', async () => {
     const d = await engine.evaluate(shell('inst lodash@9.9.9'), ctx());
     expect(d.findings[0]).toMatchObject({ ruleId: 'pkg/version-not-found', severity: 'high' });
   });
 
-  it('comandos que no instalan no consultan el registro', async () => {
+  it("commands that don't install don't query the registry", async () => {
     const before = registry.calls;
     expect((await engine.evaluate(shell('ls -la'), ctx())).findings).toEqual([]);
     expect(registry.calls).toBe(before);
   });
 
-  it('usa la caché del contexto', async () => {
+  it('uses the context cache', async () => {
     const c = ctx();
     const before = registry.calls;
     await engine.evaluate(shell('inst lodash'), c);
@@ -146,13 +146,13 @@ describe('packageCheck', () => {
     expect(registry.calls).toBe(before + 1);
   });
 
-  it('una excepción explícita deja pasar el paquete', async () => {
+  it('an explicit exception lets the package through', async () => {
     const d = await engine.evaluate(
       shell('inst fresco'),
-      ctx({ allow: [{ name: 'fresco', reason: 'hotfix de seguridad' }] }),
+      ctx({ allow: [{ name: 'fresco', reason: 'security hotfix' }] }),
     );
     expect(d.action).toBe('allow');
-    expect(d.suppressed[0]?.reason).toBe('hotfix de seguridad');
+    expect(d.suppressed[0]?.reason).toBe('security hotfix');
   });
 });
 
@@ -192,7 +192,7 @@ describe('resolveVersion', () => {
 });
 
 describe('NpmRegistry', () => {
-  it('404 = no existe', async () => {
+  it("404 = doesn't exist", async () => {
     const fetch = vi.fn(async () => ({ status: 404, ok: false, json: async () => ({}) }));
     const info = await new NpmRegistry({ fetch }).lookup('npm', '@acme/nada');
     expect(info.exists).toBe(false);
@@ -202,7 +202,7 @@ describe('NpmRegistry', () => {
     );
   });
 
-  it('extrae fechas y scripts de instalación del packument', async () => {
+  it('extracts dates and install scripts from the packument', async () => {
     const doc = {
       'dist-tags': { latest: '1.0.0' },
       time: { '1.0.0': '2026-01-01T00:00:00Z', '0.9.0': '2025-01-01T00:00:00Z' },
@@ -218,21 +218,21 @@ describe('NpmRegistry', () => {
     expect(info.versions['0.9.0']?.hasInstallScripts).toBe(false);
   });
 
-  it('otros errores del registro se propagan para que el motor los registre', async () => {
+  it('other registry errors propagate so the engine records them', async () => {
     const fetch = async () => ({ status: 503, ok: false, json: async () => ({}) });
     await expect(new NpmRegistry({ fetch }).lookup('npm', 'x')).rejects.toThrow(/503/);
   });
 });
 
-describe('presupuesto del hook', () => {
-  it('con versión exacta consulta OSV sin esperar al registro', async () => {
+describe('hook budget', () => {
+  it('with an exact version it queries OSV without waiting for the registry', async () => {
     let asked: () => void = () => {};
     const osvAsked = new Promise<void>((resolve) => {
       asked = resolve;
     });
     const check = packageCheck({
       parsers: [{ parse: () => [{ ecosystem: 'npm', name: 'lodash', version: '4.17.20' }] }],
-      // El registro solo responde cuando OSV ya fue consultado: en serie no terminaría.
+      // The registry only answers once OSV has been queried: in series it would never finish.
       registry: {
         async lookup(ecosystem, name) {
           await osvAsked;

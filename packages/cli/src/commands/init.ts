@@ -14,14 +14,14 @@ const run = promisify(execFile);
 
 export const INIT_IDES: readonly Ide[] = ['copilot', 'cursor', 'claude-code'];
 
-/** Archivo de hooks de cada IDE (plantillas de F14 a F17). */
+/** Hook file of each IDE (templates from F14 to F17). */
 const HOOK_FILES: Record<string, string> = {
   copilot: '.github/hooks/vigia.json',
   cursor: '.cursor/hooks.json',
   'claude-code': '.claude/settings.json',
 };
 
-/** Instrucciones de cada IDE (F20). */
+/** Instructions for each IDE (F20). */
 const INSTRUCTION_FILES: Record<string, string> = {
   copilot: '.github/copilot-instructions.md',
   cursor: '.cursor/rules/vigia.mdc',
@@ -35,7 +35,7 @@ export type FileStatus = 'created' | 'unchanged' | 'updated' | 'conflict' | 'ski
 export interface InitFile {
   path: string;
   status: FileStatus;
-  /** Motivo de un `conflict` o `skipped`. */
+  /** Reason for a `conflict` or `skipped`. */
   note?: string;
 }
 
@@ -48,15 +48,15 @@ export interface InitResult {
 
 export interface InitOptions {
   cwd: string;
-  /** IDE elegidos con `--ide`. Sin elegir, se detectan; si no hay ninguno, los tres. */
+  /** IDEs chosen with `--ide`. If none are chosen, they're detected; if none are found, all three. */
   ides?: Ide[];
   packs?: readonly Pack[];
 }
 
 /**
- * `vigia init` (F12): deja el proyecto listo para trabajar con TGD. Idempotente: un archivo
- * igual no se toca; uno que el usuario cambió no se pisa (queda `<archivo>.vigia-new`); en los
- * JSON de hooks solo se reemplazan las entradas de Vigía.
+ * `vigia init` (F12): gets the project ready to work with TGD. Idempotent: an identical file
+ * isn't touched; one the user changed isn't overwritten (it gets `<file>.vigia-new`); in the
+ * hook JSON files only Vigía's entries are replaced.
  */
 export async function init(options: InitOptions): Promise<InitResult> {
   const { cwd } = options;
@@ -65,7 +65,7 @@ export async function init(options: InitOptions): Promise<InitResult> {
   const files: InitFile[] = [];
 
   const config = { ...DEFAULT_CONFIG, packs };
-  const header = '# Configuración de Vigía (TGD). Solo la edita una persona: el agente no puede.\n';
+  const header = "# Vigía (TGD) configuration. Only a person edits it: the agent can't.\n";
   files.push(await writeText(cwd, CONFIG_FILE, header + stringify(config)));
 
   const tgd = (name: string) => readFile(join(TGD_TEMPLATES_DIR, name), 'utf8');
@@ -106,7 +106,7 @@ async function detectPacks(cwd: string, packs: readonly Pack[]): Promise<string[
   return active.filter((id): id is string => id !== null);
 }
 
-/** Texto: crea, deja igual o, si el usuario lo cambió, escribe `<ruta>.vigia-new` al lado. */
+/** Text: creates, leaves as is or, if the user changed it, writes `<path>.vigia-new` next to it. */
 async function writeText(cwd: string, path: string, content: string): Promise<InitFile> {
   const current = await read(cwd, path);
   if (current === undefined) {
@@ -118,7 +118,7 @@ async function writeText(cwd: string, path: string, content: string): Promise<In
   return {
     path,
     status: 'conflict',
-    note: `tiene cambios tuyos; la versión de Vigía quedó en ${path}.vigia-new`,
+    note: `has your changes; the Vigía version is in ${path}.vigia-new`,
   };
 }
 
@@ -129,8 +129,8 @@ interface HooksFile {
 }
 
 /**
- * JSON de hooks: conserva todo lo del usuario y reemplaza solo las entradas de Vigía (las que
- * solo llaman a `vigia hook`). Así una segunda corrida deja el mismo archivo.
+ * Hook JSON: keeps everything the user has and replaces only Vigía's entries (the ones
+ * that only call `vigia hook`). A second run leaves the same file.
  */
 async function mergeHooks(cwd: string, path: string): Promise<InitFile> {
   const template = JSON.parse(await readFile(join(IDE_TEMPLATES_DIR, path), 'utf8')) as HooksFile;
@@ -143,9 +143,9 @@ async function mergeHooks(cwd: string, path: string): Promise<InitFile> {
   try {
     existing = JSON.parse(current) as HooksFile;
     if (typeof existing !== 'object' || existing === null || Array.isArray(existing))
-      throw new Error('no es un objeto');
+      throw new Error('not an object');
   } catch {
-    return { path, status: 'skipped', note: 'no es JSON válido; agrega los hooks de Vigía a mano' };
+    return { path, status: 'skipped', note: 'invalid JSON; add the Vigía hooks by hand' };
   }
 
   const hooks: Record<string, HookEntry[]> = {};
@@ -161,7 +161,7 @@ async function mergeHooks(cwd: string, path: string): Promise<InitFile> {
   return { path, status: 'updated' };
 }
 
-/** Entrada cuyos comandos son todos `vigia hook …` (directa o anidada, como en Claude Code). */
+/** Entry whose commands are all `vigia hook …` (direct or nested, as in Claude Code). */
 function isVigiaEntry(entry: unknown): boolean {
   const commands: string[] = [];
   const walk = (v: unknown) => {
@@ -213,25 +213,25 @@ async function put(cwd: string, path: string, content: string): Promise<void> {
 }
 
 const LABEL: Record<FileStatus, string> = {
-  created: 'creado',
-  unchanged: 'sin cambios',
-  updated: 'actualizado',
-  conflict: 'conflicto',
-  skipped: 'omitido',
+  created: 'created',
+  unchanged: 'unchanged',
+  updated: 'updated',
+  conflict: 'conflict',
+  skipped: 'skipped',
 };
 
 export function renderInit(r: InitResult): string {
   const lines = [
-    `Vigía (TGD) · IDE: ${r.ides.join(', ')} · packs: ${r.packs.length ? r.packs.join(', ') : 'todos'}`,
+    `Vigía (TGD) · IDE: ${r.ides.join(', ')} · packs: ${r.packs.length ? r.packs.join(', ') : 'all'}`,
     ...r.files.map(
       (f) => `  ${LABEL[f.status].padEnd(12)} ${f.path}${f.note ? ` (${f.note})` : ''}`,
     ),
   ];
-  if (r.preCommit) lines.push(`  ${LABEL[r.preCommit.status].padEnd(12)} hook pre-commit`);
-  else lines.push('  sin git: corre `vigia check --install-hook` después de `git init`');
+  if (r.preCommit) lines.push(`  ${LABEL[r.preCommit.status].padEnd(12)} pre-commit hook`);
+  else lines.push('  no git: run `vigia check --install-hook` after `git init`');
   lines.push(
     '',
-    'Siguiente paso: crea specs/<feature>/plan.md desde specs/_templates/ antes de editar src/.',
+    'Next step: create specs/<feature>/plan.md from specs/_templates/ before editing src/.',
   );
   return `${lines.join('\n')}\n`;
 }
@@ -247,6 +247,6 @@ export function parseInitArgs(args: string[], cwd: string): InitOptions {
     .filter(Boolean);
   const unknown = ides.filter((x) => !INIT_IDES.includes(x as Ide));
   if (unknown.length)
-    throw new Error(`IDE desconocido: ${unknown.join(', ')} (${INIT_IDES.join(', ')})`);
+    throw new Error(`Unknown IDE: ${unknown.join(', ')} (${INIT_IDES.join(', ')})`);
   return { cwd, ides: ides as Ide[] };
 }

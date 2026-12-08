@@ -10,12 +10,12 @@ import {
 } from './ast.js';
 
 const METHODS = new Set(['query', 'execute', 'raw']);
-/** Prisma: aceptan cualquier texto, así que todo lo dinámico es inseguro. */
+/** Prisma: they accept any string, so anything dynamic is unsafe. */
 const UNSAFE_METHODS = new Set(['$queryRawUnsafe', '$executeRawUnsafe']);
 const SQL =
   /\b(?:select|insert|update|delete|from|where|into|values|set|drop|create|alter|union|order\s+by|group\s+by|join)\b/i;
 
-/** `static`: texto SQL fijo. `built`: SQL armado con valores. */
+/** `static`: fixed SQL text. `built`: SQL built with values. */
 type Sql = 'static' | 'built' | undefined;
 type Expr = Parameters<typeof unwrap>[0];
 
@@ -40,10 +40,10 @@ export const sqlConcat: Rule = {
   id: 'js/sql-concat',
   severity: 'high',
   cwe: 'CWE-89',
-  message: 'La consulta SQL se arma concatenando valores: permite inyección SQL.',
-  fix: "Usa parámetros: db.query('SELECT * FROM users WHERE id = $1', [id]) (? en MySQL), o el tag sql`` de tu librería.",
+  message: 'The SQL query is built by concatenating values: it allows SQL injection.',
+  fix: "Use parameters: db.query('SELECT * FROM users WHERE id = $1', [id]) (? in MySQL), or your library's sql`` tag.",
   visitor: (ctx) => {
-    // Por nombre y en orden de lectura: basta para `const sql = …; db.query(sql)`.
+    // By name and in reading order: enough for `const sql = …; db.query(sql)`.
     const vars = new Map<string, Sql>();
     const set = (name: string, kind: Sql) => (kind ? vars.set(name, kind) : vars.delete(name));
     const shadow = (fn: { params: readonly { type: string; name?: unknown }[] }) => {

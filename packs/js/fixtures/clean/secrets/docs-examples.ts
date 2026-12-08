@@ -1,4 +1,4 @@
-// Ejemplos de documentación: ninguno es un secreto real.
+// Documentation examples: none of them is a real secret.
 export const awsExample = 'AKIAIOSFODNN7EXAMPLE';
 export const tokenPlaceholder = '<token>';
 export const password = 'changeme';

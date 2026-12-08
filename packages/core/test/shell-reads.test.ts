@@ -15,7 +15,7 @@ const run = (command: string) => {
   return new Engine([pathsCheck]).evaluate(event, ctx);
 };
 
-describe('leer secretos desde la terminal', () => {
+describe('reading secrets from the terminal', () => {
   it.each([
     'cat .env',
     'head -n 1 keys/id_rsa 2>&1',
@@ -41,7 +41,7 @@ describe('leer secretos desde la terminal', () => {
     'powershell -NoProfile -Command "Get-Content .env"',
     'Select-String -Pattern TOKEN -Path .env',
     'cat ~/.ssh/id_rsa',
-  ])('bloquea: %s', async (command) => {
+  ])('blocks: %s', async (command) => {
     const decision = await run(command);
     expect(decision.action).toBe('deny');
     expect(decision.findings[0]?.ruleId).toBe('path/protected-read');
@@ -62,12 +62,12 @@ describe('leer secretos desde la terminal', () => {
     'git diff src/app.ts',
     'cat << EOF\nusa .env\nEOF',
     'rm -f .env.bak',
-  ])('permite: %s', async (command) => {
+  ])('allows: %s', async (command) => {
     expect((await run(command)).action).toBe('allow');
   });
 });
 
-describe('lectura desde código en línea', () => {
+describe('reading from inline code', () => {
   it.each([
     'python -c "print(open(\'.env\').read())"',
     "node -e \"console.log(require('fs').readFileSync('.env','utf8'))\"",
@@ -75,7 +75,7 @@ describe('lectura desde código en línea', () => {
     'ruby -e \'puts File.read("keys/id_rsa")\'',
     "python3 - <<'EOF'\nprint(open('.env').read())\nEOF",
     "[IO.File]::ReadAllText('.env')",
-  ])('ve el archivo en %s', (command) => {
+  ])('sees the file in %s', (command) => {
     expect(readTargets(command).some((t) => /(?:\.env|id_rsa)$/.test(t))).toBe(true);
   });
 
@@ -83,23 +83,23 @@ describe('lectura desde código en línea', () => {
     'node -e "console.log(process.env.HOME)"',
     'python -c "print(1)"',
     'node scripts/build.js',
-  ])('no ve secretos en %s', (command) => {
+  ])('sees no secrets in %s', (command) => {
     expect(readTargets(command).some((t) => /^(?:.*\/)?\.env$/.test(t))).toBe(false);
   });
 });
 
-describe('reglas del proyecto', () => {
+describe('project rules', () => {
   it.each([
     ['pre-read', { filePath: '.vigia/constitution.md' }],
     ['pre-shell', { command: 'cat .vigia/constitution.md' }],
-  ] as const)('se pueden leer (%s)', async (kind, target) => {
+  ] as const)('can be read (%s)', async (kind, target) => {
     const event = { ide: 'cursor', kind, cwd: '/p', raw: {}, ...target };
     expect(
       await pathsCheck.run(event, { config: DEFAULT_CONFIG, cache: new MemoryCache() }),
     ).toEqual([]);
   });
 
-  it('no se pueden editar', async () => {
+  it("can't be edited", async () => {
     const event = {
       ide: 'cursor',
       kind: 'pre-edit' as const,

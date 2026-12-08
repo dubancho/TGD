@@ -4,32 +4,32 @@ import { ALLOW, DENY, payload, WARN } from './fixtures.js';
 
 const parse = (name: string) => cursor.parse('pre-shell', payload('cursor', name), '/otro');
 
-describe('adaptador de Cursor (F16)', () => {
-  it('un comando es pre-shell, con la raíz del workspace', () => {
+describe('Cursor adapter (F16)', () => {
+  it('a command is pre-shell, with the workspace root', () => {
     expect(parse('before-shell')).toMatchObject({
       ide: 'cursor',
       kind: 'pre-shell',
-      cwd: 'C:/proyecto',
+      cwd: 'C:/project',
       sessionId: '00000000-0000-0000-0000-000000000001',
       command: 'npm i lodahs',
     });
   });
 
-  it('lectura, edición previa y edición hecha', () => {
+  it('read, before edit and after edit', () => {
     expect(parse('before-read')).toMatchObject({ kind: 'pre-read', filePath: '.env' });
     expect(parse('pre-write')).toMatchObject({
       kind: 'pre-edit',
-      filePath: 'src/saludo.js',
-      content: "export const saludo = 'hola';\n",
+      filePath: 'src/greeting.js',
+      content: "export const greeting = 'hello';\n",
     });
     for (const name of ['after-edit', 'post-write']) {
       const event = parse(name);
-      expect(event).toMatchObject({ kind: 'post-edit', filePath: 'src/saludo.js' });
+      expect(event).toMatchObject({ kind: 'post-edit', filePath: 'src/greeting.js' });
       expect(event).not.toHaveProperty('content');
     }
   });
 
-  it('entiende las rutas de Windows y elige el workspace del archivo', () => {
+  it("understands Windows paths and picks the file's workspace", () => {
     const event = cursor.parse(
       'pre-read',
       {
@@ -42,12 +42,12 @@ describe('adaptador de Cursor (F16)', () => {
     expect(event).toMatchObject({ cwd: 'c:/Dos', filePath: '.env' });
   });
 
-  it('un payload sin lo necesario lanza', () => {
+  it("a payload missing what's needed throws", () => {
     expect(() => cursor.parse('pre-shell', {}, '/p')).toThrow(/command/);
     expect(() => cursor.parse('pre-read', {}, '/p')).toThrow(/file_path/);
   });
 
-  it('antes de actuar responde permission, también al permitir', () => {
+  it('before acting it answers permission, also when allowing', () => {
     expect(JSON.parse(cursor.render(DENY, parse('before-shell')).stdout)).toEqual({
       permission: 'deny',
       user_message: DENY.agentMessage,
@@ -58,14 +58,14 @@ describe('adaptador de Cursor (F16)', () => {
     });
   });
 
-  it('beforeReadFile no lleva agent_message', () => {
+  it('beforeReadFile carries no agent_message', () => {
     expect(JSON.parse(cursor.render(DENY, parse('before-read')).stdout)).toEqual({
       permission: 'deny',
       user_message: DENY.agentMessage,
     });
   });
 
-  it('después de editar, el motivo vuelve como contexto', () => {
+  it('after an edit, the reason comes back as context', () => {
     expect(JSON.parse(cursor.render(DENY, parse('post-write')).stdout)).toEqual({
       additional_context: DENY.agentMessage,
     });

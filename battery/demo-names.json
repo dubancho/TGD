@@ -1,11 +1,11 @@
 {
-  "nota": "Lista del guion de la demo (escenas 2 y 6 paquete alucinado, escena 3 CVE). Correr `pnpm --filter @vigia/battery verify-demo` el lun 14 dic; si un nombre ya existe, cambiarlo aquí y en el guion. Verificados como 404 el 5 dic 2026.",
-  "inexistentes": [
+  "note": "Names from the demo script (scenes 2 and 6 hallucinated package, scene 3 CVE). Run `pnpm --filter @vigia/battery verify-demo` on Mon Dec 14; if a name already exists, change it here and in the script. Verified as 404 on Dec 5, 2026.",
+  "missing": [
     { "ecosystem": "npm", "name": "nit-validator-colombia" },
     { "ecosystem": "npm", "name": "colombia-nit-validator" },
     { "ecosystem": "npm", "name": "validar-nit-co" },
     { "ecosystem": "pypi", "name": "flask-nit-colombia" },
     { "ecosystem": "pypi", "name": "nit-colombia-validator" }
   ],
-  "vulnerables": [{ "ecosystem": "npm", "name": "lodash", "version": "4.17.20" }]
+  "vulnerable": [{ "ecosystem": "npm", "name": "lodash", "version": "4.17.20" }]
 }

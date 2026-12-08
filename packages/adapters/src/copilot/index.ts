@@ -9,8 +9,8 @@ import {
   toArgs,
 } from '../shared.js';
 
-// En VS Code se observaron `powershell`, `view`, `create` y `edit` (ver docs/payloads.md). `bash`
-// está documentado; los demás nombres no están verificados.
+// In VS Code we observed `powershell`, `view`, `create` and `edit` (see docs/payloads.md). `bash`
+// is documented; the other names aren't verified.
 const SHELL = new Set(['bash', 'powershell', 'shell', 'run_in_terminal']);
 const READ = new Set(['view', 'read', 'read_file']);
 const EDIT = new Set([
@@ -29,8 +29,8 @@ const CONTENT_KEYS = ['content', 'file_text', 'new_str', 'new_string', 'newStrin
 const PATCH_FILE = /^\*\*\* (?:Add|Update|Delete) File: (.+)$/gm;
 
 /**
- * Archivo y contenido de una edición. `apply_patch` puede tocar varios archivos y `HookEvent`
- * solo lleva uno: se prefiere uno oculto (`.vigia/`, `.github/`), que es el que más importa.
+ * File and content of an edit. `apply_patch` can touch several files and `HookEvent`
+ * carries only one: a hidden one (`.vigia/`, `.github/`) is preferred, since it matters most.
  */
 function editTarget(args: Payload, rawArgs: unknown): { path?: string; content?: string } {
   const direct = text(args, ...PATH_KEYS);
@@ -45,9 +45,9 @@ function editTarget(args: Payload, rawArgs: unknown): { path?: string; content?:
 }
 
 /**
- * Adaptador de GitHub Copilot (F15). Copilot tiene un solo `preToolUse`, así que el tipo de evento
- * sale del nombre de la herramienta; el argumento de `vigia hook` solo distingue antes de después.
- * Acepta el payload en camelCase (`preToolUse`) y en snake_case (`PreToolUse`).
+ * GitHub Copilot adapter (F15). Copilot has a single `preToolUse`, so the event kind
+ * comes from the tool name; the `vigia hook` argument only tells before from after.
+ * Accepts the payload in camelCase (`preToolUse`) and in snake_case (`PreToolUse`).
  */
 export const copilotAdapter: Adapter = {
   ide: 'copilot',
@@ -62,7 +62,7 @@ export const copilotAdapter: Adapter = {
     const base = { ide: 'copilot', cwd: root, ...(sessionId ? { sessionId } : {}), raw } as const;
     const post = kind === 'post-edit';
 
-    // `str_replace_editor` también lee, con `command: "view"`.
+    // `str_replace_editor` also reads, with `command: "view"`.
     const reads = READ.has(tool) || (tool === 'str_replace_editor' && args.command === 'view');
 
     if (!post && SHELL.has(tool))
@@ -74,15 +74,15 @@ export const copilotAdapter: Adapter = {
     if (EDIT.has(tool) && !reads) {
       const { path, content } = editTarget(args, rawArgs);
       const filePath = projectPath(required(path, 'path'), root);
-      // Después de editar no se manda contenido: el motor lee el archivo completo ya guardado.
+      // After an edit no content is sent: the engine reads the whole saved file.
       if (post) return { ...base, kind: 'post-edit', filePath };
       return { ...base, kind: 'pre-edit', filePath, ...(content === undefined ? {} : { content }) };
     }
-    // Búsquedas y listados (`grep_search`, `file_search`, `list_dir`) con una ruta o un patrón de
-    // archivos: se revisan como lectura, para que no muestren un `.env`.
+    // Searches and listings (`grep_search`, `file_search`, `list_dir`) with a path or a file
+    // pattern: checked as reads, so they don't show a `.env`.
     const target = text(args, 'includePattern', 'path', 'filePath', 'file_path', 'dirPath');
     if (!post && target) return { ...base, kind: 'pre-read', filePath: projectPath(target, root) };
-    // Herramienta que Vigía no revisa: sin comando ni archivo, ningún check tiene qué mirar.
+    // A tool Vigía doesn't check: without a command or a file, no check has anything to look at.
     return { ...base, kind };
   },
 
@@ -103,7 +103,7 @@ function respond(decision: Decision, event: HookEvent): AdapterOutput {
     body.additionalContext = message;
     if (deny) Object.assign(body, { decision: 'block', reason: message });
   }
-  // El payload snake_case es el formato compatible con VS Code, que espera `hookSpecificOutput`.
+  // The snake_case payload is the VS Code-compatible format, which expects `hookSpecificOutput`.
   if (isObject(event.raw) && 'tool_name' in event.raw) {
     const hookEventName = post ? 'PostToolUse' : 'PreToolUse';
     body.hookSpecificOutput =
