@@ -24,3 +24,5 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm deps:check
+      - name: Pack the npm package and run it as a user would
+        run: pnpm release:pack && pnpm release:smoke
