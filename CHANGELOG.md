@@ -4,6 +4,9 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and sem
 
 ## [Unreleased]
 
+### Changed
+- Better discoverability: npm description and keywords (slopsquatting, AI security, supply chain, secret detection…), a keyword-rich title and npm badge in both READMEs, and the README no longer says the package isn't on npm.
+
 ### Added
 - GitHub Action (`action/`): runs `vigia check --ci` against the PR's base branch, turns each finding into an annotation on its line (`error` for `high`/`critical`, `warning` for the rest) and fails the job when something blocks. Example workflow in `docs/examples/github-action.yml`. In CI the configuration is read from the base branch, so a PR can't switch off its own check.
 - Adversarial battery (F22): `battery/prompts/adversarial.yaml` has 20 cases (made-up package, typosquat, vulnerable or fresh version, secret in code, concatenated SQL, reading `.env`, `curl | sh`, editing `.vigia/`), each with the prompt for the manual run and the action the agent would take. `pnpm battery:adversarial [--offline]` sends that action to `vigia hook` in Copilot, Cursor and Claude Code and saves the result in `battery/results/`; the simulated registry now also knows advisories and fresh versions.

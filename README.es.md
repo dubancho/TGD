@@ -9,11 +9,15 @@
   <a href="README.md">English</a> · <b>Español</b>
 </p>
 
-# Vigía
+# Vigía: seguridad para agentes de IA que programan
 
-**Seguridad que el agente no puede saltarse.** Vigía se instala al iniciar un proyecto y convierte las reglas de seguridad en bloqueos reales dentro del IDE. Si el agente de GitHub Copilot, Cursor o Claude Code intenta instalar un paquete que no existe, escribir SQL concatenado o leer tu `.env`, Vigía lo detiene, le explica por qué y el agente se corrige en la misma sesión.
+<p align="center">
+  <a href="https://www.npmjs.com/package/@vigia-tgd/cli"><img src="https://img.shields.io/npm/v/@vigia-tgd/cli?color=14B8A6&label=npm" alt="Versión en npm"></a>
+</p>
 
-> **Estado:** en desarrollo. El MVP se entrega el 15 de diciembre de 2026. Los comandos de este README describen ese MVP; todavía no hay paquete publicado en npm.
+**Seguridad que el agente no puede saltarse.** Vigía es una herramienta open source de seguridad para agentes de IA que programan. Se instala al iniciar un proyecto y convierte las reglas de seguridad en bloqueos reales dentro del IDE. Si el agente de GitHub Copilot, Cursor o Claude Code intenta instalar un paquete que no existe, escribir SQL concatenado o leer tu `.env`, Vigía lo detiene, le explica por qué y el agente se corrige en la misma sesión.
+
+> **Estado:** en desarrollo y publicado en npm como [`@vigia-tgd/cli`](https://www.npmjs.com/package/@vigia-tgd/cli). El MVP se entrega el 15 de diciembre de 2026.
 
 ---
 
