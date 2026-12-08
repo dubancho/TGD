@@ -113,6 +113,33 @@ export function renderCheck(result: CheckResult): string {
 }
 
 /**
+ * GitHub workflow commands, one per finding (F31): `::error` for `high` and `critical`,
+ * `::warning` for the rest. GitHub shows them on the line of the PR diff.
+ */
+export function renderAnnotations(result: CheckResult): string {
+  return result.findings
+    .map((f) => {
+      const level = BLOCKING_SEVERITIES.includes(f.severity) ? 'error' : 'warning';
+      const props = [
+        `file=${escapeProperty(f.file)}`,
+        `line=${f.location?.line ?? 1}`,
+        `title=${escapeProperty(`Vigía ${f.ruleId} (${f.severity})`)}`,
+      ].join(',');
+      return `::${level} ${props}::${escapeData(formatFinding(f))}\n`;
+    })
+    .join('');
+}
+
+/** Escaping from the GitHub toolkit: a newline or `%` in the message would break the command. */
+function escapeData(s: string): string {
+  return s.replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A');
+}
+
+function escapeProperty(s: string): string {
+  return escapeData(s).replace(/:/g, '%3A').replace(/,/g, '%2C');
+}
+
+/**
  * `vigia check --install-hook`: adds the call to the repo's `pre-commit` hook
  * (respects `core.hooksPath`). If a hook already exists, it's appended at the end; if it's already there, nothing happens.
  */

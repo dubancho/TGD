@@ -1,0 +1,25 @@
+# Vigía on every pull request: copy to .github/workflows/vigia.yml in your repo.
+# Each finding shows up as an annotation on its line of the diff; a high or critical one fails the job.
+# Make the job a required check in branch protection so a PR that skipped the local hooks can't merge.
+name: Vigía
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  vigia:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Full history: vigia compares the PR against its base branch.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dubancho/TGD/action@main
+        # Optional:
+        # with:
+        #   base: origin/develop   # defaults to the PR's base branch
+        #   version: 0.1.0         # defaults to latest

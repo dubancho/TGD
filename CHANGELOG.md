@@ -22,6 +22,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and sem
 - The command and secret checks run even if `config.packs` doesn't include js.
 
 ### Added
+- GitHub Action (`action/`): runs `vigia check --ci` against the PR's base branch, turns each finding into an annotation on its line (`error` for `high`/`critical`, `warning` for the rest) and fails the job when something blocks. Example workflow in `docs/examples/github-action.yml`.
 - The CLI is ready to publish on npm as `@vigia-tgd/cli` (command `vigia`): `pnpm release:pack` bundles the CLI and its workspace packages into one file, `pnpm release:smoke` installs it in an empty project and runs it, and the `Release` workflow publishes with provenance when a `v*` release is created. See `docs/releasing.md`.
 - `vigia --help` and `vigia --version`.
 - Initial monorepo structure and shared contracts.
