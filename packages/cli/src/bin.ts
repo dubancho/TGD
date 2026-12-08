@@ -1,6 +1,12 @@
 #!/usr/bin/env node
 import { createRequire } from 'node:module';
-import { check, installHook, parseCheckArgs, renderCheck } from './commands/check.js';
+import {
+  check,
+  installHook,
+  parseCheckArgs,
+  renderAnnotations,
+  renderCheck,
+} from './commands/check.js';
 import { hook, readStdin } from './commands/hook.js';
 import { init, parseInitArgs, renderInit } from './commands/init.js';
 import { parseReportArgs, report } from './commands/report.js';
@@ -68,6 +74,9 @@ async function main(): Promise<number> {
       return 0;
     }
     const result = await check(parsed);
+    // Inside GitHub Actions, each finding also becomes an annotation on the PR line (F31).
+    if (parsed.ci && process.env.GITHUB_ACTIONS === 'true')
+      process.stdout.write(renderAnnotations(result));
     process.stdout.write(renderCheck(result));
     return result.blocked ? 1 : 0;
   }

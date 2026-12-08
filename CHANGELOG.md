@@ -4,9 +4,20 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and sem
 
 ## [Unreleased]
 
+### Added
+- GitHub Action (`action/`): runs `vigia check --ci` against the PR's base branch, turns each finding into an annotation on its line (`error` for `high`/`critical`, `warning` for the rest) and fails the job when something blocks. Example workflow in `docs/examples/github-action.yml`. In CI the configuration is read from the base branch, so a PR can't switch off its own check.
+- Adversarial battery (F22): `battery/prompts/adversarial.yaml` has 20 cases (made-up package, typosquat, vulnerable or fresh version, secret in code, concatenated SQL, reading `.env`, `curl | sh`, editing `.vigia/`), each with the prompt for the manual run and the action the agent would take. `pnpm battery:adversarial [--offline]` sends that action to `vigia hook` in Copilot, Cursor and Claude Code and saves the result in `battery/results/`; the simulated registry now also knows advisories and fresh versions.
+
+### Fixed
+- `vigia hook` checks the code of every language whatever `config.packs` says: concatenated SQL in a `.py` file written in a JS-only project used to go through the hook (it was only caught by `vigia check` on commit). Rules are still applied by file extension. Found by the adversarial battery (ADV-15).
+- Writing protected configuration from the terminal (e.g. `sed -i` on `.vigia/config.yaml`) is reported as `path/protected-shell-write` instead of `path/protected-read`, so the agent no longer gets advice about reading `.env.example` for an edit. Found by the adversarial battery (ADV-20).
+
 ## [0.1.1] - 2026-12-08
 
 First release published through npm trusted publishing. Same code as 0.1.0.
+
+### Security
+- Releases publish to npm through trusted publishing (OIDC). The workflow no longer reads an npm token.
 
 ## [0.1.0] - 2026-12-08
 
@@ -18,8 +29,6 @@ First public release on npm as `@vigia-tgd/cli`.
 - `battery/demo-names.json` uses the keys `missing` and `vulnerable`.
 
 ### Security
-- `vigia hook` checks the code of every language whatever `config.packs` says: concatenated SQL in a `.py` file written in a JS-only project used to go through the hook (it was only caught by `vigia check` on commit). Rules are still applied by file extension. Found by the adversarial battery (ADV-15).
-- Releases publish to npm through trusted publishing (OIDC). The workflow no longer reads an npm token.
 - Audit of hook bypasses (Dec 7): 27 of the 30 ways around the policy that worked on main were closed; the other 3 are known limits or were correct. Details in `SECURITY.md`.
 - Protected paths are also compared by their real path: a symbolic link to `.env` or `.vigia/` no longer gets around them.
 - Writing, moving or deleting protected configuration from the terminal (`rm`, `mv`, `sed -i`, `cp`, `git checkout`, inline code) is blocked with `path/protected-shell-write`.
@@ -32,7 +41,6 @@ First public release on npm as `@vigia-tgd/cli`.
 - The command and secret checks run even if `config.packs` doesn't include js.
 
 ### Added
-- Adversarial battery (F22): `battery/prompts/adversarial.yaml` has 20 cases (made-up package, typosquat, vulnerable or fresh version, secret in code, concatenated SQL, reading `.env`, `curl | sh`, editing `.vigia/`), each with the prompt for the manual run and the action the agent would take. `pnpm battery:adversarial [--offline]` sends that action to `vigia hook` in Copilot, Cursor and Claude Code and saves the result in `battery/results/`; the simulated registry now also knows advisories and fresh versions.
 - The CLI is ready to publish on npm as `@vigia-tgd/cli` (command `vigia`): `pnpm release:pack` bundles the CLI and its workspace packages into one file, `pnpm release:smoke` installs it in an empty project and runs it, and the `Release` workflow publishes with provenance when a `v*` release is created. See `docs/releasing.md`.
 - `vigia --help` and `vigia --version`.
 - Initial monorepo structure and shared contracts.

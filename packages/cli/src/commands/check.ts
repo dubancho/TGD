@@ -9,10 +9,10 @@ import {
   type HookEvent,
   type VigiaConfig,
 } from '@vigia/contracts';
-import { Engine, formatFinding, MemoryCache } from '@vigia/core';
+import { DEFAULT_CONFIG, Engine, formatFinding, MemoryCache } from '@vigia/core';
 import { pack as jsPack } from '@vigia/pack-js';
 import { pack as pythonPack } from '@vigia/pack-python';
-import { loadConfig } from '../config.js';
+import { CONFIG_FILE, loadConfig, parseConfig } from '../config.js';
 
 const run = promisify(execFile);
 
@@ -53,7 +53,7 @@ export const DEFAULT_CHECKS: readonly Check[] = [...jsPack.checks, ...pythonPack
  */
 export async function check(options: CheckOptions): Promise<CheckResult> {
   const { cwd } = options;
-  const config = options.config ?? (await loadConfig(cwd)).config;
+  const config = options.config ?? (await configFor(cwd, options.ci?.base));
   const engine = new Engine(options.checks ?? DEFAULT_CHECKS, {
     // No disk reads: content always comes from git.
     readFile: async () => {
@@ -74,6 +74,20 @@ export async function check(options: CheckOptions): Promise<CheckResult> {
 
   const blocked = findings.some((f) => BLOCKING_SEVERITIES.includes(f.severity));
   return { files: files.length, findings, blocked };
+}
+
+/**
+ * In CI the configuration comes from the base branch, not from the PR: otherwise a PR could add
+ * `rules.disabled` or `packages.allow` to `.vigia/config.yaml` and pass its own check.
+ * A change to the configuration takes effect once it's merged, after review.
+ */
+async function configFor(cwd: string, base?: string): Promise<VigiaConfig> {
+  if (!base) return (await loadConfig(cwd)).config;
+  const text = await git(cwd, ['show', `${base}:${CONFIG_FILE}`]).then(
+    (r) => r.stdout,
+    () => undefined, // the base has no configuration: defaults
+  );
+  return text === undefined ? DEFAULT_CONFIG : parseConfig(text).config;
 }
 
 /** Added, copied or modified paths: staged, or between the base and HEAD in CI mode. */
@@ -110,6 +124,33 @@ export function renderCheck(result: CheckResult): string {
     );
   else lines.push(`Vigía: ${result.files} file(s) checked, nothing blocked.`);
   return `${lines.join('\n')}\n`;
+}
+
+/**
+ * GitHub workflow commands, one per finding (F31): `::error` for `high` and `critical`,
+ * `::warning` for the rest. GitHub shows them on the line of the PR diff.
+ */
+export function renderAnnotations(result: CheckResult): string {
+  return result.findings
+    .map((f) => {
+      const level = BLOCKING_SEVERITIES.includes(f.severity) ? 'error' : 'warning';
+      const props = [
+        `file=${escapeProperty(f.file)}`,
+        `line=${f.location?.line ?? 1}`,
+        `title=${escapeProperty(`Vigía ${f.ruleId} (${f.severity})`)}`,
+      ].join(',');
+      return `::${level} ${props}::${escapeData(formatFinding(f))}\n`;
+    })
+    .join('');
+}
+
+/** Escaping from the GitHub toolkit: a newline or `%` in the message would break the command. */
+function escapeData(s: string): string {
+  return s.replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A');
+}
+
+function escapeProperty(s: string): string {
+  return escapeData(s).replace(/:/g, '%3A').replace(/,/g, '%2C');
 }
 
 /**

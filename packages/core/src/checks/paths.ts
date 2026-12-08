@@ -185,16 +185,18 @@ function hidesSecret(path: string, ctx: Context): boolean {
 async function shell(event: HookEvent, ctx: Context): Promise<Finding[]> {
   const command = event.command ?? '';
   const forms = [...new Set([command, unobfuscate(command)])];
-  for (const form of forms) {
-    for (const target of readTargets(form))
-      for (const path of await variants(target, event.cwd))
-        if (isSecret(path, ctx) || hidesSecret(path, ctx)) return [protectedRead(path)];
+  // Writes first: `.vigia/**` is also a protected read, and `sed -i` on it would otherwise be
+  // reported as reading a secret, with advice (read `.env.example`) that doesn't fit an edit.
+  for (const form of forms)
     for (const target of shellWrites(form)) {
       const path = normalizePath(target, event.cwd);
       if (matchesAny(path, EDIT_PROTECTED) || PROTECTED_DIRS.some((d) => sameDir(path, d)))
         return [protectedShellWrite(path)];
     }
-  }
+  for (const form of forms)
+    for (const target of readTargets(form))
+      for (const path of await variants(target, event.cwd))
+        if (isSecret(path, ctx) || hidesSecret(path, ctx)) return [protectedRead(path)];
   return [];
 }
 
