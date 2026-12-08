@@ -66,7 +66,7 @@ describe('npmInstallParser', () => {
   });
 
   it('finds installs inside chained commands', () => {
-    expect(names('cd app && npm i zod; pnpm add -D tsx || echo fallo')).toEqual(['zod', 'tsx']);
+    expect(names('cd app && npm i zod; pnpm add -D tsx || echo failed')).toEqual(['zod', 'tsx']);
     expect(names('npm ci && npm run build')).toEqual([]);
   });
 

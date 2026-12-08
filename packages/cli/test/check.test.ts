@@ -79,7 +79,7 @@ describe('vigia check --ci (F31)', () => {
     await git(repo, 'commit', '-qm', 'base');
     await git(repo, 'checkout', '-qb', 'feat');
     await stage('b.ts', `export const key = '${fakeAwsKey()}';\n`);
-    await git(repo, 'commit', '-qm', 'llave');
+    await git(repo, 'commit', '-qm', 'key');
     const r = await check({ cwd: repo, ci: { base: 'main' } });
     expect(r).toMatchObject({ files: 1, blocked: true });
     expect(r.findings[0]?.file).toBe('b.ts');

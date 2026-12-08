@@ -201,7 +201,7 @@ export function renderReport(r: CleanReport): string {
     `- Bloqueos indebidos: **${r.wrongBlocks}** (meta 0)`,
     `- Result: ${r.pass ? '**meets CA10 and the clean part of CA9**' : '**does not meet**'}`,
     '',
-    '| Tarea | IDE | Evento | ms | Resultado |',
+    '| Task | IDE | Event | ms | Result |',
     '| --- | --- | --- | ---: | --- |',
     ...rows,
     '',

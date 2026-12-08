@@ -10,7 +10,7 @@ import { Engine } from '../src/engine.js';
 
 let root: string;
 beforeEach(async () => {
-  root = await mkdtemp(join(tmpdir(), 'vigia-fase-'));
+  root = await mkdtemp(join(tmpdir(), 'vigia-phase-'));
 });
 afterEach(async () => {
   await rm(root, { recursive: true, force: true });

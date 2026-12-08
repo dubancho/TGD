@@ -91,7 +91,7 @@ describe('every core rule produces an actionable message of ≤ 400 characters',
       exists: false,
       versions: {},
     },
-    fresco: info({
+    freshpkg: info({
       latest: '2.0.0',
       versions: {
         '1.0.0': {
@@ -162,12 +162,12 @@ describe('every core rule produces an actionable message of ≤ 400 characters',
     ide: 'cursor',
     kind: 'pre-shell',
     cwd: '/p',
-    command: 'no-existe-xyz-123 fresco nativo viejo lodahs p@9.9.9',
+    command: 'no-existe-xyz-123 freshpkg nativo viejo lodahs p@9.9.9',
     raw: {},
   };
 
   it('pkg/*, typosquat/*', async () => {
-    event.command = 'no-existe-xyz-123 fresco nativo viejo lodahs';
+    event.command = 'no-existe-xyz-123 freshpkg nativo viejo lodahs';
     const d = await new Engine(checks).evaluate(event, ctx);
     const rules = new Set(d.findings.map((x) => x.ruleId));
     expect([...rules].sort()).toEqual([

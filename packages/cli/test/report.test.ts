@@ -28,12 +28,12 @@ const session: LogEntry[] = [
   e({ ts: '2026-12-07T15:00:20Z', target: 'npm i lodash', latencyMs: 30 }),
   e({
     ts: '2026-12-07T15:05:00Z',
-    target: 'npm i fresco',
+    target: 'npm i freshpkg',
     action: 'deny',
     ruleIds: ['pkg/too-new'],
     latencyMs: 900,
   }),
-  e({ ts: '2026-12-07T15:30:00Z', target: 'npm i fresco@1.9.0' }),
+  e({ ts: '2026-12-07T15:30:00Z', target: 'npm i freshpkg@1.9.0' }),
   e({ ts: '2026-12-07T15:31:00Z', target: 'npm i esbuild', ruleIds: ['pkg/install-scripts'] }),
   e({ ts: '2026-12-07T15:32:00Z', target: 'npm i left-pad', suppressedRuleIds: ['pkg/too-new'] }),
   e({

@@ -45,9 +45,9 @@ const db: Record<string, PackageInfo> = {
       '4.17.21': { version: '4.17.21', publishedAt: hoursAgo(40_000), hasInstallScripts: false },
     },
   },
-  fresco: {
+  freshpkg: {
     ecosystem: 'npm',
-    name: 'fresco',
+    name: 'freshpkg',
     exists: true,
     latest: '2.0.0',
     versions: {
@@ -99,14 +99,14 @@ describe('packageCheck', () => {
   });
 
   it('version under 48 h old = high, with a mature alternative', async () => {
-    const d = await engine.evaluate(shell('inst fresco'), ctx());
+    const d = await engine.evaluate(shell('inst freshpkg'), ctx());
     expect(d.action).toBe('deny');
     expect(d.findings[0]).toMatchObject({ ruleId: 'pkg/too-new', severity: 'high' });
-    expect(d.findings[0]?.fix).toContain('fresco@1.9.0');
+    expect(d.findings[0]?.fix).toContain('freshpkg@1.9.0');
   });
 
   it('respects minReleaseAgeHours from the configuration', async () => {
-    const d = await engine.evaluate(shell('inst fresco'), ctx({ minReleaseAgeHours: 2 }));
+    const d = await engine.evaluate(shell('inst freshpkg'), ctx({ minReleaseAgeHours: 2 }));
     expect(d.action).toBe('allow');
   });
 
@@ -148,8 +148,8 @@ describe('packageCheck', () => {
 
   it('an explicit exception lets the package through', async () => {
     const d = await engine.evaluate(
-      shell('inst fresco'),
-      ctx({ allow: [{ name: 'fresco', reason: 'security hotfix' }] }),
+      shell('inst freshpkg'),
+      ctx({ allow: [{ name: 'freshpkg', reason: 'security hotfix' }] }),
     );
     expect(d.action).toBe('allow');
     expect(d.suppressed[0]?.reason).toBe('security hotfix');
@@ -194,10 +194,10 @@ describe('resolveVersion', () => {
 describe('NpmRegistry', () => {
   it("404 = doesn't exist", async () => {
     const fetch = vi.fn(async () => ({ status: 404, ok: false, json: async () => ({}) }));
-    const info = await new NpmRegistry({ fetch }).lookup('npm', '@acme/nada');
+    const info = await new NpmRegistry({ fetch }).lookup('npm', '@acme/nothing');
     expect(info.exists).toBe(false);
     expect(fetch).toHaveBeenCalledWith(
-      'https://registry.npmjs.org/@acme%2Fnada',
+      'https://registry.npmjs.org/@acme%2Fnothing',
       expect.anything(),
     );
   });
