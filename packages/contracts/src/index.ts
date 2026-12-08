@@ -218,7 +218,11 @@ export interface VigiaConfig {
     /** Explicit exceptions: always with a reason. */
     allow: { name: string; reason: string }[];
   };
-  rules: { disabled: string[] };
+  rules: {
+    disabled: string[];
+    /** Days before `vigia check` and `vigia report` say the shipped rules are old (default 30, 0 = never). */
+    maxAgeDays?: number;
+  };
   protectedPaths: string[];
   /** Phase gate: folders that can't be edited without `specs/<feature>/plan.md`. */
   phase?: { protectedDirs: string[] };

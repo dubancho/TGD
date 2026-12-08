@@ -127,6 +127,7 @@ packages:
   allow: []                   # versioned exceptions, each with a reason
 rules:
   disabled: []                # rule ids that don't apply to the project
+  maxAgeDays: 30              # check and report say when the shipped rules are older; 0 = off
 phase:
   protectedDirs: [src/]       # not editable without specs/<feature>/plan.md
 protectedPaths: [.env, .env.*, "**/*.pem", "**/id_rsa*", .vigia/**]

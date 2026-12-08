@@ -133,6 +133,7 @@ packages:
   allow: []                 # excepciones versionadas, con motivo
 rules:
   disabled: []              # ids de reglas que no aplican al proyecto
+  maxAgeDays: 30            # check y report avisan si las reglas tienen más días; 0 = nunca
 phase:
   protectedDirs: [src/]    # no se editan sin specs/<feature>/plan.md
 protectedPaths:

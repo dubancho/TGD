@@ -10,12 +10,25 @@ import {
 import { hook, readStdin } from './commands/hook.js';
 import { init, parseInitArgs, renderInit } from './commands/init.js';
 import { parseReportArgs, report } from './commands/report.js';
+import { loadConfig } from './config.js';
+import { rulesAgeWarning } from './freshness.js';
 
 const [command, ...args] = process.argv.slice(2);
 const commands = ['init', 'hook', 'check', 'report', 'override'];
 
 /** `dist/bin.js` → `package.json`, both in the workspace and in the published package. */
-const { version } = createRequire(import.meta.url)('../package.json') as { version: string };
+const { version, vigia: build } = createRequire(import.meta.url)('../package.json') as {
+  version: string;
+  /** Written by `pnpm release:pack`: the date the rules in this build were cut. */
+  vigia?: { rulesDate?: string };
+};
+
+/** Old rules don't block anything: a person sees the warning in `check` and `report`. */
+async function freshnessNote(cwd: string): Promise<string> {
+  const { config } = await loadConfig(cwd);
+  const warning = rulesAgeWarning(build?.rulesDate, config.rules.maxAgeDays);
+  return warning ? `${warning}\n` : '';
+}
 
 const HELP = `Vigía ${version}: security your AI agent can't skip.
 
@@ -61,7 +74,9 @@ async function main(): Promise<number> {
     return out.exitCode;
   }
   if (command === 'report') {
-    process.stdout.write(await report(parseReportArgs(args, process.cwd())));
+    const options = parseReportArgs(args, process.cwd());
+    process.stdout.write(await report(options));
+    if (!options.json) process.stdout.write(await freshnessNote(options.cwd));
     return 0;
   }
   if (command === 'check') {
@@ -78,6 +93,7 @@ async function main(): Promise<number> {
     if (parsed.ci && process.env.GITHUB_ACTIONS === 'true')
       process.stdout.write(renderAnnotations(result));
     process.stdout.write(renderCheck(result));
+    process.stdout.write(await freshnessNote(parsed.cwd));
     return result.blocked ? 1 : 0;
   }
   console.error(`vigia ${command}: not implemented yet (see the roadmap).`);
