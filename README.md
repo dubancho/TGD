@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="docs/assets/banner.jpg" alt="Vigía: security your AI agent can't skip" width="100%">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/banner.jpg">
+    <img src="docs/assets/banner.webp" alt="Vigía: security your AI agent can't skip" width="100%">
+  </picture>
 </p>
 
 <p align="center">
