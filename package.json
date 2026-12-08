@@ -1,7 +1,7 @@
 {
   "name": "vigia-monorepo",
   "private": true,
-  "description": "Vigía and TGD (Threat-Gated Development): security for coding with AI agents.",
+  "description": "Vig\u00eda and TGD (Threat-Gated Development): security for coding with AI agents.",
   "license": "MIT",
   "packageManager": "pnpm@10.28.0",
   "engines": {
@@ -14,12 +14,15 @@
     "format": "biome format --write .",
     "typecheck": "tsc -b",
     "deps:check": "depcruise packages packs --config .dependency-cruiser.cjs",
-    "battery": "tsc -b && node battery/dist/clean-cli.js"
+    "battery": "tsc -b && node battery/dist/clean-cli.js",
+    "release:pack": "tsc -b && node scripts/pack-cli.mjs",
+    "release:smoke": "node scripts/smoke-cli.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.10",
     "@types/node": "^22.20.7",
     "dependency-cruiser": "^18.9.0",
+    "esbuild": "^0.28.2",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   }

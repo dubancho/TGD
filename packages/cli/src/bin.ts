@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { createRequire } from 'node:module';
 import { check, installHook, parseCheckArgs, renderCheck } from './commands/check.js';
 import { hook, readStdin } from './commands/hook.js';
 import { init, parseInitArgs, renderInit } from './commands/init.js';
@@ -7,10 +8,40 @@ import { parseReportArgs, report } from './commands/report.js';
 const [command, ...args] = process.argv.slice(2);
 const commands = ['init', 'hook', 'check', 'report', 'override'];
 
+/** `dist/bin.js` → `package.json`, both in the workspace and in the published package. */
+const { version } = createRequire(import.meta.url)('../package.json') as { version: string };
+
+const HELP = `Vigía ${version}: security your AI agent can't skip.
+
+Usage: vigia <command> [options]
+
+Commands:
+  init [--ide <copilot|cursor|claude-code>]   Set up Vigía, the TGD templates and the IDE hooks
+  hook <ide> <event>                          Check one agent action (called by the IDE hooks)
+  check [--ci [--base <ref>]]                 Check staged files, or the branch diff in CI
+  check --install-hook                        Install the git pre-commit hook
+  report [--session <id>] [--since <date>] [--json]
+                                              Summarize what was blocked
+
+Options:
+  -h, --help       Show this help
+  -v, --version    Show the version
+
+Docs: https://github.com/dubancho/TGD#readme
+`;
+
 async function main(): Promise<number> {
-  if (!command || !commands.includes(command)) {
-    console.error(`Uso: vigia <${commands.join(' | ')}>`);
-    return command ? 1 : 0;
+  if (command === '--version' || command === '-v') {
+    console.log(version);
+    return 0;
+  }
+  if (!command || command === '--help' || command === '-h' || command === 'help') {
+    process.stdout.write(HELP);
+    return 0;
+  }
+  if (!commands.includes(command)) {
+    console.error(`vigia: unknown command "${command}".\n\n${HELP}`);
+    return 1;
   }
   if (command === 'init') {
     process.stdout.write(renderInit(await init(parseInitArgs(args, process.cwd()))));

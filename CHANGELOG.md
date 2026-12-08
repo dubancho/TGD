@@ -22,6 +22,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and sem
 - The command and secret checks run even if `config.packs` doesn't include js.
 
 ### Added
+- `vigia` is ready to publish on npm: `pnpm release:pack` bundles the CLI and its workspace packages into one file, `pnpm release:smoke` installs it in an empty project and runs it, and the `Release` workflow publishes with provenance when a `v*` release is created. See `docs/releasing.md`.
+- `vigia --help` and `vigia --version`.
 - Initial monorepo structure and shared contracts.
 - Contracts 1.1.0: `Check.fileExtensions` (optional). The engine skips checks that don't handle the edited file and, on `post-edit` without content, reads the saved file.
 - Contracts 1.2.0: `Adapter`, `AdapterOutput` and `EVENT_KINDS` for `vigia hook` (F36). Adapters register in `ADAPTERS` from `@vigia/adapters`.
