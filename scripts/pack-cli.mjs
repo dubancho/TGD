@@ -43,7 +43,10 @@ await build({
 for (const dir of ['tgd', 'ide'])
   await cp(join(root, 'packages/templates', dir), join(out, dir), { recursive: true });
 await cp(join(root, 'LICENSE'), join(out, 'LICENSE'));
-await cp(join(root, 'README.md'), join(out, 'README.md'));
+await writeFile(
+  join(out, 'README.md'),
+  npmReadme(await readFile(join(root, 'README.md'), 'utf8'), `v${manifest.version}`),
+);
 
 const release = {
   name: manifest.name,
@@ -67,3 +70,25 @@ const release = {
 };
 await writeFile(join(out, 'package.json'), `${JSON.stringify(release, null, 2)}\n`);
 console.log(`vigia ${release.version} ready in ${out}`);
+
+/**
+ * npm renders the README outside the repo, so relative paths break: images point to raw files and
+ * links to the GitHub page, both at the release tag. npm doesn't support <picture> or animated
+ * WebP well, so the banner becomes the static JPG.
+ */
+function npmReadme(text, tag) {
+  const repo = 'https://github.com/dubancho/TGD';
+  const raw = `https://raw.githubusercontent.com/dubancho/TGD/${tag}/`;
+  const blob = `${repo}/blob/${tag}/`;
+  const isRelative = (url) => !/^(https?:|mailto:|#)/.test(url);
+  return text
+    .replace(/<picture>[\s\S]*?<\/picture>/, (block) => {
+      const alt = block.match(/alt="([^"]*)"/)?.[1] ?? 'Vigía';
+      return `<img src="${raw}docs/assets/banner.jpg" alt="${alt}" width="100%">`;
+    })
+    .replace(/\b(src|srcset)="([^"]+)"/g, (m, attr, url) =>
+      isRelative(url) ? `${attr}="${raw}${url}"` : m,
+    )
+    .replace(/\bhref="([^"]+)"/g, (m, url) => (isRelative(url) ? `href="${blob}${url}"` : m))
+    .replace(/\]\(([^)\s]+)\)/g, (m, url) => (isRelative(url) ? `](${blob}${url})` : m));
+}

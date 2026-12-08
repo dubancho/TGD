@@ -4,7 +4,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and sem
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-08
+
 ### Changed
+- The npm page shows the README images: relative paths are rewritten to the release tag when packing.
 - Better discoverability: npm description and keywords (slopsquatting, AI security, supply chain, secret detection…), a keyword-rich title and npm badge in both READMEs, and the README no longer says the package isn't on npm.
 
 ### Added
