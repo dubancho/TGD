@@ -1,4 +1,4 @@
-// Builds the publishable `@vigia/cli` package (command: `vigia`) in packages/cli/release/.
+// Builds the publishable `@vigia-tgd/cli` package (command: `vigia`) in packages/cli/release/.
 // The workspace packages (@vigia/*) are bundled into one file, so npm users install a single
 // package. Native and WASM parsers stay as regular dependencies.
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';

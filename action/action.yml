@@ -4,4 +4,4 @@ runs:
   using: composite
   steps:
     - shell: bash
-      run: npx --yes @vigia/cli check --ci
+      run: npx --yes @vigia-tgd/cli check --ci
