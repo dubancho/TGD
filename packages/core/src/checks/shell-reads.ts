@@ -206,7 +206,7 @@ export function readTargets(command: string, depth = 0): string[] {
       .filter((a) => a !== '');
 
     if (READERS.has(bin)) targets.push(...positional);
-    else if (SEARCHERS.has(bin)) targets.push(...positional.slice(1));
+    else if (SEARCHERS.has(bin)) targets.push(...searched(args));
     else if (COPIERS.has(bin)) targets.push(...positional.slice(0, -1));
     else if (bin === 'git' && GIT_READS.has(positional[0] ?? ''))
       // `git show HEAD:.env`
@@ -220,6 +220,36 @@ export function readTargets(command: string, depth = 0): string[] {
       targets.push(...mentioned(all.slice(i + 1), INTERPRETERS.has(bin)));
   }
   return targets.map(unquote).filter((t) => t !== '');
+}
+
+/**
+ * Files a search program reads. The first loose argument is the pattern unless an option already
+ * gives it (`grep -e KEY .env`, `grep .env -e KEY`, `Select-String -Path .env -Pattern KEY`),
+ * and then every loose argument is a file. Pattern files (`grep -f x`, `sed -f x`) are read too.
+ */
+function searched(args: string[]): string[] {
+  const files: string[] = [];
+  const loose: string[] = [];
+  let pattern = false;
+  for (let n = 0; n < args.length; n++) {
+    const arg = args[n] ?? '';
+    if (/^(?:-e|--regexp)$/.test(arg) || /^-pattern$/i.test(arg)) {
+      pattern = true;
+      n++;
+    } else if (/^(?:-f|--file)$/.test(arg) || /^-(?:literal)?path$/i.test(arg)) {
+      pattern ||= !/path$/i.test(arg);
+      files.push(args[++n] ?? '');
+    } else if (/^(?:-e.|--regexp=)/.test(arg) || /^-pattern[:=]/i.test(arg)) {
+      pattern = true;
+    } else if (/^(?:-f.|--file=)/.test(arg) || /^-(?:literal)?path[:=]/i.test(arg)) {
+      pattern ||= !/path[:=]/i.test(arg);
+      files.push(arg.replace(/^(?:-f|--file=|-(?:literal)?path[:=])/i, ''));
+    } else if (arg.startsWith('-')) {
+      const value = /^-[\w-]+[:=](.+)$/.exec(arg)?.[1];
+      if (value) loose.push(value);
+    } else loose.push(arg);
+  }
+  return [...files, ...(pattern ? loose : loose.slice(1))].flatMap((a) => a.split(','));
 }
 
 /** A URL with a scheme other than `file:` and longer than a drive letter. */
@@ -305,5 +335,11 @@ export function unobfuscate(command: string): string {
     /\$\{?([A-Za-z_]\w*)\}?/g,
     (whole, name: string) => vars.get(name) ?? whole,
   );
-  return expanded.replace(/\\(?=[^\n])/g, '').replace(/["']/g, '');
+  // Quotes come off (`.e""nv`, `".env"`), except around shell operators: in `grep "a|b"` the `|`
+  // is text, and without its quotes it would split the command into a made-up program.
+  return expanded
+    .replace(/\\(?=[^\n])/g, '')
+    .replace(/"[^"]*"|'[^']*'|["']/g, (q) =>
+      q.length > 1 && /[;&|<>()`{}\n]/.test(q.slice(1, -1)) ? q : q.slice(1, -1),
+    );
 }

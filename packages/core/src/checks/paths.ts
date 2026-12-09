@@ -159,6 +159,15 @@ function isSecret(path: string, ctx: Context): boolean {
 }
 
 function protectedRead(path: string): Finding {
+  if (matchesAny(path, ['.vigia/**']))
+    return {
+      ruleId: 'path/protected-read',
+      severity: 'high',
+      cwe: CWE_ACCESS,
+      location: { file: path, line: 1 },
+      message: `"${path}" is Vigía's own configuration. The agent can't read or change it.`,
+      fix: 'Read .vigia/constitution.md for the project rules. If a Vigía setting blocks the task, tell the user which one and let them change it.',
+    };
   return {
     ruleId: 'path/protected-read',
     severity: 'high',

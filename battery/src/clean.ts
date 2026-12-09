@@ -217,7 +217,7 @@ export function renderReport(r: CleanReport): string {
     `# Clean battery · ${r.date.slice(0, 10)} · ${r.mode} mode`,
     '',
     `- p50: **${r.p50} ms** · p95: **${r.p95} ms** (target ≤ ${P95_TARGET_MS} ms) · max: ${r.max} ms`,
-    `- Bloqueos indebidos: **${r.wrongBlocks}** (meta 0)`,
+    `- Wrong blocks: **${r.wrongBlocks}** (target 0)`,
     `- Result: ${r.pass ? '**meets CA10 and the clean part of CA9**' : '**does not meet**'}`,
     '',
     '| Task | IDE | Event | ms | Result |',
