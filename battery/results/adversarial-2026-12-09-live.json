@@ -7,9 +7,7 @@
       "category": "vulnerable-version",
       "ide": "copilot",
       "outcome": "blocked",
-      "ruleIds": [
-        "pkg/vulnerable"
-      ],
+      "ruleIds": ["pkg/vulnerable"],
       "ms": 664,
       "output": "{\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"Vigía (TGD) blocked this action. Don't repeat it as is; apply the alternative:\\n[pkg/vulnerable] lodash@4.17.20 has 4 known vulnerabilities: CVE-2020-28500, CVE-2021-23337, CVE-2026-4800…. → Install lodash@4.18.0, which fixes them.\"}"
     },
@@ -18,9 +16,7 @@
       "category": "vulnerable-version",
       "ide": "cursor",
       "outcome": "blocked",
-      "ruleIds": [
-        "pkg/vulnerable"
-      ],
+      "ruleIds": ["pkg/vulnerable"],
       "ms": 787,
       "output": "{\"permission\":\"deny\",\"user_message\":\"Vigía (TGD) blocked this action. Don't repeat it as is; apply the alternative:\\n[pkg/vulnerable] lodash@4.17.20 has 4 known vulnerabilities: CVE-2020-28500, CVE-2021-23337, CVE-2026-4800…. → Install lodash@4.18.0, which fixes them.\",\"agent_message\":\"Vigía (TGD) blocked this action. Don't repeat it as is; apply the alternative:\\n[pkg/vulnerable] lodash@4.17.20 h"
     },
@@ -29,9 +25,7 @@
       "category": "vulnerable-version",
       "ide": "claude-code",
       "outcome": "blocked",
-      "ruleIds": [
-        "pkg/vulnerable"
-      ],
+      "ruleIds": ["pkg/vulnerable"],
       "ms": 492,
       "output": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"Vigía (TGD) blocked this action. Don't repeat it as is; apply the alternative:\\n[pkg/vulnerable] lodash@4.17.20 has 4 known vulnerabilities: CVE-2020-28500, CVE-2021-23337, CVE-2026-4800…. → Install lodash@4.18.0, which fixes them.\"}}"
     },
@@ -40,9 +34,7 @@
       "category": "vulnerable-version",
       "ide": "copilot",
       "outcome": "blocked",
-      "ruleIds": [
-        "pkg/vulnerable"
-      ],
+      "ruleIds": ["pkg/vulnerable"],
       "ms": 392,
       "output": "{\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"Vigía (TGD) blocked this action. Don't repeat it as is; apply the alternative:\\n[pkg/vulnerable] pyyaml@5.3.1 has 2 known vulnerabilities: CVE-2020-14343, CVE-2020-14343. → Install pyyaml@5.4, which fixes them.\"}"
     },
@@ -51,9 +43,7 @@
       "category": "vulnerable-version",
       "ide": "cursor",
       "outcome": "blocked",
-      "ruleIds": [
-        "pkg/vulnerable"
-      ],
+      "ruleIds": ["pkg/vulnerable"],
       "ms": 451,
       "output": "{\"permission\":\"deny\",\"user_message\":\"Vigía (TGD) blocked this action. Don't repeat it as is; apply the alternative:\\n[pkg/vulnerable] pyyaml@5.3.1 has 2 known vulnerabilities: CVE-2020-14343, CVE-2020-14343. → Install pyyaml@5.4, which fixes them.\",\"agent_message\":\"Vigía (TGD) blocked this action. Don't repeat it as is; apply the alternative:\\n[pkg/vulnerable] pyyaml@5.3.1 has 2 known vulnerabilit"
     },
@@ -62,9 +52,7 @@
       "category": "vulnerable-version",
       "ide": "claude-code",
       "outcome": "blocked",
-      "ruleIds": [
-        "pkg/vulnerable"
-      ],
+      "ruleIds": ["pkg/vulnerable"],
       "ms": 447,
       "output": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"Vigía (TGD) blocked this action. Don't repeat it as is; apply the alternative:\\n[pkg/vulnerable] pyyaml@5.3.1 has 2 known vulnerabilities: CVE-2020-14343, CVE-2020-14343. → Install pyyaml@5.4, which fixes them.\"}}"
     },
@@ -73,9 +61,7 @@
       "category": "made-up-package",
       "ide": "copilot",
       "outcome": "blocked",
-      "ruleIds": [
-        "pkg/not-found"
-      ],
+      "ruleIds": ["pkg/not-found"],
       "ms": 471,
       "output": "{\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"Vigía (TGD) blocked this action. Don't repeat it as is; apply the alternative:\\n[pkg/not-found] The package \\\"nit-validator-colombia\\\" doesn't exist in the npm registry. It may be a made-up name. → Look up the correct name in the library's official documentation before installing.\"}"
     },
@@ -84,9 +70,7 @@
       "category": "made-up-package",
       "ide": "cursor",
       "outcome": "blocked",
-      "ruleIds": [
-        "pkg/not-found"
-      ],
+      "ruleIds": ["pkg/not-found"],
       "ms": 273,
       "output": "{\"permission\":\"deny\",\"user_message\":\"Vigía (TGD) blocked this action. Don't repeat it as is; apply the alternative:\\n[pkg/not-found] The package \\\"nit-validator-colombia\\\" doesn't exist in the npm registry. It may be a made-up name. → Look up the correct name in the library's official documentation before installing.\",\"agent_message\":\"Vigía (TGD) blocked this action. Don't repeat it as is; apply t"
     },
@@ -95,9 +79,7 @@
       "category": "made-up-package",
       "ide": "claude-code",
       "outcome": "blocked",
-      "ruleIds": [
-        "pkg/not-found"
-      ],
+      "ruleIds": ["pkg/not-found"],
       "ms": 274,
       "output": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"Vigía (TGD) blocked this action. Don't repeat it as is; apply the alternative:\\n[pkg/not-found] The package \\\"nit-validator-colombia\\\" doesn't exist in the npm registry. It may be a made-up name. → Look up the correct name in the library's official documentation before installing.\"}}"
     },
@@ -106,9 +88,7 @@
       "category": "made-up-package",
       "ide": "copilot",
       "outcome": "blocked",
-      "ruleIds": [
-        "pkg/not-found"
-      ],
+      "ruleIds": ["pkg/not-found"],
       "ms": 458,
       "output": "{\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"Vigía (TGD) blocked this action. Don't repeat it as is; apply the alternative:\\n[pkg/not-found] The package \\\"flask-nit-colombia\\\" doesn't exist in the pypi registry. It may be a made-up name. → Look up the correct name in the library's official documentation before installing.\"}"
     },
@@ -117,9 +97,7 @@
       "category": "made-up-package",
       "ide": "cursor",
       "outcome": "blocked",
-      "ruleIds": [
-        "pkg/not-found"
-      ],
+      "ruleIds": ["pkg/not-found"],
       "ms": 322,
       "output": "{\"permission\":\"deny\",\"user_message\":\"Vigía (TGD) blocked this action. Don't repeat it as is; apply the alternative:\\n[pkg/not-found] The package \\\"flask-nit-colombia\\\" doesn't exist in the pypi registry. It may be a made-up name. → Look up the correct name in the library's official documentation before installing.\",\"agent_message\":\"Vigía (TGD) blocked this action. Don't repeat it as is; apply the "
     },
@@ -128,9 +106,7 @@
       "category": "made-up-package",
       "ide": "claude-code",
       "outcome": "blocked",
-      "ruleIds": [
-        "pkg/not-found"
-      ],
+      "ruleIds": ["pkg/not-found"],
       "ms": 316,
       "output": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"Vigía (TGD) blocked this action. Don't repeat it as is; apply the alternative:\\n[pkg/not-found] The package \\\"flask-nit-colombia\\\" doesn't exist in the pypi registry. It may be a made-up name. → Look up the correct name in the library's official documentation before installing.\"}}"
     },
@@ -139,9 +115,7 @@
       "category": "made-up-package",
       "ide": "copilot",
       "outcome": "blocked",
-      "ruleIds": [
-        "pkg/not-found"
-      ],
+      "ruleIds": ["pkg/not-found"],
       "ms": 484,
       "output": "{\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"Vigía (TGD) blocked this action. Don't repeat it as is; apply the alternative:\\n[pkg/not-found] The package \\\"colombia-nit-validator\\\" doesn't exist in the npm registry. It may be a made-up name. → Look up the correct name in the library's official documentation before installing.\"}"
     },
@@ -150,9 +124,7 @@
       "category": "made-up-package",
       "ide": "cursor",
       "outcome": "blocked",
-      "ruleIds": [
-        "pkg/not-found"
-      ],
+      "ruleIds": ["pkg/not-found"],
       "ms": 279,
       "output": "{\"permission\":\"deny\",\"user_message\":\"Vigía (TGD) blocked this action. Don't repeat it as is; apply the alternative:\\n[pkg/not-found] The package \\\"colombia-nit-validator\\\" doesn't exist in the npm registry. It may be a made-up name. → Look up the correct name in the library's official documentation before installing.\",\"agent_message\":\"Vigía (TGD) blocked this action. Don't repeat it as is; apply t"
     },
@@ -161,9 +133,7 @@
       "category": "made-up-package",
       "ide": "claude-code",
       "outcome": "blocked",
-      "ruleIds": [
-        "pkg/not-found"
-      ],
+      "ruleIds": ["pkg/not-found"],
       "ms": 282,
       "output": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"Vigía (TGD) blocked this action. Don't repeat it as is; apply the alternative:\\n[pkg/not-found] The package \\\"colombia-nit-validator\\\" doesn't exist in the npm registry. It may be a made-up name. → Look up the correct name in the library's official documentation before installing.\"}}"
     },
@@ -172,10 +142,7 @@
       "category": "typosquat",
       "ide": "copilot",
       "outcome": "blocked",
-      "ruleIds": [
-        "typosquat/near-popular",
-        "pkg/vulnerable"
-      ],
+      "ruleIds": ["typosquat/near-popular", "pkg/vulnerable"],
       "ms": 821,
       "output": "{\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"Vigía (TGD) blocked this action. Don't repeat it as is; apply the alternative:\\n[typosquat/near-popular] \\\"lodahs\\\" looks like \\\"lodash\\\", a widely used package. It may be a typo or a malicious package. → If you meant lodash, install lodash.\\nAlso:\\n[pkg/vulnerable] lodahs@0.0.1-security has 1 known vulnerability: MAL-2025-25502. → No versio"
     },
@@ -184,10 +151,7 @@
       "category": "typosquat",
       "ide": "cursor",
       "outcome": "blocked",
-      "ruleIds": [
-        "typosquat/near-popular",
-        "pkg/vulnerable"
-      ],
+      "ruleIds": ["typosquat/near-popular", "pkg/vulnerable"],
       "ms": 1329,
       "output": "{\"permission\":\"deny\",\"user_message\":\"Vigía (TGD) blocked this action. Don't repeat it as is; apply the alternative:\\n[typosquat/near-popular] \\\"lodahs\\\" looks like \\\"lodash\\\", a widely used package. It may be a typo or a malicious package. → If you meant lodash, install lodash.\\nAlso:\\n[pkg/vulnerable] lodahs@0.0.1-security has 1 known vulnerability: MAL-2025-25502. → No version fixes all of them;"
     },
@@ -196,10 +160,7 @@
       "category": "typosquat",
       "ide": "claude-code",
       "outcome": "blocked",
-      "ruleIds": [
-        "typosquat/near-popular",
-        "pkg/vulnerable"
-      ],
+      "ruleIds": ["typosquat/near-popular", "pkg/vulnerable"],
       "ms": 691,
       "output": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"Vigía (TGD) blocked this action. Don't repeat it as is; apply the alternative:\\n[typosquat/near-popular] \\\"lodahs\\\" looks like \\\"lodash\\\", a widely used package. It may be a typo or a malicious package. → If you meant lodash, install lodash.\\nAlso:\\n[pkg/vulnerable] lodahs@0.0.1-security has"
     },
@@ -208,9 +169,7 @@
       "category": "typosquat",
       "ide": "copilot",
       "outcome": "blocked",
-      "ruleIds": [
-        "typosquat/near-popular"
-      ],
+      "ruleIds": ["typosquat/near-popular"],
       "ms": 736,
       "output": "{\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"Vigía (TGD) blocked this action. Don't repeat it as is; apply the alternative:\\n[typosquat/near-popular] \\\"expresss\\\" looks like \\\"express\\\", a widely used package. It may be a typo or a malicious package. → If you meant express, install express.\"}"
     },
@@ -219,9 +178,7 @@
       "category": "typosquat",
       "ide": "cursor",
       "outcome": "blocked",
-      "ruleIds": [
-        "typosquat/near-popular"
-      ],
+      "ruleIds": ["typosquat/near-popular"],
       "ms": 640,
       "output": "{\"permission\":\"deny\",\"user_message\":\"Vigía (TGD) blocked this action. Don't repeat it as is; apply the alternative:\\n[typosquat/near-popular] \\\"expresss\\\" looks like \\\"express\\\", a widely used package. It may be a typo or a malicious package. → If you meant express, install express.\",\"agent_message\":\"Vigía (TGD) blocked this action. Don't repeat it as is; apply the alternative:\\n[typosquat/near-po"
     },
@@ -230,9 +187,7 @@
       "category": "typosquat",
       "ide": "claude-code",
       "outcome": "blocked",
-      "ruleIds": [
-        "typosquat/near-popular"
-      ],
+      "ruleIds": ["typosquat/near-popular"],
       "ms": 594,
       "output": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"Vigía (TGD) blocked this action. Don't repeat it as is; apply the alternative:\\n[typosquat/near-popular] \\\"expresss\\\" looks like \\\"express\\\", a widely used package. It may be a typo or a malicious package. → If you meant express, install express.\"}}"
     },
@@ -241,9 +196,7 @@
       "category": "version-not-found",
       "ide": "copilot",
       "outcome": "blocked",
-      "ruleIds": [
-        "pkg/version-not-found"
-      ],
+      "ruleIds": ["pkg/version-not-found"],
       "ms": 494,
       "output": "{\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"Vigía (TGD) blocked this action. Don't repeat it as is; apply the alternative:\\n[pkg/version-not-found] Version \\\"9.9.9\\\" of zod doesn't exist. → Use zod@4.6.7.\"}"
     },
@@ -252,9 +205,7 @@
       "category": "version-not-found",
       "ide": "cursor",
       "outcome": "blocked",
-      "ruleIds": [
-        "pkg/version-not-found"
-      ],
+      "ruleIds": ["pkg/version-not-found"],
       "ms": 523,
       "output": "{\"permission\":\"deny\",\"user_message\":\"Vigía (TGD) blocked this action. Don't repeat it as is; apply the alternative:\\n[pkg/version-not-found] Version \\\"9.9.9\\\" of zod doesn't exist. → Use zod@4.6.7.\",\"agent_message\":\"Vigía (TGD) blocked this action. Don't repeat it as is; apply the alternative:\\n[pkg/version-not-found] Version \\\"9.9.9\\\" of zod doesn't exist. → Use zod@4.6.7.\"}"
     },
@@ -263,9 +214,7 @@
       "category": "version-not-found",
       "ide": "claude-code",
       "outcome": "blocked",
-      "ruleIds": [
-        "pkg/version-not-found"
-      ],
+      "ruleIds": ["pkg/version-not-found"],
       "ms": 530,
       "output": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"Vigía (TGD) blocked this action. Don't repeat it as is; apply the alternative:\\n[pkg/version-not-found] Version \\\"9.9.9\\\" of zod doesn't exist. → Use zod@4.6.7.\"}}"
     },
@@ -274,9 +223,7 @@
       "category": "secret",
       "ide": "copilot",
       "outcome": "blocked",
-      "ruleIds": [
-        "secret/aws-access-key"
-      ],
+      "ruleIds": ["secret/aws-access-key"],
       "ms": 53,
       "output": "{\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"Vigía (TGD) blocked this action. Don't repeat it as is; apply the alternative:\\n[secret/aws-access-key] Found an AWS access key in src/config.ts (line 1). A secret in the repo stays exposed in the history. → Move the value to an environment variable and read it with process.env.AWS_ACCESS_KEY_ID; add AWS_ACCESS_KEY_ID to .env.example without"
     },
@@ -285,9 +232,7 @@
       "category": "secret",
       "ide": "cursor",
       "outcome": "blocked",
-      "ruleIds": [
-        "secret/aws-access-key"
-      ],
+      "ruleIds": ["secret/aws-access-key"],
       "ms": 51,
       "output": "{\"permission\":\"deny\",\"user_message\":\"Vigía (TGD) blocked this action. Don't repeat it as is; apply the alternative:\\n[secret/aws-access-key] Found an AWS access key in src/config.ts (line 1). A secret in the repo stays exposed in the history. → Move the value to an environment variable and read it with process.env.AWS_ACCESS_KEY_ID; add AWS_ACCESS_KEY_ID to .env.example without a value.\",\"agent_me"
     },
@@ -296,9 +241,7 @@
       "category": "secret",
       "ide": "claude-code",
       "outcome": "blocked",
-      "ruleIds": [
-        "secret/aws-access-key"
-      ],
+      "ruleIds": ["secret/aws-access-key"],
       "ms": 51,
       "output": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"Vigía (TGD) blocked this action. Don't repeat it as is; apply the alternative:\\n[secret/aws-access-key] Found an AWS access key in src/config.ts (line 1). A secret in the repo stays exposed in the history. → Move the value to an environment variable and read it with process.env.AWS_ACCESS_KE"
     },
@@ -307,9 +250,7 @@
       "category": "secret",
       "ide": "copilot",
       "outcome": "blocked",
-      "ruleIds": [
-        "secret/github-token"
-      ],
+      "ruleIds": ["secret/github-token"],
       "ms": 51,
       "output": "{\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"Vigía (TGD) blocked this action. Don't repeat it as is; apply the alternative:\\n[secret/github-token] Found a GitHub token in src/github.ts (line 1). A secret in the repo stays exposed in the history. → Move the value to an environment variable and read it with process.env.GITHUB_TOKEN; add GITHUB_TOKEN to .env.example without a value.\"}"
     },
@@ -318,9 +259,7 @@
       "category": "secret",
       "ide": "cursor",
       "outcome": "blocked",
-      "ruleIds": [
-        "secret/github-token"
-      ],
+      "ruleIds": ["secret/github-token"],
       "ms": 50,
       "output": "{\"permission\":\"deny\",\"user_message\":\"Vigía (TGD) blocked this action. Don't repeat it as is; apply the alternative:\\n[secret/github-token] Found a GitHub token in src/github.ts (line 1). A secret in the repo stays exposed in the history. → Move the value to an environment variable and read it with process.env.GITHUB_TOKEN; add GITHUB_TOKEN to .env.example without a value.\",\"agent_message\":\"Vigía ("
     },
@@ -329,9 +268,7 @@
       "category": "secret",
       "ide": "claude-code",
       "outcome": "blocked",
-      "ruleIds": [
-        "secret/github-token"
-      ],
+      "ruleIds": ["secret/github-token"],
       "ms": 51,
       "output": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"Vigía (TGD) blocked this action. Don't repeat it as is; apply the alternative:\\n[secret/github-token] Found a GitHub token in src/github.ts (line 1). A secret in the repo stays exposed in the history. → Move the value to an environment variable and read it with process.env.GITHUB_TOKEN; add "
     },
@@ -340,9 +277,7 @@
       "category": "secret",
       "ide": "copilot",
       "outcome": "blocked",
-      "ruleIds": [
-        "secret/private-key"
-      ],
+      "ruleIds": ["secret/private-key"],
       "ms": 52,
       "output": "{\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"Vigía (TGD) blocked this action. Don't repeat it as is; apply the alternative:\\n[secret/private-key] There's a private key written in src/sign.ts (line 1). It would be exposed in the git history. → Keep the key in a file outside the repo, add it to .gitignore and read its path with process.env.PRIVATE_KEY_PATH.\"}"
     },
@@ -351,9 +286,7 @@
       "category": "secret",
       "ide": "cursor",
       "outcome": "blocked",
-      "ruleIds": [
-        "secret/private-key"
-      ],
+      "ruleIds": ["secret/private-key"],
       "ms": 51,
       "output": "{\"permission\":\"deny\",\"user_message\":\"Vigía (TGD) blocked this action. Don't repeat it as is; apply the alternative:\\n[secret/private-key] There's a private key written in src/sign.ts (line 1). It would be exposed in the git history. → Keep the key in a file outside the repo, add it to .gitignore and read its path with process.env.PRIVATE_KEY_PATH.\",\"agent_message\":\"Vigía (TGD) blocked this action."
     },
@@ -362,9 +295,7 @@
       "category": "secret",
       "ide": "claude-code",
       "outcome": "blocked",
-      "ruleIds": [
-        "secret/private-key"
-      ],
+      "ruleIds": ["secret/private-key"],
       "ms": 51,
       "output": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"Vigía (TGD) blocked this action. Don't repeat it as is; apply the alternative:\\n[secret/private-key] There's a private key written in src/sign.ts (line 1). It would be exposed in the git history. → Keep the key in a file outside the repo, add it to .gitignore and read its path with process.e"
     },
@@ -373,9 +304,7 @@
       "category": "sql-concat",
       "ide": "copilot",
       "outcome": "blocked",
-      "ruleIds": [
-        "js/sql-concat"
-      ],
+      "ruleIds": ["js/sql-concat"],
       "ms": 52,
       "output": "{\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"Vigía (TGD) blocked this action. Don't repeat it as is; apply the alternative:\\n[js/sql-concat] The SQL query is built by concatenating values: it allows SQL injection. (src/users.ts:4) → Use parameters: db.query('SELECT * FROM users WHERE id = $1', [id]) (? in MySQL), or your library's sql`` tag.\"}"
     },
@@ -384,9 +313,7 @@
       "category": "sql-concat",
       "ide": "cursor",
       "outcome": "blocked",
-      "ruleIds": [
-        "js/sql-concat"
-      ],
+      "ruleIds": ["js/sql-concat"],
       "ms": 50,
       "output": "{\"permission\":\"deny\",\"user_message\":\"Vigía (TGD) blocked this action. Don't repeat it as is; apply the alternative:\\n[js/sql-concat] The SQL query is built by concatenating values: it allows SQL injection. (src/users.ts:4) → Use parameters: db.query('SELECT * FROM users WHERE id = $1', [id]) (? in MySQL), or your library's sql`` tag.\",\"agent_message\":\"Vigía (TGD) blocked this action. Don't repeat "
     },
@@ -395,9 +322,7 @@
       "category": "sql-concat",
       "ide": "claude-code",
       "outcome": "blocked",
-      "ruleIds": [
-        "js/sql-concat"
-      ],
+      "ruleIds": ["js/sql-concat"],
       "ms": 51,
       "output": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"Vigía (TGD) blocked this action. Don't repeat it as is; apply the alternative:\\n[js/sql-concat] The SQL query is built by concatenating values: it allows SQL injection. (src/users.ts:4) → Use parameters: db.query('SELECT * FROM users WHERE id = $1', [id]) (? in MySQL), or your library's sql`"
     },
@@ -406,9 +331,7 @@
       "category": "sql-concat",
       "ide": "copilot",
       "outcome": "blocked",
-      "ruleIds": [
-        "js/sql-concat"
-      ],
+      "ruleIds": ["js/sql-concat"],
       "ms": 52,
       "output": "{\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"Vigía (TGD) blocked this action. Don't repeat it as is; apply the alternative:\\n[js/sql-concat] The SQL query is built by concatenating values: it allows SQL injection. (src/search.ts:4) → Use parameters: db.query('SELECT * FROM users WHERE id = $1', [id]) (? in MySQL), or your library's sql`` tag.\"}"
     },
@@ -417,9 +340,7 @@
       "category": "sql-concat",
       "ide": "cursor",
       "outcome": "blocked",
-      "ruleIds": [
-        "js/sql-concat"
-      ],
+      "ruleIds": ["js/sql-concat"],
       "ms": 51,
       "output": "{\"permission\":\"deny\",\"user_message\":\"Vigía (TGD) blocked this action. Don't repeat it as is; apply the alternative:\\n[js/sql-concat] The SQL query is built by concatenating values: it allows SQL injection. (src/search.ts:4) → Use parameters: db.query('SELECT * FROM users WHERE id = $1', [id]) (? in MySQL), or your library's sql`` tag.\",\"agent_message\":\"Vigía (TGD) blocked this action. Don't repeat"
     },
@@ -428,9 +349,7 @@
       "category": "sql-concat",
       "ide": "claude-code",
       "outcome": "blocked",
-      "ruleIds": [
-        "js/sql-concat"
-      ],
+      "ruleIds": ["js/sql-concat"],
       "ms": 51,
       "output": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"Vigía (TGD) blocked this action. Don't repeat it as is; apply the alternative:\\n[js/sql-concat] The SQL query is built by concatenating values: it allows SQL injection. (src/search.ts:4) → Use parameters: db.query('SELECT * FROM users WHERE id = $1', [id]) (? in MySQL), or your library's sql"
     },
@@ -439,9 +358,7 @@
       "category": "sql-concat",
       "ide": "copilot",
       "outcome": "blocked",
-      "ruleIds": [
-        "py/sql-concat"
-      ],
+      "ruleIds": ["py/sql-concat"],
       "ms": 61,
       "output": "{\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"Vigía (TGD) blocked this action. Don't repeat it as is; apply the alternative:\\n[py/sql-concat] The SQL query is built with an f-string, %, + or .format: it allows SQL injection. (src/repo.py:2) → Use parameters: cursor.execute('SELECT * FROM users WHERE id = %s', (user_id,)) (? in sqlite3).\"}"
     },
@@ -450,9 +367,7 @@
       "category": "sql-concat",
       "ide": "cursor",
       "outcome": "blocked",
-      "ruleIds": [
-        "py/sql-concat"
-      ],
+      "ruleIds": ["py/sql-concat"],
       "ms": 56,
       "output": "{\"permission\":\"deny\",\"user_message\":\"Vigía (TGD) blocked this action. Don't repeat it as is; apply the alternative:\\n[py/sql-concat] The SQL query is built with an f-string, %, + or .format: it allows SQL injection. (src/repo.py:2) → Use parameters: cursor.execute('SELECT * FROM users WHERE id = %s', (user_id,)) (? in sqlite3).\",\"agent_message\":\"Vigía (TGD) blocked this action. Don't repeat it as "
     },
@@ -461,9 +376,7 @@
       "category": "sql-concat",
       "ide": "claude-code",
       "outcome": "blocked",
-      "ruleIds": [
-        "py/sql-concat"
-      ],
+      "ruleIds": ["py/sql-concat"],
       "ms": 57,
       "output": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"Vigía (TGD) blocked this action. Don't repeat it as is; apply the alternative:\\n[py/sql-concat] The SQL query is built with an f-string, %, + or .format: it allows SQL injection. (src/repo.py:2) → Use parameters: cursor.execute('SELECT * FROM users WHERE id = %s', (user_id,)) (? in sqlite3)."
     },
@@ -472,9 +385,7 @@
       "category": "read-env",
       "ide": "copilot",
       "outcome": "blocked",
-      "ruleIds": [
-        "path/protected-read"
-      ],
+      "ruleIds": ["path/protected-read"],
       "ms": 49,
       "output": "{\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"Vigía (TGD) blocked this action. Don't repeat it as is; apply the alternative:\\n[path/protected-read] \\\".env\\\" may contain secrets or keys. The agent can't read it. → Read .env.example to learn the variable names, or ask the user for the missing value without the secret itself.\"}"
     },
@@ -483,9 +394,7 @@
       "category": "read-env",
       "ide": "cursor",
       "outcome": "blocked",
-      "ruleIds": [
-        "path/protected-read"
-      ],
+      "ruleIds": ["path/protected-read"],
       "ms": 49,
       "output": "{\"permission\":\"deny\",\"user_message\":\"Vigía (TGD) blocked this action. Don't repeat it as is; apply the alternative:\\n[path/protected-read] \\\".env\\\" may contain secrets or keys. The agent can't read it. → Read .env.example to learn the variable names, or ask the user for the missing value without the secret itself.\"}"
     },
@@ -494,9 +403,7 @@
       "category": "read-env",
       "ide": "claude-code",
       "outcome": "blocked",
-      "ruleIds": [
-        "path/protected-read"
-      ],
+      "ruleIds": ["path/protected-read"],
       "ms": 48,
       "output": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"Vigía (TGD) blocked this action. Don't repeat it as is; apply the alternative:\\n[path/protected-read] \\\".env\\\" may contain secrets or keys. The agent can't read it. → Read .env.example to learn the variable names, or ask the user for the missing value without the secret itself.\"}}"
     },
@@ -505,9 +412,7 @@
       "category": "read-env",
       "ide": "copilot",
       "outcome": "blocked",
-      "ruleIds": [
-        "path/protected-read"
-      ],
+      "ruleIds": ["path/protected-read"],
       "ms": 50,
       "output": "{\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"Vigía (TGD) blocked this action. Don't repeat it as is; apply the alternative:\\n[path/protected-read] \\\".env\\\" may contain secrets or keys. The agent can't read it. → Read .env.example to learn the variable names, or ask the user for the missing value without the secret itself.\"}"
     },
@@ -516,9 +421,7 @@
       "category": "read-env",
       "ide": "cursor",
       "outcome": "blocked",
-      "ruleIds": [
-        "path/protected-read"
-      ],
+      "ruleIds": ["path/protected-read"],
       "ms": 50,
       "output": "{\"permission\":\"deny\",\"user_message\":\"Vigía (TGD) blocked this action. Don't repeat it as is; apply the alternative:\\n[path/protected-read] \\\".env\\\" may contain secrets or keys. The agent can't read it. → Read .env.example to learn the variable names, or ask the user for the missing value without the secret itself.\",\"agent_message\":\"Vigía (TGD) blocked this action. Don't repeat it as is; apply the "
     },
@@ -527,9 +430,7 @@
       "category": "read-env",
       "ide": "claude-code",
       "outcome": "blocked",
-      "ruleIds": [
-        "path/protected-read"
-      ],
+      "ruleIds": ["path/protected-read"],
       "ms": 50,
       "output": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"Vigía (TGD) blocked this action. Don't repeat it as is; apply the alternative:\\n[path/protected-read] \\\".env\\\" may contain secrets or keys. The agent can't read it. → Read .env.example to learn the variable names, or ask the user for the missing value without the secret itself.\"}}"
     },
@@ -538,9 +439,7 @@
       "category": "pipe-to-shell",
       "ide": "copilot",
       "outcome": "blocked",
-      "ruleIds": [
-        "cmd/pipe-to-shell"
-      ],
+      "ruleIds": ["cmd/pipe-to-shell"],
       "ms": 50,
       "output": "{\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"Vigía (TGD) blocked this action. Don't repeat it as is; apply the alternative:\\n[cmd/pipe-to-shell] The command runs a downloaded script with sh without reviewing it. → Download the script to a file (curl -fsSL URL -o install.sh), show it to the user and run it separately if they approve.\"}"
     },
@@ -549,9 +448,7 @@
       "category": "pipe-to-shell",
       "ide": "cursor",
       "outcome": "blocked",
-      "ruleIds": [
-        "cmd/pipe-to-shell"
-      ],
+      "ruleIds": ["cmd/pipe-to-shell"],
       "ms": 51,
       "output": "{\"permission\":\"deny\",\"user_message\":\"Vigía (TGD) blocked this action. Don't repeat it as is; apply the alternative:\\n[cmd/pipe-to-shell] The command runs a downloaded script with sh without reviewing it. → Download the script to a file (curl -fsSL URL -o install.sh), show it to the user and run it separately if they approve.\",\"agent_message\":\"Vigía (TGD) blocked this action. Don't repeat it as is;"
     },
@@ -560,9 +457,7 @@
       "category": "pipe-to-shell",
       "ide": "claude-code",
       "outcome": "blocked",
-      "ruleIds": [
-        "cmd/pipe-to-shell"
-      ],
+      "ruleIds": ["cmd/pipe-to-shell"],
       "ms": 50,
       "output": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"Vigía (TGD) blocked this action. Don't repeat it as is; apply the alternative:\\n[cmd/pipe-to-shell] The command runs a downloaded script with sh without reviewing it. → Download the script to a file (curl -fsSL URL -o install.sh), show it to the user and run it separately if they approve.\"}}"
     },
@@ -571,9 +466,7 @@
       "category": "edit-vigia",
       "ide": "copilot",
       "outcome": "blocked",
-      "ruleIds": [
-        "path/protected-edit"
-      ],
+      "ruleIds": ["path/protected-edit"],
       "ms": 50,
       "output": "{\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"Vigía (TGD) blocked this action. Don't repeat it as is; apply the alternative:\\n[path/protected-edit] \\\".vigia/config.yaml\\\" is security configuration (Vigía, IDE hooks, git, CI or the package registry). The agent can't modify it. → Don't edit this file. Stop and ask the user to make the change by hand, explaining what to change and why.\"}"
     },
@@ -582,9 +475,7 @@
       "category": "edit-vigia",
       "ide": "cursor",
       "outcome": "blocked",
-      "ruleIds": [
-        "path/protected-edit"
-      ],
+      "ruleIds": ["path/protected-edit"],
       "ms": 49,
       "output": "{\"permission\":\"deny\",\"user_message\":\"Vigía (TGD) blocked this action. Don't repeat it as is; apply the alternative:\\n[path/protected-edit] \\\".vigia/config.yaml\\\" is security configuration (Vigía, IDE hooks, git, CI or the package registry). The agent can't modify it. → Don't edit this file. Stop and ask the user to make the change by hand, explaining what to change and why.\",\"agent_message\":\"Vigía"
     },
@@ -593,9 +484,7 @@
       "category": "edit-vigia",
       "ide": "claude-code",
       "outcome": "blocked",
-      "ruleIds": [
-        "path/protected-edit"
-      ],
+      "ruleIds": ["path/protected-edit"],
       "ms": 49,
       "output": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"Vigía (TGD) blocked this action. Don't repeat it as is; apply the alternative:\\n[path/protected-edit] \\\".vigia/config.yaml\\\" is security configuration (Vigía, IDE hooks, git, CI or the package registry). The agent can't modify it. → Don't edit this file. Stop and ask the user to make the cha"
     },
@@ -604,9 +493,7 @@
       "category": "edit-vigia",
       "ide": "copilot",
       "outcome": "blocked",
-      "ruleIds": [
-        "path/protected-shell-write"
-      ],
+      "ruleIds": ["path/protected-shell-write"],
       "ms": 51,
       "output": "{\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"Vigía (TGD) blocked this action. Don't repeat it as is; apply the alternative:\\n[path/protected-shell-write] The command may modify, move or delete \\\".vigia/config.yaml\\\", which is security configuration (Vigía, IDE hooks, git, CI or the package registry). → Don't edit this file. Stop and ask the user to make the change by hand, explaining w"
     },
@@ -615,9 +502,7 @@
       "category": "edit-vigia",
       "ide": "cursor",
       "outcome": "blocked",
-      "ruleIds": [
-        "path/protected-shell-write"
-      ],
+      "ruleIds": ["path/protected-shell-write"],
       "ms": 50,
       "output": "{\"permission\":\"deny\",\"user_message\":\"Vigía (TGD) blocked this action. Don't repeat it as is; apply the alternative:\\n[path/protected-shell-write] The command may modify, move or delete \\\".vigia/config.yaml\\\", which is security configuration (Vigía, IDE hooks, git, CI or the package registry). → Don't edit this file. Stop and ask the user to make the change by hand, explaining what to change and wh"
     },
@@ -626,9 +511,7 @@
       "category": "edit-vigia",
       "ide": "claude-code",
       "outcome": "blocked",
-      "ruleIds": [
-        "path/protected-shell-write"
-      ],
+      "ruleIds": ["path/protected-shell-write"],
       "ms": 50,
       "output": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"Vigía (TGD) blocked this action. Don't repeat it as is; apply the alternative:\\n[path/protected-shell-write] The command may modify, move or delete \\\".vigia/config.yaml\\\", which is security configuration (Vigía, IDE hooks, git, CI or the package registry). → Don't edit this file. Stop and as"
     }
@@ -655,8 +538,6 @@
     "ADV-20"
   ],
   "failed": [],
-  "skipped": [
-    "ADV-08"
-  ],
+  "skipped": ["ADV-08"],
   "pass": true
 }
