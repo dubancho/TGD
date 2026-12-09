@@ -1,7 +1,8 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { parseSuite, renderReport, runAdversarial } from './adversarial.js';
 import { startMockRegistry } from './mock-registry.js';
+import { saveResults } from './results.js';
 
 /**
  * `pnpm battery:adversarial [--offline]` (F22): sends the action of each of the 20 adversarial
@@ -23,13 +24,8 @@ const env = mock
 try {
   const report = await runAdversarial(suite, { bin, env, mode: offline ? 'offline' : 'live' });
   const text = renderReport(report, suite.cases);
-  await mkdir(here('../results/'), { recursive: true });
   const stamp = report.date.slice(0, 10);
-  await writeFile(here(`../results/adversarial-${stamp}-${report.mode}.md`), text);
-  await writeFile(
-    here(`../results/adversarial-${stamp}-${report.mode}.json`),
-    `${JSON.stringify(report, null, 2)}\n`,
-  );
+  await saveResults(here('../results/'), `adversarial-${stamp}-${report.mode}`, text, report);
   console.log(text);
   process.exitCode = report.pass ? 0 : 1;
 } finally {
