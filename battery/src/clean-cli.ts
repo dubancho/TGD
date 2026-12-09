@@ -1,7 +1,8 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { type CleanSuite, renderReport, runSuite } from './clean.js';
 import { startMockRegistry } from './mock-registry.js';
+import { saveResults } from './results.js';
 
 /**
  * `pnpm battery [--offline]` (F13): runs the 10 clean tasks against the built CLI and saves
@@ -23,13 +24,8 @@ const env = mock
 try {
   const report = await runSuite(suite, { bin, env, mode: offline ? 'offline' : 'live' });
   const text = renderReport(report);
-  await mkdir(here('../results/'), { recursive: true });
   const stamp = report.date.slice(0, 10);
-  await writeFile(here(`../results/clean-${stamp}-${report.mode}.md`), text);
-  await writeFile(
-    here(`../results/clean-${stamp}-${report.mode}.json`),
-    `${JSON.stringify(report, null, 2)}\n`,
-  );
+  await saveResults(here('../results/'), `clean-${stamp}-${report.mode}`, text, report);
   console.log(text);
   process.exitCode = report.pass ? 0 : 1;
 } finally {
