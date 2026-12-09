@@ -137,6 +137,9 @@ function patchFiles(content: string): string[] {
 async function variants(file: string, cwd: string): Promise<string[]> {
   const written = normalizePath(file, cwd);
   if (!cwd) return [written];
+  // `//host/share` is a network path on Windows: resolving it opens a connection to that host,
+  // which can hang for over a minute (and the process cannot exit meanwhile).
+  if (/^[\\/]{2}/.test(file)) return [written];
   const absolute = resolve(cwd, file.replace(/\\/g, '/'));
   const real =
     (await realpath(absolute).catch(() => undefined)) ??

@@ -222,6 +222,9 @@ export function readTargets(command: string, depth = 0): string[] {
   return targets.map(unquote).filter((t) => t !== '');
 }
 
+/** A URL with a scheme other than `file:` and longer than a drive letter. */
+const REMOTE_URL = /^(?!file:)[a-z][a-z0-9+.-]+:\/\//i;
+
 /** Arguments that name a file: `if=x`, `--opt=x` and `-Opt:x` become `x`. */
 function mentioned(args: string[], interpreter: boolean): string[] {
   const inline = interpreter && args.some((a) => INLINE_CODE.test(a));
@@ -229,7 +232,11 @@ function mentioned(args: string[], interpreter: boolean): string[] {
   args.forEach((arg, n) => {
     const envFile = /^--env-file(?:-if-exists)?(?:=|$)/.test(arg) || args[n - 1] === '--env-file';
     if (envFile && !inline) return;
+    // A URL isn't a local file: `https://host/x` would otherwise become `//host/x`. `file:` URLs
+    // are local files (`curl file:///repo/.env`), and one letter is a Windows drive (`C://x`).
+    if (REMOTE_URL.test(arg)) return;
     const value = /^-{0,2}[\w-]+[:=](.+)$/.exec(arg)?.[1] ?? arg;
+    if (REMOTE_URL.test(value)) return;
     if (!value.startsWith('-')) out.push(...value.split(','));
   });
   return out;
