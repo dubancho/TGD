@@ -64,7 +64,7 @@ describe('clean battery (F13)', () => {
       const report = await runSuite(suite, { bin, env, mode: 'offline' });
       expect(report.events.filter((e) => e.blocked)).toEqual([]);
       expect(report.events).toHaveLength(11);
-      expect(renderReport(report)).toContain('Bloqueos indebidos: **0**');
+      expect(renderReport(report)).toContain('Wrong blocks: **0**');
 
       // Control: the same battery detects a real block.
       const root = await prepareProject(bin);

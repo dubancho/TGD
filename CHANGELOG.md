@@ -10,6 +10,11 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and sem
 - `sources.osvCacheHours` in `.vigia/config.yaml`: how long an OSV answer is reused (default 24 h, `0` asks OSV every time). Contracts 1.4.0. Part of #49.
 
 ### Fixed
+- Reading a secret through a search tool with the pattern in an option is blocked: `grep .env -e KEY`, `Select-String -Path .env -Pattern KEY` and pattern files (`grep -f .env`) passed before.
+- A quoted `|` is text, not a pipe. `grep -E "a|b" .vigia/constitution.md` was denied as a write to protected configuration (found in the manual run with real agents, #96).
+- A blocked read of `.vigia/config.yaml` explains that it is Vigía's configuration and points to `.vigia/constitution.md`, instead of suggesting `.env.example`.
+- The hook no longer hangs on Windows when a command has a URL (`https://host/x` was resolved as the network path `//host/x`). `file:` URLs are still checked as local files (#95).
+- The clean battery report is fully in English ("Wrong blocks").
 - The batteries (`pnpm battery`, `pnpm battery:adversarial`) write the results JSON already formatted with Biome, so it can be committed without failing `pnpm lint`.
 - Clean battery: CLEAN-01 installs `zod@4.6.7`. `zod@3.23.8` is now affected by GHSA-mrhx-c7xc-m3w5 (high, memory exhaustion on unbounded arrays, fixed in 4.6.6), so Vigía was right to block it.
 - Withdrawn OSV advisories no longer block an install. OSV still returns them (for example CVE-2023-54404 on every `zod` version, withdrawn on Nov 17, 2026), and the live clean battery blocked `npm install zod@3.23.8` because of it.

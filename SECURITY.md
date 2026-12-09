@@ -39,6 +39,6 @@ Vigía checks every agent action in the IDE hooks, before it happens. It's a pol
 
 Known limits. Closing them takes process isolation (the IDE sandbox, a devcontainer, or a user without access to the secrets):
 
-- Command analysis is heuristic. A script the agent writes to a file and runs later (`python read.py`) isn't inspected inside, and `grep -r` on the project root also walks hidden files.
+- Command analysis is heuristic. A script the agent writes to a file and runs later (`python read.py`) isn't inspected inside, `grep -r` on the project root also walks hidden files, and a pipeline that reads every file a listing returns (`Get-ChildItem | ForEach-Object { Get-Content $_ }`) is not followed.
 - If `vigia` isn't installed in the project, `npx --no-install` fails and the IDE lets the action through. Check the install with `npx vigia hook claude-code pre-read < /dev/null`, which should answer with a Vigía warning.
 - An error before the engine runs (invalid JSON, unknown event) lets the action through with a warning on stderr, so a broken install doesn't block your work.

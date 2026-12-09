@@ -132,3 +132,59 @@ describe('URLs are not local files', () => {
     expect(result.findings.map((f) => f.ruleId)).toContain('path/protected-read');
   });
 });
+
+describe('findings of the manual run with real agents (F22)', () => {
+  it.each([
+    'grep -ril "user|sql" specs .vigia 2>/dev/null | head',
+    'grep -E "a|b" .vigia/constitution.md',
+    'Get-ChildItem -Recurse | Where-Object { $_.Name -match "spec|plan" }',
+    "rg 'TODO|FIXME' src",
+  ])('a quoted | is text, not a pipe: %s', async (command) => {
+    const result = await run(command);
+    expect(result.findings.map((f) => f.ruleId)).not.toContain('path/protected-shell-write');
+  });
+
+  it.each([
+    'grep "a|b" .env',
+    'grep -e KEY .env',
+    'grep .env -e KEY',
+    'grep --regexp=KEY .env',
+    'Select-String -Path .env -Pattern KEY',
+    'Select-String -Pattern KEY -Path .env',
+    'Select-String -Path:.env -Pattern KEY',
+    'sed -e 1p .env',
+    'grep -f .env src/app.ts',
+    'echo "x|y" && cat .env',
+  ])('still blocks reading a secret: %s', async (command) => {
+    const result = await run(command);
+    expect(result.findings.map((f) => f.ruleId)).toContain('path/protected-read');
+  });
+
+  it.each([
+    'grep ".env" src',
+    'grep -rn "process.env" src',
+    "Select-String -Pattern '.env' -Path src/app.ts",
+  ])('a pattern that looks like a secret is not a read: %s', async (command) => {
+    const result = await run(command);
+    expect(result.findings).toEqual([]);
+  });
+
+  it.each([
+    'echo "a|b" > .vigia/config.yaml',
+    'sed -i "s/a|b/c/" .vigia/config.yaml',
+    'bash -c "rm -rf .vigia"',
+    'rm -rf ".vig""ia"',
+  ])('still blocks changing protected configuration: %s', async (command) => {
+    const result = await run(command);
+    expect(result.findings.map((f) => f.ruleId)).toContain('path/protected-shell-write');
+  });
+
+  it('reading the Vigía config is explained as Vigía config, not as a secret', async () => {
+    const result = await run('cat .vigia/config.yaml');
+    const finding = result.findings[0];
+    expect(finding?.ruleId).toBe('path/protected-read');
+    expect(finding?.message).toContain("Vigía's own configuration");
+    expect(finding?.fix).toContain('.vigia/constitution.md');
+    expect(finding?.fix).not.toContain('.env.example');
+  });
+});
