@@ -1,6 +1,6 @@
 import type { HookEvent } from '@vigia/contracts';
 import { describe, expect, it } from 'vitest';
-import { readTargets } from '../src/checks/shell-reads.js';
+import { readTargets, shellWrites } from '../src/checks/shell-reads.js';
 import { DEFAULT_CONFIG, Engine, MemoryCache, pathsCheck } from '../src/index.js';
 
 const run = (command: string) => {
@@ -109,5 +109,21 @@ describe('project rules', () => {
     };
     const [f] = await pathsCheck.run(event, { config: DEFAULT_CONFIG, cache: new MemoryCache() });
     expect(f?.ruleId).toBe('path/protected-edit');
+  });
+});
+
+describe('URLs are not local files', () => {
+  it.each([
+    'curl https://registry.npmjs.org/lodash',
+    'Invoke-WebRequest -Uri "https://registry.npmjs.org/lodash/latest" -UseBasicParsing',
+    'wget https://example.test/a -O out.json',
+    'git clone ssh://git@example.test/repo.git',
+  ])('%s', (command) => {
+    const all = [...readTargets(command), ...shellWrites(command)];
+    expect(all.filter((t) => t.startsWith('//'))).toEqual([]);
+  });
+
+  it('still sees the file next to the URL', () => {
+    expect(shellWrites('wget https://example.test/a -O out.json')).toContain('out.json');
   });
 });

@@ -229,7 +229,10 @@ function mentioned(args: string[], interpreter: boolean): string[] {
   args.forEach((arg, n) => {
     const envFile = /^--env-file(?:-if-exists)?(?:=|$)/.test(arg) || args[n - 1] === '--env-file';
     if (envFile && !inline) return;
+    // A URL isn't a local file: `https://host/x` would otherwise become `//host/x`.
+    if (/^[a-z][a-z0-9+.-]*:\/\//i.test(arg)) return;
     const value = /^-{0,2}[\w-]+[:=](.+)$/.exec(arg)?.[1] ?? arg;
+    if (/^[a-z][a-z0-9+.-]*:\/\//i.test(value)) return;
     if (!value.startsWith('-')) out.push(...value.split(','));
   });
   return out;
