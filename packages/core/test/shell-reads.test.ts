@@ -126,4 +126,9 @@ describe('URLs are not local files', () => {
   it('still sees the file next to the URL', () => {
     expect(shellWrites('wget https://example.test/a -O out.json')).toContain('out.json');
   });
+
+  it.each(['curl file:///repo/.env', 'cat C://repo/.env'])('still blocks %s', async (command) => {
+    const result = await run(command);
+    expect(result.findings.map((f) => f.ruleId)).toContain('path/protected-read');
+  });
 });
