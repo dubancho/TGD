@@ -4,7 +4,7 @@ export const DEFAULT_MAX_AGE_DAYS = 30;
 const DAY_MS = 24 * 3600 * 1000;
 
 /**
- * Warning when the rules shipped in this build (`vigia.rulesDate` in the published package.json)
+ * Warning when the newest rules pack in use (or `vigia.rulesDate` of the build, without a pack)
  * are older than `maxAgeDays`. Without a date (running from the repo) or with `maxAgeDays: 0`,
  * nothing. It never blocks: it only tells a person to update.
  */
@@ -22,5 +22,5 @@ export function rulesAgeWarning(
   if (Number.isNaN(since)) return undefined;
   const days = Math.floor((now - since) / DAY_MS);
   if (days <= limit) return undefined;
-  return `Vigía: the rules in this version are ${days} days old (from ${rulesDate}). Update with \`npm install --save-dev @vigia-tgd/cli@latest\` to get the latest checks.`;
+  return `Vigía: the rules are ${days} days old (from ${rulesDate}). Run \`npx vigia update\` to get the latest ones.`;
 }

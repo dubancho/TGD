@@ -42,6 +42,8 @@ await build({
 // @vigia/templates reads its files relative to the bundle: dist/../tgd and dist/../ide.
 for (const dir of ['tgd', 'ide'])
   await cp(join(root, 'packages/templates', dir), join(out, dir), { recursive: true });
+// @vigia/rules reads the bundled rules pack from dist/../rules.json.
+await cp(join(root, 'packages/rules/rules.json'), join(out, 'rules.json'));
 await cp(join(root, 'LICENSE'), join(out, 'LICENSE'));
 await writeFile(
   join(out, 'README.md'),
@@ -59,10 +61,10 @@ const release = {
   license: manifest.license,
   type: 'module',
   bin: { vigia: 'dist/bin.js' },
-  files: ['dist', 'tgd', 'ide'],
+  files: ['dist', 'tgd', 'ide', 'rules.json'],
   engines: { node: '>=22' },
-  // Read by `vigia check` and `vigia report` to say when the shipped rules get old.
-  vigia: { rulesDate: new Date().toISOString().slice(0, 10) },
+  // Fallback for the freshness warning when no rules pack can be read.
+  vigia: { rulesDate: (await readJson(join(root, 'packages/rules/rules.json'))).cutDate },
   publishConfig: { access: 'public', provenance: true },
   dependencies: {
     'oxc-parser': await versionOf('packs/js', 'oxc-parser'),

@@ -54,6 +54,7 @@
     "@vigia/core": "workspace:*",
     "@vigia/pack-js": "workspace:*",
     "@vigia/pack-python": "workspace:*",
+    "@vigia/rules": "workspace:*",
     "@vigia/templates": "workspace:*",
     "yaml": "^2.9.1"
   },

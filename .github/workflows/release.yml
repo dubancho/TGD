@@ -1,5 +1,6 @@
 name: Release
-# Publishes `vigia` to npm when a GitHub release is published with a tag like v0.1.0.
+# Publishes to npm when a GitHub release is published: a tag like v0.1.0 publishes the CLI
+# (`@vigia-tgd/cli`), a tag like rules-v0.1.0 publishes the rules pack (`@vigia-tgd/rules`).
 # Provenance links the package to this workflow run, so users can verify where it was built.
 on:
   release:
@@ -27,26 +28,39 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
           registry-url: https://registry.npmjs.org
-      - name: Check that the tag matches the package version
+      - name: Pick the package from the tag
+        id: target
         env:
           TAG: ${{ github.event.release.tag_name }}
         run: |
-          version=$(node -p "require('./packages/cli/package.json').version")
-          if [ "$TAG" != "v$version" ]; then
-            echo "::error::Tag $TAG doesn't match packages/cli/package.json version $version"
+          case "$TAG" in
+            rules-v*)
+              version=$(node -p "require('./packages/rules/rules.json').version")
+              expected="rules-v$version"; dir=packages/rules/release; pack=rules:pack ;;
+            *)
+              version=$(node -p "require('./packages/cli/package.json').version")
+              expected="v$version"; dir=packages/cli/release; pack=release:pack ;;
+          esac
+          if [ "$TAG" != "$expected" ]; then
+            echo "::error::Tag $TAG doesn't match the package version ($expected)"
             exit 1
           fi
+          echo "dir=$dir" >> "$GITHUB_OUTPUT"
+          echo "pack=$pack" >> "$GITHUB_OUTPUT"
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm deps:check
-      - run: pnpm release:pack
-      - run: pnpm release:smoke
+      - run: pnpm run "$PACK_SCRIPT"
+        env:
+          PACK_SCRIPT: ${{ steps.target.outputs.pack }}
+      - if: steps.target.outputs.dir == 'packages/cli/release'
+        run: pnpm release:smoke
       # Trusted publishing (OIDC) needs npm 11.5.1 or later; Node 22 ships npm 10.
       - run: npm install -g npm@11
       - name: Publish to npm
-        working-directory: packages/cli/release
+        working-directory: ${{ steps.target.outputs.dir }}
         # Trusted publishing: npm exchanges the job's OIDC token (id-token: write) for a
         # short-lived publish credential. No long-lived npm token is stored in GitHub.
         run: npm publish --provenance --access public
