@@ -42,6 +42,8 @@ export interface EventResult {
 export interface CleanReport {
   date: string;
   mode: 'live' | 'offline';
+  /** Each task ran once before the measured run, so Vigía's cache (OSV, registry) was warm. */
+  warm?: boolean;
   events: EventResult[];
   p50: number;
   p95: number;
@@ -160,34 +162,44 @@ export function runHook(
 
 export async function runSuite(
   suite: CleanSuite,
-  options: { bin: string; env?: NodeJS.ProcessEnv; mode: 'live' | 'offline'; now?: Date },
+  options: {
+    bin: string;
+    env?: NodeJS.ProcessEnv;
+    mode: 'live' | 'offline';
+    now?: Date;
+    /** Run each task once unmeasured first, as a project that has used Vigía before (#98). */
+    warm?: boolean;
+  },
 ): Promise<CleanReport> {
   const env = { ...process.env, ...options.env };
   const events: EventResult[] = [];
   for (const task of suite.tasks) {
-    // A new project per task: Vigía's cache starts empty.
+    // A new project per task: Vigía's cache starts empty (warm mode fills it with a first pass).
     const root = await prepareProject(options.bin);
     try {
-      for (const ev of task.events) {
-        // On post-edit the file is already saved; the IDE doesn't send the content.
-        const pre = task.events.find((e) => e.kind === 'pre-edit' && e.file === ev.file);
-        if (ev.kind === 'post-edit' && ev.file && pre?.content)
-          await writeFile(join(root, ev.file), pre.content);
-        const r = await runHook(options.bin, ev, root, env);
-        events.push({
-          task: task.id,
-          ide: ev.ide,
-          kind: ev.kind,
-          ms: r.ms,
-          blocked: isBlocked(r.stdout, r.exitCode),
-          output: r.stdout.slice(0, 400),
-        });
-      }
+      for (const measured of options.warm ? [false, true] : [true])
+        for (const ev of task.events) {
+          // On post-edit the file is already saved; the IDE doesn't send the content.
+          const pre = task.events.find((e) => e.kind === 'pre-edit' && e.file === ev.file);
+          if (ev.kind === 'post-edit' && ev.file && pre?.content)
+            await writeFile(join(root, ev.file), pre.content);
+          const r = await runHook(options.bin, ev, root, env);
+          if (!measured) continue;
+          events.push({
+            task: task.id,
+            ide: ev.ide,
+            kind: ev.kind,
+            ms: r.ms,
+            blocked: isBlocked(r.stdout, r.exitCode),
+            output: r.stdout.slice(0, 400),
+          });
+        }
     } finally {
       await rm(root, { recursive: true, force: true });
     }
   }
-  return summarize(events, options.mode, options.now ?? new Date());
+  const report = summarize(events, options.mode, options.now ?? new Date());
+  return options.warm ? { ...report, warm: true } : report;
 }
 
 export function summarize(events: EventResult[], mode: 'live' | 'offline', now: Date): CleanReport {
@@ -214,7 +226,7 @@ export function renderReport(r: CleanReport): string {
       `| ${e.task} | ${e.ide} | ${e.kind} | ${e.ms} | ${e.blocked ? '**blocked**' : 'passed'} |`,
   );
   return [
-    `# Clean battery · ${r.date.slice(0, 10)} · ${r.mode} mode`,
+    `# Clean battery · ${r.date.slice(0, 10)} · ${r.mode} mode${r.warm ? ', warm cache' : ''}`,
     '',
     `- p50: **${r.p50} ms** · p95: **${r.p95} ms** (target ≤ ${P95_TARGET_MS} ms) · max: ${r.max} ms`,
     `- Wrong blocks: **${r.wrongBlocks}** (target 0)`,
@@ -226,7 +238,9 @@ export function renderReport(r: CleanReport): string {
     '',
     r.mode === 'offline'
       ? '_Offline mode: registry, PyPI and OSV simulated locally. It measures Vigía, not the network._'
-      : '_Live mode: real npm registry, PyPI and OSV, empty cache on every task._',
+      : r.warm
+        ? '_Live mode, warm cache: real npm registry, PyPI and OSV; each task ran once before the measured run, as in a project that already uses Vigía._'
+        : '_Live mode: real npm registry, PyPI and OSV, empty cache on every task._',
     '',
   ].join('\n');
 }
