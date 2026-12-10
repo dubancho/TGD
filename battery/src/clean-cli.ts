@@ -5,11 +5,14 @@ import { startMockRegistry } from './mock-registry.js';
 import { saveResults } from './results.js';
 
 /**
- * `pnpm battery [--offline]` (F13): runs the 10 clean tasks against the built CLI and saves
+ * `pnpm battery [--offline] [--warm]` (F13): runs the 10 clean tasks against the built CLI and saves
  * the result in `battery/results/`. Without `--offline` it uses the real registry, PyPI and OSV.
+ * `--warm` runs each task once before measuring it, so OSV and the registry answer from the cache,
+ * as they do in a project that already uses Vigía (CA10 with a slow OSV, #98).
  */
 const here = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 const offline = process.argv.includes('--offline');
+const warm = process.argv.includes('--warm');
 const suite = JSON.parse(await readFile(here('../clean/tasks.json'), 'utf8')) as CleanSuite;
 const bin = here('../../packages/cli/dist/bin.js');
 
@@ -22,10 +25,11 @@ const env = mock
     }
   : {};
 try {
-  const report = await runSuite(suite, { bin, env, mode: offline ? 'offline' : 'live' });
+  const report = await runSuite(suite, { bin, env, mode: offline ? 'offline' : 'live', warm });
   const text = renderReport(report);
   const stamp = report.date.slice(0, 10);
-  await saveResults(here('../results/'), `clean-${stamp}-${report.mode}`, text, report);
+  const name = `clean-${stamp}-${report.mode}${report.warm ? '-warm' : ''}`;
+  await saveResults(here('../results/'), name, text, report);
   console.log(text);
   process.exitCode = report.pass ? 0 : 1;
 } finally {

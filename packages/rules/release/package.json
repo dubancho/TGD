@@ -1,0 +1,36 @@
+{
+  "name": "@vigia-tgd/rules",
+  "version": "0.1.0",
+  "description": "Threat-intelligence rules for Vigía, security guardrails for AI coding agents. Data only; `vigia update` downloads it.",
+  "keywords": [
+    "vigia",
+    "ai-security",
+    "coding-agent",
+    "threat-intelligence",
+    "rules"
+  ],
+  "homepage": "https://github.com/dubancho/TGD#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dubancho/TGD.git",
+    "directory": "packages/rules"
+  },
+  "bugs": {
+    "url": "https://github.com/dubancho/TGD/issues"
+  },
+  "license": "MIT",
+  "files": [
+    "rules.json"
+  ],
+  "exports": {
+    "./rules.json": "./rules.json"
+  },
+  "vigia": {
+    "schema": 1,
+    "cutDate": "2026-12-10"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}

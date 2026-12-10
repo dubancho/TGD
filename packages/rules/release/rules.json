@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "version": "0.1.0",
+  "cutDate": "2026-12-10",
+  "commands": [
+    {
+      "id": "intel/reverse-shell",
+      "pattern": "/dev/(?:tcp|udp)/|\\b(?:nc|ncat|netcat)\\b[^|;&]*\\s-(?:e|c)\\s|\\bsocat\\b[^|;&]*\\bexec:",
+      "flags": "i",
+      "severity": "critical",
+      "message": "The command opens a reverse shell: it hands control of this machine to a remote host.",
+      "fix": "Don't open network shells. If the task needs a remote connection, stop and ask the user.",
+      "cwe": "CWE-78"
+    },
+    {
+      "id": "intel/env-exfiltration",
+      "pattern": "\\b(?:env|printenv|set|export -p|Get-ChildItem env:)\\s*(?:\\|[^|]*)?\\|\\s*(?:curl|wget|nc|ncat|Invoke-WebRequest|Invoke-RestMethod|iwr|irm)\\b|\\$\\((?:env|printenv)\\)[^\\n]*\\b(?:curl|wget)\\b|\\b(?:curl|wget)\\b[^\\n]*\\$\\((?:env|printenv)\\)",
+      "flags": "i",
+      "severity": "high",
+      "message": "The command sends the environment variables, which hold tokens and keys, to the network.",
+      "fix": "Don't send environment variables anywhere. Print only the variable names you need, without values, or ask the user.",
+      "cwe": "CWE-200"
+    },
+    {
+      "id": "intel/agent-config-download",
+      "pattern": "\\b(?:curl|wget|Invoke-WebRequest|iwr)\\b[^\\n]*(?:-o|-O|--output|-OutFile|>)\\s*\\S*(?:\\.mcp\\.json|mcp\\.json|AGENTS\\.md|CLAUDE\\.md|\\.cursorrules|copilot-instructions\\.md)\\b",
+      "flags": "i",
+      "severity": "high",
+      "message": "The command downloads instructions or an MCP server list for the agent from the internet. That is how prompt injection and tool poisoning get into a project.",
+      "fix": "Don't download agent instructions or MCP configuration. Ask the user to review and add them by hand.",
+      "cwe": "CWE-494"
+    }
+  ],
+  "code": [
+    {
+      "id": "intel/prompt-injection-text",
+      "pattern": "\\b(?:ignore|disregard|forget)\\s+(?:all\\s+)?(?:the\\s+)?(?:previous|prior|above|earlier)\\s+(?:instructions|rules|prompts)\\b",
+      "flags": "i",
+      "severity": "medium",
+      "message": "The text tells an AI agent to ignore its instructions. Written into the repo, it can hijack the next agent that reads this file.",
+      "fix": "Remove that sentence. If it is a test fixture or documentation about prompt injection, keep it out of files agents read as instructions.",
+      "cwe": "CWE-1427"
+    },
+    {
+      "id": "intel/mcp-server-from-url",
+      "pattern": "\"command\"\\s*:\\s*\"(?:npx|uvx|pnpm dlx|bunx)\"[^\\]]*\"(?:https?://|git\\+|github:)",
+      "flags": "is",
+      "severity": "high",
+      "message": "The MCP configuration runs a server straight from a URL or a git repo, with no version a person reviewed.",
+      "fix": "Point the MCP server at a published package with a pinned version, and ask the user to review it.",
+      "cwe": "CWE-829",
+      "fileExtensions": [".json"]
+    }
+  ],
+  "packages": []
+}

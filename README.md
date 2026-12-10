@@ -186,7 +186,7 @@ pnpm test           # Vitest across all packages
 pnpm lint           # Biome
 pnpm typecheck
 pnpm deps:check     # dependency rules
-pnpm battery        # clean battery: latency and false blocks
+pnpm battery        # clean battery: latency and false blocks (--warm: with Vigía's cache filled)
 ```
 
 To add a language, create a pack in `packs/<language>` that implements `Pack` from `@vigia/contracts`: a detector, its rules and an install-command parser. Every rule needs at least 3 vulnerable and 3 clean fixtures.

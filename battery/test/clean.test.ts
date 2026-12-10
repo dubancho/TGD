@@ -79,4 +79,24 @@ describe('clean battery (F13)', () => {
       await mock.close();
     }
   }, 120_000);
+
+  it('warm: each task runs once unmeasured, then the measured run uses the cache', async () => {
+    const suite = await loadSuite();
+    const mock = await startMockRegistry(suite.packages);
+    const env = {
+      VIGIA_NPM_REGISTRY_URL: `${mock.url}/npm`,
+      VIGIA_PYPI_URL: `${mock.url}/pypi`,
+      VIGIA_OSV_URL: `${mock.url}/osv`,
+    };
+    try {
+      const small = { ...suite, tasks: suite.tasks.slice(0, 2) };
+      const report = await runSuite(small, { bin, env, mode: 'offline', warm: true });
+      const expected = small.tasks.reduce((n, t) => n + t.events.length, 0);
+      expect(report.events).toHaveLength(expected);
+      expect(report.warm).toBe(true);
+      expect(renderReport(report)).toContain('offline mode, warm cache');
+    } finally {
+      await mock.close();
+    }
+  }, 120_000);
 });
