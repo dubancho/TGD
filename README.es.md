@@ -99,6 +99,7 @@ Desde ese momento los hooks están activos. Otros comandos:
 ```bash
 npx vigia check     # revisa el diff en stage (lo usa el pre-commit)
 npx vigia report    # resumen de lo que se bloqueó en la sesión
+npx vigia update    # descarga el último pack de reglas (@vigia-tgd/rules)
 ```
 
 ## Qué bloquea el MVP

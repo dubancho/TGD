@@ -104,6 +104,7 @@ The hooks are active right away. Two more commands:
 ```bash
 npx vigia check     # check the staged diff (used by the pre-commit hook)
 npx vigia report    # summary of what was blocked in each session
+npx vigia update    # download the latest rules pack (@vigia-tgd/rules)
 ```
 
 ## Supported IDEs
@@ -127,7 +128,7 @@ packages:
   allow: []                   # versioned exceptions, each with a reason
 rules:
   disabled: []                # rule ids that don't apply to the project
-  maxAgeDays: 30              # check and report say when the shipped rules are older; 0 = off
+  maxAgeDays: 30              # check and report say when the rules pack is older; 0 = off
 phase:
   protectedDirs: [src/]       # not editable without specs/<feature>/plan.md
 protectedPaths: [.env, .env.*, "**/*.pem", "**/id_rsa*", .vigia/**]
@@ -160,6 +161,7 @@ packages/
   cli/          vigia init | hook | check | report
   adapters/     IDE ⇄ contracts translation: copilot · cursor · claude-code
   templates/    constitution, spec and plan templates, IDE instructions
+  rules/        threat-intelligence rules pack, published as @vigia-tgd/rules
 packs/
   js/           JS/TS rules, npm/pnpm/yarn/bun parser, vulnerable and clean fixtures
   python/       Python rules, pip/uv/poetry parser, fixtures
@@ -196,7 +198,7 @@ Rules are our own and run on each language's AST: `oxc-parser` for JS/TS and `we
 ## Roadmap
 
 - **MVP (Dec 15, 2026):** JS/TS and initial Python, Copilot, Cursor and Claude Code, pre-commit, GitHub Action.
-- **Phase 2:** updatable threat intelligence (versioned rule packs, `vigia update`), the full TGD phase machine, a Spec Kit extension, an MCP server, optional sources (Socket, Aikido, Snyk), Java and complete Python packs.
+- **Phase 2:** updatable threat intelligence (in progress: rules pack and `vigia update`, see [`docs/threat-intel.md`](docs/threat-intel.md)), the full TGD phase machine, a Spec Kit extension, an MCP server, optional sources (Socket, Aikido, Snyk), Java and complete Python packs.
 - **Phase 3:** VS Code extension, PHP, Go and .NET packs, community pack registry.
 
 ## Contributing
