@@ -50,7 +50,7 @@ export async function update(options: UpdateOptions): Promise<UpdateResult> {
   try {
     const res = await get(
       doFetch,
-      `${registry}/${RULES_PACKAGE.replace('/', '%2F')}/latest`,
+      `${registry}/${RULES_PACKAGE.replaceAll('/', '%2F')}/latest`,
       timeout,
     );
     if (!res.ok) return fail(`the registry answered ${res.status}`);
