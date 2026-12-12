@@ -11,6 +11,7 @@ import {
   type LogEntry,
   type Pack,
   type PackageRegistry,
+  type RulesPack,
   type VigiaConfig,
 } from '@vigia/contracts';
 import {
@@ -24,12 +25,14 @@ import {
   pathsCheck,
   phaseCheck,
   RegistryByEcosystem,
+  rulesPackCheck,
   toLogEntry,
   typosquatCheck,
 } from '@vigia/core';
 import { commandsCheck, pack as jsPack, secretsCheck } from '@vigia/pack-js';
 import { pack as pythonPack } from '@vigia/pack-python';
 import { loadConfig } from '../config.js';
+import { loadRules } from '../rules.js';
 
 /** MVP packs. `config.packs` picks among them; empty = all. */
 export const PACKS: readonly Pack[] = [jsPack, pythonPack];
@@ -49,6 +52,8 @@ export interface HookDeps {
   cache?: (projectRoot: string) => Cache;
   log?: (projectRoot: string) => { append(entry: LogEntry): Promise<void> };
   packs?: readonly Pack[];
+  /** Rules packs (`@vigia-tgd/rules`). Undefined = load the bundled and the project ones. */
+  rules?: readonly RulesPack[];
 }
 
 const allow = (stderr: string): AdapterOutput => ({ stdout: '', stderr, exitCode: 0 });
@@ -92,7 +97,8 @@ export async function hook(
 
   const root = event.cwd || cwd;
   const { config, warning } = await loadConfig(root);
-  const engine = new Engine(buildChecks(config, deps));
+  const rules = deps.rules ?? (await loadRules(root)).packs;
+  const engine = new Engine(buildChecks(config, { ...deps, rules }));
   const cache = deps.cache?.(root) ?? new FileCache(root);
   const decision = await engine.evaluate(event, { config, cache });
 
@@ -139,6 +145,11 @@ export function buildChecks(config: VigiaConfig, deps: HookDeps = {}): Check[] {
     ...universal,
     ...fromPacks,
     ...byFile,
+    // Threat-intelligence rules (`vigia update`): they only add findings.
+    ...(deps.rules ?? []).map((pack, n) => ({
+      ...rulesPackCheck(pack, parsers),
+      id: n === 0 ? 'intel' : `intel-${n}`,
+    })),
   ];
 }
 

@@ -62,6 +62,9 @@ importers:
       '@vigia/pack-python':
         specifier: workspace:*
         version: link:../../packs/python
+      '@vigia/rules':
+        specifier: workspace:*
+        version: link:../rules
       '@vigia/templates':
         specifier: workspace:*
         version: link:../templates
@@ -76,6 +79,21 @@ importers:
       '@vigia/contracts':
         specifier: workspace:*
         version: link:../contracts
+
+  packages/rules:
+    devDependencies:
+      '@vigia/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+      '@vigia/core':
+        specifier: workspace:*
+        version: link:../core
+      '@vigia/pack-js':
+        specifier: workspace:*
+        version: link:../../packs/js
+      '@vigia/pack-python':
+        specifier: workspace:*
+        version: link:../../packs/python
 
   packages/templates: {}
 

@@ -5,6 +5,7 @@
     { "path": "packages/core" },
     { "path": "packages/adapters" },
     { "path": "packages/templates" },
+    { "path": "packages/rules" },
     { "path": "packs/js" },
     { "path": "packs/python" },
     { "path": "packages/cli" },

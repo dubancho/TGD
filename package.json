@@ -18,6 +18,7 @@
     "battery:adversarial": "tsc -b && node battery/dist/adversarial-cli.js",
     "release:pack": "tsc -b && node scripts/pack-cli.mjs",
     "release:smoke": "node scripts/smoke-cli.mjs",
+    "rules:pack": "node scripts/pack-rules.mjs",
     "gen:popular": "node scripts/gen-popular.mjs"
   },
   "devDependencies": {

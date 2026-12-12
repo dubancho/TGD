@@ -10,6 +10,7 @@ export default defineConfig({
       '@vigia/core': src('./packages/core'),
       '@vigia/adapters': src('./packages/adapters'),
       '@vigia/templates': src('./packages/templates'),
+      '@vigia/rules': src('./packages/rules'),
       '@vigia/pack-js': src('./packs/js'),
       '@vigia/pack-python': src('./packs/python'),
     },

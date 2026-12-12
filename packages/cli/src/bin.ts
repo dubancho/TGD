@@ -10,11 +10,13 @@ import {
 import { hook, readStdin } from './commands/hook.js';
 import { init, parseInitArgs, renderInit } from './commands/init.js';
 import { parseReportArgs, report } from './commands/report.js';
+import { update } from './commands/update.js';
 import { loadConfig } from './config.js';
 import { rulesAgeWarning } from './freshness.js';
+import { loadRules } from './rules.js';
 
 const [command, ...args] = process.argv.slice(2);
-const commands = ['init', 'hook', 'check', 'report', 'override'];
+const commands = ['init', 'hook', 'check', 'report', 'update', 'override'];
 
 /** `dist/bin.js` → `package.json`, both in the workspace and in the published package. */
 const { version, vigia: build } = createRequire(import.meta.url)('../package.json') as {
@@ -26,8 +28,12 @@ const { version, vigia: build } = createRequire(import.meta.url)('../package.jso
 /** Old rules don't block anything: a person sees the warning in `check` and `report`. */
 async function freshnessNote(cwd: string): Promise<string> {
   const { config } = await loadConfig(cwd);
-  const warning = rulesAgeWarning(build?.rulesDate, config.rules.maxAgeDays);
-  return warning ? `${warning}\n` : '';
+  const rules = await loadRules(cwd);
+  const lines = [
+    rulesAgeWarning(rules.latest?.cutDate ?? build?.rulesDate, config.rules.maxAgeDays),
+    rules.warning && `Vigía: ${rules.warning}.`,
+  ].filter(Boolean);
+  return lines.length > 0 ? `${lines.join('\n')}\n` : '';
 }
 
 const HELP = `Vigía ${version}: security your AI agent can't skip.
@@ -41,6 +47,7 @@ Commands:
   check --install-hook                        Install the git pre-commit hook
   report [--session <id>] [--since <date>] [--json]
                                               Summarize what was blocked
+  update                                      Download the latest rules pack (@vigia-tgd/rules)
 
 Options:
   -h, --help       Show this help
@@ -77,6 +84,13 @@ async function main(): Promise<number> {
     const options = parseReportArgs(args, process.cwd());
     process.stdout.write(await report(options));
     if (!options.json) process.stdout.write(await freshnessNote(options.cwd));
+    return 0;
+  }
+  if (command === 'update') {
+    const registryUrl = process.env.VIGIA_NPM_REGISTRY_URL;
+    const result = await update({ cwd: process.cwd(), ...(registryUrl ? { registryUrl } : {}) });
+    console.log(result.message);
+    // Without network the project keeps working with the rules it has: it isn't an error.
     return 0;
   }
   if (command === 'check') {

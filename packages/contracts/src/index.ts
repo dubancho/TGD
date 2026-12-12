@@ -5,7 +5,7 @@
  */
 
 /** Bump the major number when a change breaks core, adapters or packs. */
-export const CONTRACTS_VERSION = '1.4.0';
+export const CONTRACTS_VERSION = '1.5.0';
 
 // ─── Events ─────────────────────────────────────────────────────────────────
 
@@ -235,4 +235,58 @@ export interface VigiaConfig {
   timeoutMs: number;
   /** Overrides `Check.onError` by check id, e.g. `{ pkg: 'allow' }` on a network without registry access. */
   onError?: Record<string, OnError>;
+}
+
+// ─── Rules pack (Phase 2, #49) ──────────────────────────────────────────────
+
+/** Rules pack format this engine reads. A pack with a higher `schema` needs a newer Vigía. */
+export const RULES_PACK_SCHEMA = 1;
+
+/**
+ * Restrictions that ship apart from the engine (`@vigia-tgd/rules`) and that `vigia update`
+ * refreshes. Data only, and additive: a rule can add a finding, never allow or disable anything.
+ */
+export interface RulesPack {
+  schema: number;
+  /** Semantic version of the pack. */
+  version: string;
+  /** `YYYY-MM-DD`: when the rules were last reviewed. Drives the freshness warning. */
+  cutDate: string;
+  /** Matched against the shell command on `pre-shell`. */
+  commands: PatternRule[];
+  /** Matched against the content the agent writes on `pre-edit` and `post-edit`. */
+  code: CodeRule[];
+  /** Packages that must not be installed (malicious, hijacked, abandoned). */
+  packages: BlockedPackage[];
+}
+
+export interface PatternRule {
+  /** `intel/<name>`: the prefix keeps them apart from the engine's own rules. */
+  id: string;
+  /** JavaScript regular expression, without delimiters. */
+  pattern: string;
+  /** Only `i`, `m`, `s` and `u`. */
+  flags?: string;
+  severity: Severity;
+  message: string;
+  fix?: string;
+  cwe?: `CWE-${number}`;
+}
+
+export interface CodeRule extends PatternRule {
+  /** Lowercase, with a dot (`.ts`). Undefined = any file. */
+  fileExtensions?: string[];
+}
+
+export interface BlockedPackage {
+  ecosystem: Ecosystem;
+  name: string;
+  /** Exact versions. Undefined or empty = every version. */
+  versions?: string[];
+  severity: Severity;
+  /** Why it is blocked, addressed to the model. */
+  reason: string;
+  fix?: string;
+  /** Advisory or write-up, e.g. an OSV id or a URL. */
+  reference?: string;
 }

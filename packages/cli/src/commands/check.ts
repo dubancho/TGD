@@ -9,10 +9,11 @@ import {
   type HookEvent,
   type VigiaConfig,
 } from '@vigia/contracts';
-import { DEFAULT_CONFIG, Engine, formatFinding, MemoryCache } from '@vigia/core';
+import { DEFAULT_CONFIG, Engine, formatFinding, MemoryCache, rulesPackCheck } from '@vigia/core';
 import { pack as jsPack } from '@vigia/pack-js';
 import { pack as pythonPack } from '@vigia/pack-python';
 import { CONFIG_FILE, loadConfig, parseConfig } from '../config.js';
+import { loadRules } from '../rules.js';
 
 const run = promisify(execFile);
 
@@ -54,7 +55,15 @@ export const DEFAULT_CHECKS: readonly Check[] = [...jsPack.checks, ...pythonPack
 export async function check(options: CheckOptions): Promise<CheckResult> {
   const { cwd } = options;
   const config = options.config ?? (await configFor(cwd, options.ci?.base));
-  const engine = new Engine(options.checks ?? DEFAULT_CHECKS, {
+  const checks = options.checks ?? [
+    ...DEFAULT_CHECKS,
+    // Code rules of the threat-intelligence packs; they only add findings.
+    ...(await loadRules(cwd)).packs.map((pack, n) => ({
+      ...rulesPackCheck(pack, []),
+      id: n === 0 ? 'intel' : `intel-${n}`,
+    })),
+  ];
+  const engine = new Engine(checks, {
     // No disk reads: content always comes from git.
     readFile: async () => {
       throw new Error('vigia check does not read from disk');
