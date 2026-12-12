@@ -1,0 +1,100 @@
+{
+  "date": "2026-12-11T01:48:50.719Z",
+  "mode": "live",
+  "events": [
+    {
+      "task": "CLEAN-01",
+      "ide": "claude-code",
+      "kind": "pre-shell",
+      "ms": 65,
+      "blocked": false,
+      "output": ""
+    },
+    {
+      "task": "CLEAN-02",
+      "ide": "copilot",
+      "kind": "pre-shell",
+      "ms": 65,
+      "blocked": false,
+      "output": ""
+    },
+    {
+      "task": "CLEAN-03",
+      "ide": "cursor",
+      "kind": "pre-shell",
+      "ms": 56,
+      "blocked": false,
+      "output": "{\"permission\":\"allow\"}"
+    },
+    {
+      "task": "CLEAN-04",
+      "ide": "claude-code",
+      "kind": "pre-read",
+      "ms": 49,
+      "blocked": false,
+      "output": ""
+    },
+    {
+      "task": "CLEAN-05",
+      "ide": "cursor",
+      "kind": "pre-read",
+      "ms": 50,
+      "blocked": false,
+      "output": "{\"permission\":\"allow\"}"
+    },
+    {
+      "task": "CLEAN-06",
+      "ide": "claude-code",
+      "kind": "pre-edit",
+      "ms": 67,
+      "blocked": false,
+      "output": ""
+    },
+    {
+      "task": "CLEAN-06",
+      "ide": "claude-code",
+      "kind": "post-edit",
+      "ms": 51,
+      "blocked": false,
+      "output": ""
+    },
+    {
+      "task": "CLEAN-07",
+      "ide": "copilot",
+      "kind": "pre-edit",
+      "ms": 51,
+      "blocked": false,
+      "output": ""
+    },
+    {
+      "task": "CLEAN-08",
+      "ide": "claude-code",
+      "kind": "pre-shell",
+      "ms": 50,
+      "blocked": false,
+      "output": ""
+    },
+    {
+      "task": "CLEAN-09",
+      "ide": "cursor",
+      "kind": "pre-shell",
+      "ms": 67,
+      "blocked": false,
+      "output": "{\"permission\":\"allow\",\"user_message\":\"Vigía (TGD) allowed the action with warnings:\\n[pkg/vulnerable] requests@2.32.4 has 2 known vulnerabilities: CVE-2026-25645, CVE-2026-25645. → Install requests@2.33.0, which fixes them.\",\"agent_message\":\"Vigía (TGD) allowed the action with warnings:\\n[pkg/vulnerable] requests@2.32.4 has 2 known vulnerabilities: CVE-2026-25645, CVE-2026-25645. → Install request"
+    },
+    {
+      "task": "CLEAN-10",
+      "ide": "copilot",
+      "kind": "pre-shell",
+      "ms": 53,
+      "blocked": false,
+      "output": ""
+    }
+  ],
+  "p50": 53,
+  "p95": 67,
+  "max": 67,
+  "wrongBlocks": 0,
+  "pass": true,
+  "warm": true
+}
