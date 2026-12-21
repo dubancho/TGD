@@ -12,7 +12,7 @@
   "dependencies": {
     "@vigia/contracts": "workspace:*",
     "tree-sitter-python": "^0.25.0",
-    "web-tree-sitter": "^0.27.2"
+    "web-tree-sitter": "^0.27.3"
   },
   "scripts": {
     "build": "tsc -b"
