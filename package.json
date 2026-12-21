@@ -21,11 +21,11 @@
     "gen:popular": "node scripts/gen-popular.mjs"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.10",
-    "@types/node": "^22.20.7",
-    "dependency-cruiser": "^18.9.0",
+    "@biomejs/biome": "^2.6.11",
+    "@types/node": "^22.20.8",
+    "dependency-cruiser": "^18.9.1",
     "esbuild": "^0.28.2",
-    "typescript": "^7.0.2",
+    "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   }
 }
